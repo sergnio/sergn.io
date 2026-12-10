@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>#108 Homepage rethink: 3 directions</title>
+<link rel="stylesheet" href="mockups/base.css">
+<style>
+  body { background: var(--paper); }
+  .wrap { width: min(100% - 3rem, 92rem); margin: 0 auto; padding: var(--space-7) 0 var(--space-9); }
+  h1.headline { font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 0.98; margin: var(--space-2) 0 var(--space-4); }
+  h2.headline { font-size: 2rem; line-height: 1; margin: var(--space-8) 0 var(--space-2); }
+  .lede { max-width: 48rem; font-size: 1.2rem; line-height: 1.5; margin: 0; }
+  .note { font-family: var(--sans); font-size: 0.95rem; color: var(--muted); margin: 0 0 var(--space-5); }
+  .rec { margin-top: var(--space-6); padding: var(--space-5) var(--space-6); background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--highlight); border-radius: var(--radius-md); box-shadow: var(--shadow-card); max-width: 60rem; }
+  .rec p { margin: var(--space-2) 0 0; font-family: var(--sans); line-height: 1.5; }
+  .rec strong { font-weight: 600; }
+  ul.tight { margin: var(--space-2) 0 0; padding-left: 1.1rem; font-family: var(--sans); line-height: 1.5; }
+  ul.tight li + li { margin-top: var(--space-1); }
+
+  .grid { display: grid; gap: var(--space-5); }
+  .grid--desk { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid--mobile { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
+  .shot { margin: 0; min-width: 0; }
+  .shot figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); margin-bottom: var(--space-2); }
+  .shot figcaption b { font-family: var(--serif); font-size: 1.3rem; font-weight: var(--weight-headline); letter-spacing: -0.03em; }
+  .shot figcaption a { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); }
+  .shot img { width: 100%; border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-card); background: #fff; }
+  .shot--mobile img { max-width: 390px; }
+  .shot--rec figcaption b::after { content: "Recommended"; margin-left: var(--space-2); padding: 0.1rem 0.45rem; border-radius: var(--radius-pill); background: var(--wash); color: var(--wash-ink); font-family: var(--mono); font-size: 0.65rem; font-weight: 500; letter-spacing: 0.04em; vertical-align: middle; text-transform: uppercase; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+  .dir { padding: var(--space-5); min-width: 0; }
+  .dir h3 { margin: var(--space-1) 0 var(--space-2); font-size: var(--text-h3); line-height: 1.05; }
+  .dir h4 { margin: var(--space-4) 0 0; font-family: var(--mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+  .dir--rec { border-color: var(--highlight); }
+
+  .questions { max-width: 60rem; margin: 0; padding-left: 1.2rem; font-family: var(--sans); line-height: 1.55; }
+  .questions li + li { margin-top: var(--space-3); }
+  form.pick { display: grid; gap: var(--space-3); max-width: 40rem; margin-top: var(--space-4); padding: var(--space-5); font-family: var(--sans); }
+  form.pick label { display: flex; gap: var(--space-2); align-items: baseline; }
+  form.pick textarea { width: 100%; min-height: 5rem; padding: var(--space-2); border: 1px solid var(--mauve-300); border-radius: var(--radius-sm); font-family: var(--sans); background: var(--paper); }
+  form.pick button { justify-self: start; min-height: 2.75rem; padding: 0 var(--space-5); color: var(--paper); background: var(--brand); border: 0; border-radius: var(--radius-sm); font-family: var(--sans); font-weight: 600; }
+  .data { font-family: var(--sans); font-size: 0.92rem; border-collapse: collapse; margin-top: var(--space-3); }
+  .data th, .data td { text-align: left; padding: var(--space-2) var(--space-4) var(--space-2) 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .data th { font-family: var(--mono); font-size: 0.7rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+  @media (max-width: 70rem) { .grid--mobile, .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Issue #108 &middot; Homepage rethink &middot; Nov 15, 2026</p>
+  <h1 class="headline">Which homepage should sergn.io have?</h1>
+  <p class="lede">Today's homepage is six centered links. Below are three directions, each built with the live brand (Newsreader, Onest, DM Mono, the one red, gold only for the crown) and only real content and photos from sergn.io today.</p>
+  <p class="note" style="margin-top:var(--space-3)">Source: <a href="https://github.com/sergnio/sergn.io/issues/108">sergnio/sergn.io#108</a>. Annotate anything below, or pick a direction at the bottom.</p>
+
+  <div class="rec">
+    <p class="eyebrow">Recommendation</p>
+    <p><strong>A. Crown first.</strong> It gives desktop one clear reason to click (the best wing, with its photo and a line from the review), and everything else stays a plain list with one hint per row. Mobile stays a photo plus the same list, so it is about as simple as today.</p>
+    <p>If A feels too wing-heavy, B is the safe fallback: it is today's list with a #1 and a count on every row.</p>
+  </div>
+
+  <h2 class="headline">Desktop, 1280</h2>
+  <p class="note">Full page screenshots. Click any image to open it full size, or open the live mockup.</p>
+  <div class="grid grid--desk">
+    <figure class="shot"><figcaption><b>Today</b><a href="https://sergn.io/">sergn.io</a></figcaption><a href="current-1280.png"><img src="current-1280.png" alt="Current homepage at 1280"></a></figure>
+    <figure class="shot shot--rec"><figcaption><b>A. Crown first</b><a href="mockups/a-crown-first.html">open mockup</a></figcaption><a href="a-crown-first-1280.png"><img src="a-crown-first-1280.png" alt="Direction A at 1280"></a></figure>
+    <figure class="shot"><figcaption><b>B. Annotated index</b><a href="mockups/b-annotated-index.html">open mockup</a></figcaption><a href="b-annotated-index-1280.png"><img src="b-annotated-index-1280.png" alt="Direction B at 1280"></a></figure>
+    <figure class="shot"><figcaption><b>C. Section tiles</b><a href="mockups/c-section-tiles.html">open mockup</a></figcaption><a href="c-section-tiles-1280.png"><img src="c-section-tiles-1280.png" alt="Direction C at 1280"></a></figure>
+  </div>
+
+  <h2 class="headline">Mobile, 390</h2>
+  <p class="note">Same order. Each direction keeps mobile to one column, with no extra controls.</p>
+  <div class="grid grid--mobile">
+    <figure class="shot shot--mobile"><figcaption><b>Today</b></figcaption><a href="current-390.png"><img src="current-390.png" alt="Current homepage at 390"></a></figure>
+    <figure class="shot shot--mobile shot--rec"><figcaption><b>A</b></figcaption><a href="a-crown-first-390.png"><img src="a-crown-first-390.png" alt="Direction A at 390"></a></figure>
+    <figure class="shot shot--mobile"><figcaption><b>B</b></figcaption><a href="b-annotated-index-390.png"><img src="b-annotated-index-390.png" alt="Direction B at 390"></a></figure>
+    <figure class="shot shot--mobile"><figcaption><b>C</b></figcaption><a href="c-section-tiles-390.png"><img src="c-section-tiles-390.png" alt="Direction C at 390"></a></figure>
+  </div>
+
+  <h2 class="headline">Why each one, and what it costs</h2>
+  <div class="cards">
+    <article class="card dir dir--rec">
+      <p class="eyebrow">Recommended</p>
+      <h3 class="headline">A. Crown first</h3>
+      <ul class="tight">
+        <li>Opens on Northbound Brew Pub: photo with the gold border, S+, and a line from the review.</li>
+        <li>Desktop adds #2 to #4 under the hero; mobile skips them to stay short.</li>
+        <li>Every section, Wings included, still sits in one plain list with one hint each.</li>
+      </ul>
+      <h4>Tradeoff</h4>
+      <ul class="tight">
+        <li>Wings owns the page, so the other sections feel secondary.</li>
+        <li>The hero only changes when the crown changes, which is rare.</li>
+      </ul>
+    </article>
+    <article class="card dir">
+      <p class="eyebrow">Smallest change</p>
+      <h3 class="headline">B. Annotated index</h3>
+      <ul class="tight">
+        <li>Today's list, left-aligned, with each name set large in the headline serif.</li>
+        <li>Every row adds its #1 (or latest post), a count, and a small photo on desktop.</li>
+        <li>Keeps today's section order, and mobile is the same list without photos.</li>
+      </ul>
+      <h4>Tradeoff</h4>
+      <ul class="tight">
+        <li>Calm and easy to build, but it is still a list, so desktop is only a bit more alive.</li>
+        <li>The two empty rows sit in the middle of the page.</li>
+      </ul>
+    </article>
+    <article class="card dir">
+      <p class="eyebrow">Most visual</p>
+      <h3 class="headline">C. Section tiles</h3>
+      <ul class="tight">
+        <li>A grid with a big Wings tile (crown pick plus #2 to #5), then photo tiles for Coffee, Maple syrup and Blog.</li>
+        <li>Empty sections become small dashed "Soon" tiles, grouped together at the end.</li>
+        <li>Mobile becomes a stack of cards with small photos.</li>
+      </ul>
+      <h4>Tradeoff</h4>
+      <ul class="tight">
+        <li>The busiest of the three, and the furthest from the simplicity you like.</li>
+        <li>The grid is laid out by hand, so adding or filling a section means reworking it.</li>
+      </ul>
+    </article>
+  </div>
+
+  <h2 class="headline">Real content used</h2>
+  <p class="note">Taken from sergn.io on Nov 15, 2026. No numbers, picks or photos were made up.</p>
+  <table class="data">
+    <thead><tr><th>Section</th><th>Count</th><th>Hint shown</th><th>Photo</th></tr></thead>
+    <tbody>
+      <tr><td>Wings</td><td>13 ranked</td><td>Crown: Northbound Brew Pub, Buffalo, S+, 6 visits. Then Runyons S, Steve O's S- (x2), Hilltop A+. Latest visit: Steve O's Big Boy Buffalo, Nov 10, 2026</td><td>Northbound review photo</td></tr>
+      <tr><td>Coffee</td><td>3 ranked</td><td>#1 Lady's Slipper, Northern Coffee Works</td><td>Lady's Slipper bag</td></tr>
+      <tr><td>Maple syrup</td><td>6 ranked</td><td>#1 Sweet Ontario, Mountain Maple Products</td><td>Sweet Ontario jug</td></tr>
+      <tr><td>Blog</td><td>5 posts</td><td>Latest: "What can one person reasonably do?", Oct 29, 2026</td><td>That post's cover photo</td></tr>
+      <tr><td>N/A beers</td><td>0</td><td>"First pour coming" (new copy)</td><td>none</td></tr>
+      <tr><td>Reubens</td><td>0</td><td>"First bite coming" (new copy)</td><td>none</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="headline">Open questions</h2>
+  <ol class="questions">
+    <li><strong>Section order.</strong> A and C move the empty sections (N/A beers, Reubens) to the end; B keeps today's order. Which do you want?</li>
+    <li><strong>Crown on Coffee and Maple syrup.</strong> Their own pages show a crown as the #1 grade. Here only Wings gets the crown so gold stays rare. OK, or show it on every #1?</li>
+    <li><strong>New copy.</strong> "Wings &middot; the current #1", "Every list, best first", "First pour coming" and "First bite coming" are new lines. Keep, change, or drop?</li>
+    <li><strong>Hero quote in A.</strong> Should it be the first sentences of the review (automatic), or a short pull quote you pick in the Studio?</li>
+  </ol>
+
+  <h2 class="headline">Your pick</h2>
+  <form class="pick card" data-lavish-question="homepage-direction" onsubmit="event.preventDefault(); const f = new FormData(event.currentTarget); const choice = f.get('direction'); const notes = (f.get('notes') || '').trim(); if (choice) window.lavish?.queuePrompt('Homepage direction for #108: ' + choice + (notes ? '. Notes: ' + notes : ''), { tag: 'choice', text: 'Direction: ' + choice, element: event.currentTarget, data: { question: 'homepage-direction', answer: choice, notes } });">
+    <label><input type="radio" name="direction" value="A. Crown first" checked> A. Crown first (recommended)</label>
+    <label><input type="radio" name="direction" value="B. Annotated index"> B. Annotated index</label>
+    <label><input type="radio" name="direction" value="C. Section tiles"> C. Section tiles</label>
+    <label><input type="radio" name="direction" value="A mix (describe in notes)"> A mix, described in notes</label>
+    <textarea name="notes" aria-label="Notes" placeholder="Changes, answers to the open questions, or what to mix"></textarea>
+    <button type="submit">Queue this answer</button>
+  </form>
+</div>
+</body>
+</html>

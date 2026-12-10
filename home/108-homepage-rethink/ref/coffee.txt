@@ -1,0 +1,3 @@
+result: "\"RANKED\\n\\nCoffee\\n\\nBEST FIRST\\n\\nRecommended\\n\\n#1\\n\\nCOFFEE\\n\\nLady's Slipper\\n\\nNorthern Coffee Works\\n\\nGrade:\\n👑\\n\\n#2\\n\\nCOFFEE\\n\\nGold Dust\\n\\nFlying Bean Coffee\\n\\nGrade:\\nS\\n\\n#3\\n\\nCOFFEE\\n\\nPink Bourbon\\n\\nDong Coffee\\n\\nGrade:\\nS\""
+help[1]:
+  Run `chrome-devtools-axi snapshot` to see current page state

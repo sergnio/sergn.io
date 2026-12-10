@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A. Crown first, fixed | sergn.io</title>
+<link rel="stylesheet" href="../mockups/base.css">
+<style>
+  .hero { display: grid; gap: var(--space-5); padding: var(--space-6) 0 var(--space-7); }
+  .hero__photo { overflow: hidden; margin: 0 -1rem; aspect-ratio: 4 / 3; }
+  .hero__photo img { width: 100%; height: 100%; object-fit: cover; }
+  .hero__copy { display: grid; gap: var(--space-3); align-content: start; }
+  .hero__title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
+  .hero .headline { font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: 0.95; }
+  .hero__grade { font-size: 2.6rem; }
+  .hero__eyebrow { display: flex; align-items: center; gap: var(--space-2); }
+  .hero { padding-top: 0; }
+  .maker { display: none; }
+  .hero__dish { margin: 0; color: var(--muted); font-family: var(--sans); font-size: 1rem; }
+  .hero__quote { margin: var(--space-2) 0 0; font-size: var(--text-lead); line-height: 1.45; max-width: 30rem; }
+  .hero__links { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); margin-top: var(--space-3); align-items: baseline; }
+
+  .chasers { display: none; }
+
+  .shelf { border-top: 1px solid var(--line); }
+  .shelf__head { display: flex; justify-content: space-between; align-items: baseline; padding: var(--space-6) 0 var(--space-3); }
+  .shelf__head h2 { font-size: var(--text-h3); line-height: 1.02; }
+  .rows { margin: 0; padding: 0; list-style: none; }
+  .rows a { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-4); padding: var(--space-4) 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .rows__name { font-family: var(--serif); font-size: 1.55rem; font-weight: var(--weight-headline); letter-spacing: -0.035em; line-height: 1.02; }
+  .rows__hint { grid-column: 1; font-family: var(--sans); font-size: 0.95rem; color: var(--ink); }
+  .rows__hint .grade { font-size: 0.95rem; }
+  .rows__count { grid-row: 1 / span 2; grid-column: 2; align-self: center; text-align: right; }
+  .rows .is-empty .rows__name { color: var(--accent); }
+  .rows .is-empty .rows__hint { color: var(--muted); }
+
+  @media (min-width: 42rem) {
+    .maker { display: inline; }
+    .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--space-7); align-items: center; padding: var(--space-8) 0 var(--space-7); }
+    .hero__photo { order: 2; margin: 0; border: 1px solid var(--first-place); border-radius: var(--radius-md); box-shadow: var(--shadow-card); }
+    .chasers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); margin: 0 0 var(--space-7); padding: 0; list-style: none; }
+    .chasers a { display: grid; grid-template-columns: auto 1fr auto; gap: 0 var(--space-3); align-items: baseline; padding: var(--space-4) 0; border-top: 1px solid var(--line); text-decoration: none; }
+    .chasers .rank { font-size: 1.6rem; grid-row: span 2; }
+    .chasers .place { font-family: var(--serif); font-size: 1.25rem; font-weight: var(--weight-headline); letter-spacing: -0.03em; }
+    .chasers .grade { font-size: 1.6rem; grid-row: span 2; }
+    .chasers .dish { grid-column: 2; color: var(--muted); font-family: var(--sans); font-size: 0.85rem; }
+    .rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-7); }
+  }
+
+  body { background: var(--paper); }
+  .hero__title-row { display: block; }
+  .hero .headline .grade { margin-left: 0.18em; font-size: clamp(1.9rem, 0.56em, 2.6rem); vertical-align: baseline; white-space: nowrap; }
+  .chasers .at { grid-column: 2; color: var(--muted); font-family: var(--sans); font-size: 0.85rem; }
+  body.crop-wide .hero__photo { aspect-ratio: 16 / 9; }
+</style>
+</head>
+<body>
+<script>if (location.hash === "#wide") { document.body.classList.add("crop-wide"); }</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="crown" viewBox="0 0 36 30"><defs><linearGradient id="crown-gold" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd966"/><stop offset=".55" stop-color="#f2b93b"/><stop offset="1" stop-color="#d4921c"/></linearGradient></defs><g stroke="#8a5d0b" stroke-linejoin="round" stroke-width="1.4"><path d="M4 10.5 11 17 18 5.5 25 17l7-6.5-2.6 13.5H6.6z" fill="url(#crown-gold)"/><rect fill="url(#crown-gold)" height="4.4" rx="1.2" width="24" x="6" y="24"/><circle cx="4" cy="8.6" fill="#ffd966" r="2.5"/><circle cx="18" cy="3.2" fill="#ffd966" r="2.5"/><circle cx="32" cy="8.6" fill="#ffd966" r="2.5"/></g></symbol></svg>
+<header class="site-header"><div class="site-header__inner">
+  <a class="wordmark" href="#">sergn<span>.io</span></a>
+  <button class="menu-button"><b>&#8801;</b> Menu</button>
+  <nav class="primary-nav"><ul><li><a href="#">Wings</a></li><li><a href="#">Coffee</a></li><li><a href="#">N/A Beers</a></li><li><a href="#">Reubens</a></li><li><a href="#">Maple Syrup</a></li><li><a href="#">Blog</a></li></ul></nav>
+</div></header>
+
+<main class="page-shell">
+  <section class="hero" aria-labelledby="crown-title">
+    <a class="hero__photo" href="#"><img src="northbound-close.jpg" id="hero-img" alt="A tray of saucy Buffalo wings with celery and two cups of creamy dip on an outdoor wooden table."></a>
+    <div class="hero__copy">
+      <p class="eyebrow hero__eyebrow"><svg class="crown" aria-hidden="true"><use href="#crown"/></svg>Wings &middot; the current #1</p>
+      <div class="hero__title-row">
+        <h1 class="headline" id="crown-title">Northbound Brew&nbsp;Pub<span class="grade" aria-label=", grade S+">S+</span></h1>
+      </div>
+      <p class="hero__dish">Buffalo <span class="meta">&middot; 6 visits &middot; #1 of 13</span></p>
+      <p class="hero__quote">"The best wings I've had. This is the king of the hill. They're smoky, juicy, and saucy."</p>
+      <div class="hero__links">
+        <a class="see-all" href="#">See all 13 wings</a>
+        <a href="#" style="font-family:var(--sans);font-size:.95rem">Read the review</a>
+      </div>
+    </div>
+  </section>
+
+  <ol class="chasers" aria-label="Chasing the crown">
+    <li><a href="#"><span class="rank">2</span><span class="place">Buffalo</span><span class="grade">S</span><span class="at">at Runyons</span></a></li>
+    <li><a href="#"><span class="rank">3</span><span class="place">Big Boy Buffalo</span><span class="grade">S-</span><span class="at">at Steve O's</span></a></li>
+    <li><a href="#"><span class="rank">4</span><span class="place">Drums &amp; Flats Buffalo</span><span class="grade">S-</span><span class="at">at Steve O's</span></a></li>
+  </ol>
+
+  <section class="shelf" aria-labelledby="everything">
+    <div class="shelf__head"><h2 class="headline" id="everything">Every list, best first</h2></div>
+    <ul class="rows">
+      <li><a href="#"><span class="rows__name">Wings</span><span class="rows__hint">Latest visit: Steve O's <span class="grade">S-</span></span><span class="rows__count meta">13 ranked</span></a></li>
+      <li><a href="#"><span class="rows__name">Coffee</span><span class="rows__hint">#1 Lady's Slipper<span class="maker">, Northern Coffee Works</span></span><span class="rows__count meta">3 ranked</span></a></li>
+      <li><a href="#"><span class="rows__name">Maple syrup</span><span class="rows__hint">#1 Sweet Ontario<span class="maker">, Mountain Maple Products</span></span><span class="rows__count meta">6 ranked</span></a></li>
+      <li><a href="#"><span class="rows__name">Blog</span><span class="rows__hint">Latest: What can one person reasonably do?</span><span class="rows__count meta">Oct 29</span></a></li>
+      <li class="is-empty"><a href="#"><span class="rows__name">N/A beers</span><span class="rows__hint">First pour coming. Nothing ranked yet.</span><span class="rows__count meta">0 ranked</span></a></li>
+      <li class="is-empty"><a href="#"><span class="rows__name">Reubens</span><span class="rows__hint">First bite coming. Nothing ranked yet.</span><span class="rows__count meta">0 ranked</span></a></li>
+    </ul>
+  </section>
+</main>
+<footer class="site-footer"><p>&copy; 2026 sergn.io</p></footer>
+<script>if (location.hash === "#wide") document.getElementById("hero-img").src = "northbound-wide.jpg";</script>
+</body>
+</html>

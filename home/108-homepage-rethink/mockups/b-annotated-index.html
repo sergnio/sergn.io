@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B. Annotated index | sergn.io</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .intro { padding: var(--space-7) 0 var(--space-4); }
+  .index { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .index a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); align-items: center; padding: var(--space-4) 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .index__name { font-family: var(--serif); font-size: 2rem; font-weight: var(--weight-headline); letter-spacing: -0.035em; line-height: 1; }
+  .index__hint { grid-column: 1; display: grid; font-family: var(--sans); font-size: 0.95rem; }
+  .index__hint .lead-line { display: flex; align-items: baseline; gap: var(--space-2); }
+  .is-empty .index__hint > span:last-child { display: none; }
+  .index__hint .grade { font-size: 1.05rem; }
+  .index__hint .crown { width: 1.15rem; height: 1rem; align-self: center; }
+  .index__by { color: var(--muted); }
+  .index__count { grid-column: 2; grid-row: 1 / span 2; text-align: right; }
+  .index__photo { display: none; }
+  .is-empty .index__name { color: var(--accent); }
+  .is-empty .index__hint { color: var(--muted); }
+
+  @media (min-width: 42rem) {
+    .intro { padding: var(--space-8) 0 var(--space-5); }
+    .index a { grid-template-columns: 20rem minmax(0, 1fr) 6rem 7.5rem; gap: var(--space-6); padding: var(--space-5) 0; }
+    .index__name { font-size: var(--text-h2); white-space: nowrap; }
+    .is-empty .index__hint > span:last-child { display: block; }
+    .index__hint { grid-column: 2; display: grid; gap: var(--space-1); font-size: 1rem; }
+    .index__hint .lead-line { display: flex; align-items: baseline; gap: var(--space-2); font-family: var(--serif); font-size: 1.3rem; font-weight: var(--weight-headline); letter-spacing: -0.02em; color: var(--ink); }
+    .index__hint .lead-line .grade { font-size: 1.3rem; }
+    .index__count { grid-column: 3; grid-row: auto; }
+    .index__photo { display: block; grid-column: 4; width: 7.5rem; height: 5.25rem; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow-card); }
+    .index__photo img { width: 100%; height: 100%; object-fit: cover; }
+    .index__photo--first { border-color: var(--first-place); }
+    .index__photo--none { display: grid; place-items: center; background: transparent; border: 1px dashed var(--mauve-300); box-shadow: none; color: var(--accent); font-family: var(--mono); font-size: 0.68rem; text-align: center; }
+    .index a:hover .index__name { color: var(--accent); text-decoration: underline; text-decoration-thickness: 0.05em; text-underline-offset: 0.12em; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="crown" viewBox="0 0 36 30"><defs><linearGradient id="crown-gold" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd966"/><stop offset=".55" stop-color="#f2b93b"/><stop offset="1" stop-color="#d4921c"/></linearGradient></defs><g stroke="#8a5d0b" stroke-linejoin="round" stroke-width="1.4"><path d="M4 10.5 11 17 18 5.5 25 17l7-6.5-2.6 13.5H6.6z" fill="url(#crown-gold)"/><rect fill="url(#crown-gold)" height="4.4" rx="1.2" width="24" x="6" y="24"/><circle cx="4" cy="8.6" fill="#ffd966" r="2.5"/><circle cx="18" cy="3.2" fill="#ffd966" r="2.5"/><circle cx="32" cy="8.6" fill="#ffd966" r="2.5"/></g></symbol></svg>
+<header class="site-header"><div class="site-header__inner">
+  <a class="wordmark" href="#">sergn<span>.io</span></a>
+  <button class="menu-button"><b>&#8801;</b> Menu</button>
+  <nav class="primary-nav"><ul><li><a href="#">Wings</a></li><li><a href="#">Coffee</a></li><li><a href="#">N/A Beers</a></li><li><a href="#">Reubens</a></li><li><a href="#">Maple Syrup</a></li><li><a href="#">Blog</a></li></ul></nav>
+</div></header>
+
+<main class="page-shell">
+  <div class="intro"><p class="eyebrow">Ranked, best first</p></div>
+  <ul class="index">
+    <li><a href="#">
+      <span class="index__name">Wings</span>
+      <span class="index__hint"><span class="lead-line"><svg class="crown" aria-hidden="true"><use href="#crown"/></svg>Northbound Brew Pub <span class="grade">S+</span></span><span class="index__by">Buffalo, 6 visits</span></span>
+      <span class="index__count meta">13 ranked</span>
+      <span class="index__photo index__photo--first"><img src="../img/wing-northbound.jpg" alt=""></span>
+    </a></li>
+    <li><a href="#">
+      <span class="index__name">Coffee</span>
+      <span class="index__hint"><span class="lead-line">#1 Lady's Slipper</span><span class="index__by">Northern Coffee Works</span></span>
+      <span class="index__count meta">3 ranked</span>
+      <span class="index__photo"><img src="../img/coffee-ladys-slipper.jpg" alt=""></span>
+    </a></li>
+    <li class="is-empty"><a href="#">
+      <span class="index__name">N/A beers</span>
+      <span class="index__hint"><span class="lead-line" style="color:var(--accent)">First pour coming</span><span>Nothing ranked yet</span></span>
+      <span class="index__count meta">0 ranked</span>
+      <span class="index__photo index__photo--none">Soon</span>
+    </a></li>
+    <li class="is-empty"><a href="#">
+      <span class="index__name">Reubens</span>
+      <span class="index__hint"><span class="lead-line" style="color:var(--accent)">First bite coming</span><span>Nothing ranked yet</span></span>
+      <span class="index__count meta">0 ranked</span>
+      <span class="index__photo index__photo--none">Soon</span>
+    </a></li>
+    <li><a href="#">
+      <span class="index__name">Maple syrup</span>
+      <span class="index__hint"><span class="lead-line">#1 Sweet Ontario</span><span class="index__by">Mountain Maple Products</span></span>
+      <span class="index__count meta">6 ranked</span>
+      <span class="index__photo"><img src="../img/syrup-sweet-ontario.jpg" alt=""></span>
+    </a></li>
+    <li><a href="#">
+      <span class="index__name">Blog</span>
+      <span class="index__hint"><span class="lead-line">What can one person reasonably do?</span><span class="index__by">Latest post, Oct 29, 2026</span></span>
+      <span class="index__count meta">5 posts</span>
+      <span class="index__photo"><img src="../img/blog-latest.jpg" alt=""></span>
+    </a></li>
+  </ul>
+</main>
+<footer class="site-footer"><p>&copy; 2026 sergn.io</p></footer>
+</body>
+</html>

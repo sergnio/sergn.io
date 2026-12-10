@@ -1,0 +1,3 @@
+result: "\"sergn.io\\nWings\\nCoffee\\nN/A beers\\nReubens\\nMaple syrup\\nBlog\""
+help[1]:
+  Run `chrome-devtools-axi snapshot` to see current page state

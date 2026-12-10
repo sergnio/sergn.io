@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en" data-lavish-annotate="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homepage rethink: 6 decisions | sergn.io #108</title>
+<link rel="stylesheet" href="mockups/base.css">
+<style>
+  body { display: block; background: var(--paper); font-family: var(--sans); }
+  .wrap { width: min(100% - 2rem, 72rem); margin: 0 auto; padding: var(--space-6) 0 var(--space-8); }
+  h1.page-title { margin: var(--space-2) 0 var(--space-3); font-family: var(--serif); font-size: var(--text-h2); font-weight: var(--weight-headline); letter-spacing: -0.035em; line-height: 0.98; color: var(--brand); }
+  .lede { max-width: 44rem; margin: 0 0 var(--space-4); font-family: var(--serif); font-size: var(--text-lead); line-height: 1.45; }
+  .facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0 0 var(--space-5); padding: 0; list-style: none; }
+  .note { margin: 0 0 var(--space-6); padding: var(--space-4); background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius-md); font-size: 0.95rem; line-height: 1.45; }
+  .note b { font-weight: 600; }
+
+  .decision { margin: 0 0 var(--space-7); padding: var(--space-5); background: #fff8; border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-card); }
+  .decision > header { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
+  .decision h2 { margin: 0; font-family: var(--serif); font-size: 1.9rem; font-weight: var(--weight-headline); letter-spacing: -0.035em; line-height: 1.02; color: var(--brand); }
+  .decision .ask { margin: 0; max-width: 44rem; font-size: 1rem; line-height: 1.45; }
+  .decision h3 { margin: var(--space-5) 0 var(--space-3); font-family: var(--sans); font-size: 1.05rem; font-weight: 600; }
+
+  .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-4); }
+  .options--2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
+  .option { position: relative; display: grid; gap: var(--space-3); align-content: start; padding: var(--space-4); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-md); cursor: pointer; min-width: 0; }
+  .option:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .option__head { display: flex; gap: var(--space-2); align-items: baseline; font-weight: 600; font-size: 1rem; }
+  .option__head input { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--accent); transform: translateY(0.15rem); }
+  .option__sub { margin: 0; color: var(--muted); font-size: 0.88rem; line-height: 1.4; }
+  .rec { display: inline-block; margin-left: 0.25rem; padding: 0.05rem 0.4rem; color: var(--paper); background: var(--accent); border-radius: var(--radius-pill); font-family: var(--mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; vertical-align: 0.1rem; white-space: nowrap; }
+  .tag { display: inline-block; padding: 0.05rem 0.4rem; color: var(--highlight); border: 1px dashed var(--highlight); border-radius: var(--radius-sm); font-family: var(--mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+
+  .shots { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem; gap: var(--space-2); align-items: start; }
+  .shot { margin: 0; display: grid; gap: 0.2rem; min-width: 0; }
+  .shot figcaption { color: var(--muted); font-family: var(--mono); font-size: 0.66rem; }
+  .shot__frame { height: 17rem; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper); }
+  .shot__frame img { width: 100%; height: auto; }
+  .open-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: 0.8rem; }
+
+  .pv { overflow: hidden; padding: var(--space-4); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); font-family: var(--serif); color: var(--ink); min-width: 0; }
+  .pv .headline { font-size: 1.35rem; line-height: 1.02; }
+  .pv-rows { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+  .pv-rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+  .pv-rows .n { font-size: 1.3rem; font-weight: var(--weight-headline); letter-spacing: -0.035em; line-height: 1.02; }
+  .pv-rows .h { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; font-family: var(--sans); font-size: 0.88rem; }
+  .pv-rows .h .grade { font-size: 0.88rem; }
+  .pv-rows .c { grid-row: 1 / span 2; grid-column: 2; align-self: center; text-align: right; }
+  .pv-rows .is-empty .n { color: var(--accent); }
+  .pv-rows .is-empty .h { color: var(--muted); }
+  .pv-rows--mini li { padding: var(--space-2) 0; }
+  .pv-rows--mini .n { font-size: 1.05rem; }
+
+  .pv-hero { display: grid; gap: var(--space-3); padding: 0; }
+  .pv-hero__photo { aspect-ratio: 4 / 3; overflow: hidden; border-bottom: 1px solid var(--first-place); }
+  .pv-hero__photo img { width: 100%; height: 100%; object-fit: cover; }
+  .pv-hero__copy { display: grid; gap: var(--space-2); padding: 0 var(--space-4) var(--space-4); }
+  .pv-hero .eyebrow { display: flex; align-items: center; gap: var(--space-2); }
+  .pv-hero h4 { margin: 0; color: var(--brand); font-size: clamp(1.9rem, 4vw, 2.5rem); font-weight: var(--weight-headline); letter-spacing: -0.035em; line-height: 0.95; }
+  .pv-hero h4 .grade { margin-left: 0.15em; font-size: 0.7em; }
+  .pv-hero .dish { margin: 0; color: var(--muted); font-family: var(--sans); font-size: 0.95rem; }
+  .pv-hero blockquote { margin: 0; font-size: 1.15rem; line-height: 1.45; }
+  .pv-hero .src { margin: 0; }
+
+  .strings { display: grid; gap: var(--space-4); }
+  .string { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); padding: var(--space-4); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-md); }
+  .string__text { margin: 0 0 var(--space-3); font-family: var(--serif); font-size: 1.2rem; font-weight: 600; }
+  .string__controls { display: grid; gap: var(--space-2); align-content: start; }
+  .choice { display: flex; gap: var(--space-2); align-items: center; font-size: 0.95rem; cursor: pointer; }
+  .choice input { width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--accent); }
+
+  .fixes { display: grid; gap: var(--space-4); }
+  .fix { padding: var(--space-4); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-md); }
+  .fix:has(> .fix__head input:checked) { border-color: var(--accent); }
+  .fix__head { display: flex; gap: var(--space-2); align-items: baseline; margin-bottom: var(--space-3); font-weight: 600; cursor: pointer; }
+  .fix__head input { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--accent); transform: translateY(0.15rem); }
+  .ba { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-3); }
+  .ba--wide { grid-template-columns: 1fr; }
+  .ba figure { margin: 0; display: grid; gap: 0.25rem; min-width: 0; }
+  .ba figcaption { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+  .ba figcaption b { color: var(--highlight); font-weight: 500; }
+  .ba img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+  .scroll-x { overflow-x: auto; }
+  .scroll-x img { min-width: 40rem; }
+  .crop-choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-3); margin-top: var(--space-3); }
+  .crop-choice .option { padding: var(--space-3); }
+
+  .answer { display: grid; gap: var(--space-3); margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+  .answer label { font-size: 0.9rem; font-weight: 600; }
+  textarea, input[type=text] { width: 100%; padding: 0.55rem 0.65rem; color: var(--ink); background: #fff; border: 1px solid var(--mauve-300); border-radius: var(--radius-sm); font: 400 0.95rem/1.4 var(--sans); }
+  textarea { min-height: 4.2rem; resize: vertical; }
+  .answer__bar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+  button { min-height: 2.75rem; padding: 0.5rem 1rem; color: var(--paper); background: var(--brand); border: 0; border-radius: var(--radius-sm); font: 600 0.95rem var(--sans); cursor: pointer; }
+  button.secondary { color: var(--brand); background: transparent; border: 1px solid var(--line); }
+  .status { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+  .status.is-queued { color: var(--accent); }
+  .summary { margin: 0; font-size: 0.88rem; color: var(--muted); }
+  .summary b { color: var(--ink); font-weight: 600; }
+
+  .final { padding: var(--space-5); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md); }
+  .final h2 { margin: 0 0 var(--space-3); font-family: var(--serif); font-size: 1.6rem; font-weight: var(--weight-headline); letter-spacing: -0.03em; }
+
+  @media (max-width: 42rem) {
+    .decision { padding: var(--space-4); }
+    .string { grid-template-columns: 1fr; }
+    .shots { grid-template-columns: minmax(0, 1fr) 4.5rem; }
+    .shot__frame { height: 13rem; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="crown" viewBox="0 0 36 30"><defs><linearGradient id="crown-gold" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd966"/><stop offset=".55" stop-color="#f2b93b"/><stop offset="1" stop-color="#d4921c"/></linearGradient></defs><g stroke="#8a5d0b" stroke-linejoin="round" stroke-width="1.4"><path d="M4 10.5 11 17 18 5.5 25 17l7-6.5-2.6 13.5H6.6z" fill="url(#crown-gold)"/><rect fill="url(#crown-gold)" height="4.4" rx="1.2" width="24" x="6" y="24"/><circle cx="4" cy="8.6" fill="#ffd966" r="2.5"/><circle cx="18" cy="3.2" fill="#ffd966" r="2.5"/><circle cx="32" cy="8.6" fill="#ffd966" r="2.5"/></g></symbol></svg>
+
+<main class="wrap">
+  <p class="eyebrow">sergn.io · <a href="https://github.com/sergnio/sergn.io/issues/108">#108</a> homepage rethink</p>
+  <h1 class="page-title">Six decisions before we build</h1>
+  <p class="lede">Each card has my pick already selected and marked Recommended. Change anything, add a note, then press "Queue answer" on that card, or "Queue all answers" at the bottom.</p>
+  <ul class="facts meta">
+    <li>Data checked live on Nov 18, 2026</li>
+    <li>Nothing changed since Nov 15</li>
+    <li>Wings 13 · Coffee 3 · Maple syrup 6 · Blog 5 · N/A beers 0 · Reubens 0</li>
+  </ul>
+  <p class="note"><b>Photo loading, no decision needed:</b> the new homepage will reuse the preloading and blurred placeholders from <a href="https://github.com/sergnio/sergn.io/pull/126">#126</a>, so the hero photo is ready on first visit and nothing jumps.</p>
+
+  <!-- 1. Direction -->
+  <form class="decision" data-lavish-question="1-direction" data-title="1. Direction">
+    <header>
+      <p class="eyebrow">Decision 1</p>
+      <h2>Which direction?</h2>
+      <p class="ask">The three mockups at desktop (1280) and phone (390) width. The frames scroll; open full size below each one.</p>
+    </header>
+    <div class="options">
+      <label class="option">
+        <span class="option__head"><input type="radio" name="Direction" value="A Crown first" checked> A. Crown first <span class="rec">Recommended</span></span>
+        <p class="option__sub">Northbound hero with photo, grade and quote, then #2 to #4, then every list. Cost: wings-heavy, and the hero rarely changes.</p>
+        <span class="shots">
+          <figure class="shot"><span class="shot__frame"><img src="a-crown-first-1280.png" alt="Direction A at 1280 wide"></span><figcaption>1280</figcaption></figure>
+          <figure class="shot"><span class="shot__frame"><img src="a-crown-first-390.png" alt="Direction A at 390 wide"></span><figcaption>390</figcaption></figure>
+        </span>
+      </label>
+      <label class="option">
+        <span class="option__head"><input type="radio" name="Direction" value="B Annotated index"> B. Annotated index</span>
+        <p class="option__sub">Today's list with big serif names, each section's #1, its count and a small photo. Cost: safest, but still a list on desktop.</p>
+        <span class="shots">
+          <figure class="shot"><span class="shot__frame"><img src="b-annotated-index-1280.png" alt="Direction B at 1280 wide"></span><figcaption>1280</figcaption></figure>
+          <figure class="shot"><span class="shot__frame"><img src="b-annotated-index-390.png" alt="Direction B at 390 wide"></span><figcaption>390</figcaption></figure>
+        </span>
+      </label>
+      <label class="option">
+        <span class="option__head"><input type="radio" name="Direction" value="C Section tiles"> C. Section tiles</span>
+        <p class="option__sub">A grid with a big Wings tile, photo tiles and dashed "Soon" tiles for empty sections. Cost: busiest, and the grid is laid out by hand.</p>
+        <span class="shots">
+          <figure class="shot"><span class="shot__frame"><img src="c-section-tiles-1280.png" alt="Direction C at 1280 wide"></span><figcaption>1280</figcaption></figure>
+          <figure class="shot"><span class="shot__frame"><img src="c-section-tiles-390.png" alt="Direction C at 390 wide"></span><figcaption>390</figcaption></figure>
+        </span>
+      </label>
+    </div>
+    <p class="open-links">Full size:
+      <a href="a-crown-first-1280.png" target="_blank">A 1280</a><a href="a-crown-first-390.png" target="_blank">A 390</a>
+      <a href="b-annotated-index-1280.png" target="_blank">B 1280</a><a href="b-annotated-index-390.png" target="_blank">B 390</a>
+      <a href="c-section-tiles-1280.png" target="_blank">C 1280</a><a href="c-section-tiles-390.png" target="_blank">C 390</a>
+      <a href="current-1280.png" target="_blank">Today 1280</a><a href="current-390.png" target="_blank">Today 390</a>
+    </p>
+
+    <h3>Section order on the homepage</h3>
+    <div class="options options--2">
+      <label class="option">
+        <span class="option__head"><input type="radio" name="Section order" value="Empty sections last" checked> Empty sections at the end <span class="rec">Recommended</span></span>
+        <div class="pv"><ul class="pv-rows pv-rows--mini">
+          <li><span class="n">Wings</span><span class="c meta">13 ranked</span></li>
+          <li><span class="n">Coffee</span><span class="c meta">3 ranked</span></li>
+          <li><span class="n">Maple syrup</span><span class="c meta">6 ranked</span></li>
+          <li><span class="n">Blog</span><span class="c meta">Oct 29</span></li>
+          <li class="is-empty"><span class="n">N/A beers</span><span class="c meta">0 ranked</span></li>
+          <li class="is-empty"><span class="n">Reubens</span><span class="c meta">0 ranked</span></li>
+        </ul></div>
+        <p class="option__sub">Real content first. The nav keeps its own order.</p>
+      </label>
+      <label class="option">
+        <span class="option__head"><input type="radio" name="Section order" value="Keep nav order"> Keep today's nav order</span>
+        <div class="pv"><ul class="pv-rows pv-rows--mini">
+          <li><span class="n">Wings</span><span class="c meta">13 ranked</span></li>
+          <li><span class="n">Coffee</span><span class="c meta">3 ranked</span></li>
+          <li class="is-empty"><span class="n">N/A beers</span><span class="c meta">0 ranked</span></li>
+          <li class="is-empty"><span class="n">Reubens</span><span class="c meta">0 ranked</span></li>
+          <li><span class="n">Maple syrup</span><span class="c meta">6 ranked</span></li>
+          <li><span class="n">Blog</span><span class="c meta">Oct 29</span></li>
+        </ul></div>
+        <p class="option__sub">Matches the nav, but two empty rows sit in the middle.</p>
+      </label>
+    </div>
+    <div class="answer">
+      <label for="n1">Note (optional)</label>
+      <textarea id="n1" name="Note" placeholder="Anything to change about the pick"></textarea>
+      <div class="answer__bar"><button type="submit">Queue answer</button><span class="status" role="status" aria-live="polite"></span></div>
+    </div>
+  </form>
+
+  <!-- 2. Crown -->
+  <form class="decision" data-lavish-question="2-crown" data-title="2. Crown">
+    <header>
+      <p class="eyebrow">Decision 2</p>
+      <h2>Where does the crown go?</h2>
+      <p class="ask">The gold crown marks a #1. Below is the "Every list, best first" block both ways. The Wings #1 already wears the crown in the hero above it.</p>
+    </header>
+    <div class="options options--2">
+      <label class="option">
+        <span class="option__head"><input type="radio" name="Crown" value="Wings #1 only" checked> Wings #1 only <span class="rec">Recommended</span></span>
+        <div class="pv"><h4 class="headline">Every list, best first</h4><ul class="pv-rows">
+          <li><span class="n">Wings</span><span class="h">Latest visit: Steve O's <span class="grade">S-</span></span><span class="c meta">13 ranked</span></li>
+          <li><span class="n">Coffee</span><span class="h">#1 Lady's Slipper</span><span class="c meta">3 ranked</span></li>
+          <li><span class="n">Maple syrup</span><span class="h">#1 Sweet Ontario</span><span class="c meta">6 ranked</span></li>
+        </ul></div>
+        <p class="option__sub">Gold stays rare, so the one crown on the page means "the" #1.</p>
+      </label>
+      <label class="option">
+        <span class="option__head"><input type="radio" name="Crown" value="Every section #1"> Every section's #1</span>
+        <div class="pv"><h4 class="headline">Every list, best first</h4><ul class="pv-rows">
+          <li><span class="n">Wings</span><span class="h">Latest visit: Steve O's <span class="grade">S-</span></span><span class="c meta">13 ranked</span></li>
+          <li><span class="n">Coffee</span><span class="h"><svg class="crown crown--sm" aria-hidden="true"><use href="#crown"/></svg>Lady's Slipper</span><span class="c meta">3 ranked</span></li>
+          <li><span class="n">Maple syrup</span><span class="h"><svg class="crown crown--sm" aria-hidden="true"><use href="#crown"/></svg>Sweet Ontario</span><span class="c meta">6 ranked</span></li>
+        </ul></div>
+        <p class="option__sub">Matches each section's own page, but three crowns compete with the hero.</p>
+      </label>
+    </div>
+    <div class="answer">
+      <label for="n2">Note (optional)</label>
+      <textarea id="n2" name="Note"></textarea>
+      <div class="answer__bar"><button type="submit">Queue answer</button><span class="status" role="status" aria-live="polite"></span></div>
+    </div>
+  </form>
+
+  <!-- 3. Copy -->
+  <form class="decision" data-lavish-question="3-copy" data-title="3. New copy">
+    <header>
+      <p class="eyebrow">Decision 3</p>
+      <h2>Is the new copy OK?</h2>
+      <p class="ask">Four new strings, each shown where it lives. Pick "Change it" to type your own.</p>
+    </header>
+    <div class="strings">
+      <div class="string">
+        <div class="pv"><p class="eyebrow" style="display:flex;align-items:center;gap:.5rem"><svg class="crown" aria-hidden="true"><use href="#crown"/></svg>Wings · the current #1</p><h4 class="headline" style="font-size:1.8rem;margin-top:.4rem">Northbound Brew Pub</h4></div>
+        <div class="string__controls">
+          <p class="string__text">"Wings · the current #1"</p>
+          <label class="choice"><input type="radio" name="Hero eyebrow" value="OK" checked> OK <span class="rec">Recommended</span></label>
+          <label class="choice"><input type="radio" name="Hero eyebrow" value="Change"> Change it</label>
+          <input type="text" name="Hero eyebrow new text" aria-label="New text for the hero eyebrow" placeholder="Your version">
+        </div>
+      </div>
+      <div class="string">
+        <div class="pv"><h4 class="headline">Every list, best first</h4><ul class="pv-rows pv-rows--mini"><li><span class="n">Wings</span><span class="c meta">13 ranked</span></li><li><span class="n">Coffee</span><span class="c meta">3 ranked</span></li></ul></div>
+        <div class="string__controls">
+          <p class="string__text">"Every list, best first"</p>
+          <label class="choice"><input type="radio" name="List heading" value="OK" checked> OK <span class="rec">Recommended</span></label>
+          <label class="choice"><input type="radio" name="List heading" value="Change"> Change it</label>
+          <input type="text" name="List heading new text" aria-label="New text for the list heading" placeholder="Your version">
+        </div>
+      </div>
+      <div class="string">
+        <div class="pv"><ul class="pv-rows" style="margin:0"><li class="is-empty"><span class="n">N/A beers</span><span class="h">First pour coming. Nothing ranked yet.</span><span class="c meta">0 ranked</span></li></ul></div>
+        <div class="string__controls">
+          <p class="string__text">"First pour coming. Nothing ranked yet."</p>
+          <label class="choice"><input type="radio" name="N/A beers empty" value="OK" checked> OK <span class="rec">Recommended</span></label>
+          <label class="choice"><input type="radio" name="N/A beers empty" value="Change"> Change it</label>
+          <input type="text" name="N/A beers empty new text" aria-label="New text for the empty N/A beers row" placeholder="Your version">
+        </div>
+      </div>
+      <div class="string">
+        <div class="pv"><ul class="pv-rows" style="margin:0"><li class="is-empty"><span class="n">Reubens</span><span class="h">First bite coming. Nothing ranked yet.</span><span class="c meta">0 ranked</span></li></ul></div>
+        <div class="string__controls">
+          <p class="string__text">"First bite coming. Nothing ranked yet."</p>
+          <label class="choice"><input type="radio" name="Reubens empty" value="OK" checked> OK <span class="rec">Recommended</span></label>
+          <label class="choice"><input type="radio" name="Reubens empty" value="Change"> Change it</label>
+          <input type="text" name="Reubens empty new text" aria-label="New text for the empty Reubens row" placeholder="Your version">
+        </div>
+      </div>
+    </div>
+    <div class="answer">
+      <label for="n3">Note (optional)</label>
+      <textarea id="n3" name="Note"></textarea>
+      <div class="answer__bar"><button type="submit">Queue answer</button><span class="status" role="status" aria-live="polite"></span></div>
+    </div>
+  </form>
+
+  <!-- 4. Hero quote -->
+  <form class="decision" data-lavish-question="4-hero-quote" data-title="4. Hero quote">
+    <header>
+      <p class="eyebrow">Decision 4</p>
+      <h2>Where does the hero quote come from?</h2>
+      <p class="ask">The Northbound hero both ways. The review is three sentences long today, so the automatic version shows almost all of it.</p>
+    </header>
+    <div class="options options--2">
+      <label class="option">
+        <span class="option__head"><input type="radio" name="Hero quote" value="First sentences of the review" checked> First sentences, automatic <span class="rec">Recommended for now</span></span>
+        <div class="pv pv-hero">
+          <div class="pv-hero__photo"><img src="decisions/northbound-close.jpg" alt="Buffalo wings at Northbound Brew Pub"></div>
+          <div class="pv-hero__copy">
+            <p class="eyebrow"><svg class="crown crown--sm" aria-hidden="true"><use href="#crown"/></svg>Wings · the current #1</p>
+            <h4>Northbound Brew&nbsp;Pub<span class="grade">S+</span></h4>
+            <p class="dish">Buffalo <span class="meta">· 6 visits · #1 of 13</span></p>
+            <blockquote>"The best wings I've had. This is the king of the hill. They're smoky, juicy, and saucy."</blockquote>
+          </div>
+        </div>
+        <p class="option__sub">Nothing new to write. Cost: long first sentences get cut off with an ellipsis.</p>
+      </label>
+      <label class="option">
+        <span class="option__head"><input type="radio" name="Hero quote" value="Pull quote field in the Studio"> Pull quote field in the Studio</span>
+        <div class="pv pv-hero">
+          <div class="pv-hero__photo"><img src="decisions/northbound-close.jpg" alt="Buffalo wings at Northbound Brew Pub"></div>
+          <div class="pv-hero__copy">
+            <p class="eyebrow"><svg class="crown crown--sm" aria-hidden="true"><use href="#crown"/></svg>Wings · the current #1</p>
+            <h4>Northbound Brew&nbsp;Pub<span class="grade">S+</span></h4>
+            <p class="dish">Buffalo <span class="meta">· 6 visits · #1 of 13</span></p>
+            <blockquote>"Smoky, juicy, saucy, and still the one to beat."</blockquote>
+            <p class="src"><span class="tag">Placeholder, not your words</span></p>
+          </div>
+        </div>
+        <p class="option__sub">A short line you write per review, falling back to the first sentences when empty. Cost: one more field to fill in.</p>
+      </label>
+    </div>
+    <div class="answer">
+      <label for="n4">Note (optional)</label>
+      <textarea id="n4" name="Note"></textarea>
+      <div class="answer__bar"><button type="submit">Queue answer</button><span class="status" role="status" aria-live="polite"></span></div>
+    </div>
+  </form>
+
+  <!-- 5. Empty sections vs want list -->
+  <form class="decision" data-lavish-question="5-empty-sections" data-title="5. Empty sections">
+    <header>
+      <p class="eyebrow">Decision 5</p>
+      <h2>What do empty sections say?</h2>
+      <p class="ask">The "want to try" list in <a href="https://github.com/sergnio/sergn.io/issues/122">#122</a> is not built yet. Here are the two empty rows each way.</p>
+    </header>
+    <div class="options options--2">
+      <div class="pv">
+        <p class="meta" style="margin:0 0 .25rem">With "coming" copy</p>
+        <ul class="pv-rows" style="margin:0">
+          <li class="is-empty"><span class="n">N/A beers</span><span class="h">First pour coming. Nothing ranked yet.</span><span class="c meta">0 ranked</span></li>
+          <li class="is-empty"><span class="n">Reubens</span><span class="h">First bite coming. Nothing ranked yet.</span><span class="c meta">0 ranked</span></li>
+        </ul>
+      </div>
+      <div class="pv">
+        <p class="meta" style="margin:0 0 .25rem">With a want count <span class="tag">Numbers are examples</span></p>
+        <ul class="pv-rows" style="margin:0">
+          <li class="is-empty"><span class="n">N/A beers</span><span class="h">3 on the want list</span><span class="c meta">0 ranked</span></li>
+          <li class="is-empty"><span class="n">Reubens</span><span class="h">2 on the want list</span><span class="c meta">0 ranked</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="options" style="margin-top:var(--space-4)">
+      <label class="option">
+        <span class="option__head"><input type="radio" name="Empty sections" value="Coming copy now, want counts when #122 lands" checked> "Coming" now, want counts later <span class="rec">Recommended</span></span>
+        <p class="option__sub">Ship with the "coming" copy. When #122 lands, a section with wants shows its count instead.</p>
+      </label>
+      <label class="option">
+        <span class="option__head"><input type="radio" name="Empty sections" value="Want counts only, wait for #122"> Want counts only</span>
+        <p class="option__sub">Hold the homepage until #122 is built. Cost: the redesign waits on another feature.</p>
+      </label>
+      <label class="option">
+        <span class="option__head"><input type="radio" name="Empty sections" value="Keep coming copy permanently"> Keep "coming" for good</span>
+        <p class="option__sub">Never show want counts on the homepage. Cost: the want list only shows on section pages.</p>
+      </label>
+    </div>
+    <div class="answer">
+      <label for="n5">Note (optional)</label>
+      <textarea id="n5" name="Note"></textarea>
+      <div class="answer__bar"><button type="submit">Queue answer</button><span class="status" role="status" aria-live="polite"></span></div>
+    </div>
+  </form>
+
+  <!-- 6. Fixes -->
+  <form class="decision" data-lavish-question="6-fixes-to-a" data-title="6. Fixes to direction A">
+    <header>
+      <p class="eyebrow">Decision 6</p>
+      <h2>Fixes to direction A</h2>
+      <p class="ask">Before and after crops at 1280. All four are checked because I recommend applying all of them. Full pages after the fixes: <a href="decisions/a-fixed-1280.png" target="_blank">1280</a>, <a href="decisions/a-fixed-390.png" target="_blank">390</a>, <a href="decisions/a-fixed.html" target="_blank">live HTML</a>.</p>
+    </header>
+    <div class="fixes">
+      <div class="fix">
+        <label class="fix__head"><input type="checkbox" name="Fixes" value="a: remove pink glow" checked> a. Remove the pink glow behind the hero photo <span class="rec">Recommended</span></label>
+        <div class="ba">
+          <figure><img src="decisions/fix-a-before.png" alt="Before: pink glow in the top right corner"><figcaption><b>Before</b> · pink glow top right</figcaption></figure>
+          <figure><img src="decisions/fix-a-after.png" alt="After: plain paper background"><figcaption><b>After</b> · plain paper</figcaption></figure>
+        </div>
+        <p class="option__sub" style="margin-top:.5rem">The glow is the site-wide page gradient. This removes it on the homepage only.</p>
+      </div>
+      <div class="fix">
+        <label class="fix__head"><input type="checkbox" name="Fixes" value="b: S+ hugs Brew Pub" checked> b. Put S+ right after "Brew Pub" <span class="rec">Recommended</span></label>
+        <div class="ba">
+          <figure><img src="decisions/fix-b-before.png" alt="Before: S+ floats far to the right of the name"><figcaption><b>Before</b> · S+ floats away</figcaption></figure>
+          <figure><img src="decisions/fix-b-after.png" alt="After: S+ sits right after Brew Pub"><figcaption><b>After</b> · S+ hugs the name, like at 390</figcaption></figure>
+        </div>
+      </div>
+      <div class="fix">
+        <label class="fix__head"><input type="checkbox" name="Fixes" value="c: wings-first Northbound crop" checked> c. Crop the Northbound photo so the wings lead <span class="rec">Recommended</span></label>
+        <div class="ba">
+          <figure><img src="decisions/fix-c-before.png" alt="Before: burnt ends fill the front of the photo"><figcaption><b>Before</b> · burnt ends up front</figcaption></figure>
+          <figure><img src="decisions/fix-c-after-close.png" alt="After: close crop on a tray of Buffalo wings"><figcaption><b>After</b> · close crop, same 4:3 frame</figcaption></figure>
+        </div>
+        <p class="option__sub" style="margin-top:.5rem">The review has only one photo (its caption even says "Pls don't mind the brisket in front"), so both options crop it. Pick a crop:</p>
+        <div class="crop-choice">
+          <label class="option">
+            <span class="option__head"><input type="radio" name="Crop" value="Close-up, 4:3" checked> Close-up, 4:3 <span class="rec">Recommended</span></span>
+            <img src="decisions/northbound-close.jpg" alt="Close crop on one tray of Buffalo wings" style="width:100%;border-radius:var(--radius-sm)">
+            <p class="option__sub">One tray fills the frame. Keeps today's frame shape.</p>
+          </label>
+          <label class="option">
+            <span class="option__head"><input type="radio" name="Crop" value="Both trays, 16:9"> Both trays, 16:9</span>
+            <img src="decisions/fix-c-after-wide.png" alt="Wide crop showing both wing trays with a sliver of the brisket tray" style="width:100%;border-radius:var(--radius-sm)">
+            <p class="option__sub">Shows both orders, but the frame gets shorter and a sliver of brisket stays.</p>
+          </label>
+        </div>
+      </div>
+      <div class="fix">
+        <label class="fix__head"><input type="checkbox" name="Fixes" value="d: flavor-led labels in the strip" checked> d. Lead #2 to #4 with the flavor <span class="rec">Recommended</span></label>
+        <div class="ba ba--wide">
+          <figure class="scroll-x"><img src="decisions/fix-d-before.png" alt="Before: #3 and #4 both read Steve O's"><figcaption><b>Before</b> · #3 and #4 both read "Steve O's"</figcaption></figure>
+          <figure class="scroll-x"><img src="decisions/fix-d-after.png" alt="After: Big Boy Buffalo at Steve O's, Drums and Flats Buffalo at Steve O's"><figcaption><b>After</b> · flavor first, "at Steve O's" below, like the review page</figcaption></figure>
+        </div>
+      </div>
+    </div>
+    <div class="answer">
+      <label for="n6">Note (optional)</label>
+      <textarea id="n6" name="Note"></textarea>
+      <div class="answer__bar"><button type="submit">Queue answer</button><span class="status" role="status" aria-live="polite"></span></div>
+    </div>
+  </form>
+
+  <section class="final">
+    <h2>Send it all at once</h2>
+    <p class="summary">Queues one answer per card with whatever is selected now, then you press Send to Agent.</p>
+    <div class="answer__bar" style="margin-top:var(--space-3)">
+      <button type="button" id="queue-all">Queue all answers</button>
+      <div>
+        <button type="button" class="secondary" onclick="(async (btn) => {
+          const copyRun = btn._lavishCopyRun = (btn._lavishCopyRun || 0) + 1;
+          const status = btn.parentElement.querySelector('[data-lavish-copy-all-status]');
+          btn.parentElement.querySelector('[data-lavish-copy-all-manual]')?.remove();
+          const text = window.allAnswersText();
+          if (!text) { status.textContent = 'No answers to copy yet.'; return; }
+          status.textContent = '';
+          try { await navigator.clipboard.writeText(text); if (copyRun === btn._lavishCopyRun) status.textContent = 'Answers copied.'; return; } catch {}
+          const man = document.createElement('textarea');
+          man.value = text; man.readOnly = true; man.rows = Math.min(12, text.split('\n').length);
+          man.setAttribute('aria-label', 'Answers to copy manually'); man.dataset.lavishCopyAllManual = '';
+          btn.insertAdjacentElement('afterend', man); man.focus(); man.select();
+          status.textContent = 'Clipboard unavailable. Copy the answers below manually.';
+        })(this)">Copy all answers</button>
+        <span class="status" data-lavish-copy-all-status role="status" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const forms = [...document.querySelectorAll('form[data-lavish-question]')];
+
+  function answersFor(form) {
+    const lines = [];
+    const seen = new Set();
+    for (const el of form.querySelectorAll('input, textarea')) {
+      const name = el.name;
+      if (!name) continue;
+      if (el.type === 'radio') {
+        if (seen.has(name)) continue;
+        seen.add(name);
+        const picked = form.querySelector(`input[type=radio][name="${CSS.escape(name)}"]:checked`);
+        if (!picked) continue;
+        if (name === 'Crop' && !form.querySelector('input[value^="c:"]')?.checked) continue;
+        let value = picked.value;
+        const newText = form.querySelector(`input[type=text][name="${CSS.escape(name + ' new text')}"]`);
+        if (value === 'Change' && newText?.value.trim()) value = `Change to "${newText.value.trim()}"`;
+        lines.push(`${name}: ${value}`);
+      } else if (el.type === 'checkbox') {
+        if (seen.has(name)) continue;
+        seen.add(name);
+        const all = [...form.querySelectorAll(`input[type=checkbox][name="${CSS.escape(name)}"]`)];
+        const on = all.filter((box) => box.checked).map((box) => box.value);
+        const off = all.filter((box) => !box.checked).map((box) => box.value);
+        lines.push(`Apply: ${on.length ? on.join('; ') : 'none'}`);
+        if (off.length) lines.push(`Skip: ${off.join('; ')}`);
+      } else if (el.type === 'text') {
+        const base = name.replace(/ new text$/, '');
+        const picked = form.querySelector(`input[type=radio][name="${CSS.escape(base)}"]:checked`);
+        if (el.value.trim() && picked?.value !== 'Change') lines.push(`${base} suggestion (kept OK): "${el.value.trim()}"`);
+      } else if (el.tagName === 'TEXTAREA' && el.value.trim()) {
+        lines.push(`Note: ${el.value.trim()}`);
+      }
+    }
+    return lines;
+  }
+
+  function queue(form) {
+    const lines = answersFor(form);
+    const title = form.dataset.title;
+    const prompt = `sergn.io #108 homepage, decision ${title}:\n- ${lines.join('\n- ')}`;
+    const status = form.querySelector('.status');
+    if (window.lavish?.queuePrompt) {
+      window.lavish.queuePrompt(prompt, { tag: 'choice', text: `${title}: ${lines[0] ?? ''}`, element: form, queueKey: form.dataset.lavishQuestion, data: { question: form.dataset.lavishQuestion, answers: lines } });
+      status.textContent = 'Queued. Press Send to Agent when ready.';
+    } else {
+      status.textContent = 'Lavish is not connected. Use "Copy all answers" instead.';
+    }
+    status.classList.add('is-queued');
+  }
+
+  for (const form of forms) {
+    form.addEventListener('submit', (event) => { event.preventDefault(); queue(form); });
+    form.addEventListener('input', () => {
+      const status = form.querySelector('.status');
+      status.classList.remove('is-queued');
+      status.textContent = 'Changed, not queued yet';
+    });
+    for (const text of form.querySelectorAll('input[type=text]')) {
+      text.addEventListener('input', () => {
+        const radio = form.querySelector(`input[type=radio][name="${CSS.escape(text.name.replace(/ new text$/, ''))}"][value="Change"]`);
+        if (radio && text.value.trim()) radio.checked = true;
+      });
+    }
+  }
+
+  document.getElementById('queue-all').addEventListener('click', () => forms.forEach(queue));
+  window.allAnswersText = () => forms.map((form) => `${form.dataset.title}\n  ${answersFor(form).join('\n  ')}`).join('\n\n');
+</script>
+</body>
+</html>

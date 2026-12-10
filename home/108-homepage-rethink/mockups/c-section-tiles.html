@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C. Section tiles | sergn.io</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .tiles { display: grid; gap: var(--space-4); padding: var(--space-6) 0 0; }
+  .tile { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: var(--space-4); align-items: center; padding: var(--space-3); color: inherit; text-decoration: none; }
+  .tile__photo { overflow: hidden; aspect-ratio: 1; border-radius: var(--radius-sm); }
+  .tile__photo img { width: 100%; height: 100%; object-fit: cover; }
+  .tile__body { display: grid; gap: var(--space-1); min-width: 0; }
+  .tile__top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+  .tile__name { font-size: 1.55rem; line-height: 1.02; }
+  .tile__pick { margin: 0; font-family: var(--sans); font-size: 0.92rem; }
+  .tile__pick .grade { font-size: 0.95rem; }
+  .tile__by { color: var(--muted); }
+  .tile__blurb { display: none; }
+
+  .tile--wings { grid-template-columns: 1fr; padding: 0; overflow: hidden; }
+  .tile--wings .tile__photo { aspect-ratio: 4 / 3; border-radius: 0; }
+  .tile--wings .tile__body { padding: 0 var(--space-4) var(--space-4); gap: var(--space-2); }
+  .tile--wings .tile__name { font-size: 2.4rem; }
+  .wings-pick { display: grid; grid-template-columns: auto 1fr auto; gap: 0 var(--space-3); align-items: center; padding: var(--space-2) 0 0; }
+  .tile__by { display: block; }
+  .wings-pick .place { font-family: var(--serif); font-size: 1.35rem; font-weight: var(--weight-headline); letter-spacing: -0.03em; }
+  .wings-pick .grade { font-size: 1.9rem; }
+  .wings-pick small { grid-column: 2; color: var(--muted); font-family: var(--sans); font-size: 0.85rem; }
+  .runners { display: none; }
+
+  .tile--empty { background: transparent; border: 1px dashed var(--mauve-300); box-shadow: none; }
+  .tile--empty .tile__name { color: var(--accent); }
+  .tile__glyph { display: grid; place-items: center; aspect-ratio: 1; border-radius: var(--radius-sm); background: var(--wash); color: var(--wash-ink); font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; }
+
+  @media (min-width: 42rem) {
+    .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "wings wings coffee" "wings wings syrup" "blog blog empty"; gap: var(--space-5); padding-top: var(--space-7); }
+    .tile { grid-template-columns: 1fr; align-content: start; padding: 0; overflow: hidden; }
+    .tile__photo { aspect-ratio: 16 / 9; border-radius: 0; }
+    .tile__body { padding: var(--space-4) var(--space-5) var(--space-5); }
+    .tile--coffee { grid-area: coffee; } .tile--syrup { grid-area: syrup; }
+    .tile--wings { grid-area: wings; grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; align-items: stretch; }
+    .tile--wings .tile__photo { position: relative; aspect-ratio: auto; min-height: 16rem; }
+    .tile--wings .tile__photo img { position: absolute; inset: 0; }
+    .tile--wings .tile__body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2) var(--space-6); padding: var(--space-4) var(--space-5) var(--space-5); align-items: start; }
+    .tile--wings .tile__top { grid-column: 1 / -1; }
+    .wings-pick { padding: var(--space-2) 0; border-top: 1px solid var(--line); }
+    .tile__by { display: inline; }
+    .tile--wings .tile__name { font-size: var(--text-h2); }
+    .runners { display: block; margin: 0; border-top: 1px solid var(--line); padding: 0; list-style: none; }
+    .runners li { display: grid; grid-template-columns: 1.6rem 1fr auto; gap: var(--space-2); align-items: baseline; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); font-family: var(--sans); font-size: 0.92rem; }
+    .runners .rank { font-size: 1.15rem; }
+    .runners .grade { font-size: 1.15rem; }
+    .runners small { color: var(--muted); }
+    .tile--blog { grid-area: blog; grid-template-columns: 14rem minmax(0, 1fr); align-items: stretch; }
+    .tile--blog { align-items: stretch; }
+    .tile--blog .tile__photo { position: relative; aspect-ratio: auto; }
+    .tile--blog .tile__photo img { position: absolute; inset: 0; }
+    .tile--blog .tile__body { padding: var(--space-5); }
+    .tile__blurb { display: block; margin: var(--space-2) 0 0; font-size: 1.05rem; line-height: 1.5; }
+    .tile--blog .post-title { font-family: var(--serif); font-size: 1.35rem; font-weight: var(--weight-headline); letter-spacing: -0.03em; line-height: 1.1; }
+    .empties { grid-area: empty; display: grid; gap: var(--space-5); }
+    .tile--empty { grid-template-columns: 3.5rem minmax(0, 1fr); align-items: center; gap: var(--space-4); padding: var(--space-4); }
+    .tile--empty .tile__body { padding: 0; }
+  }
+  @media (max-width: 41.99rem) { .empties { display: contents; } .tile--blog .post-title { font-family: var(--sans); font-weight: 400; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="crown" viewBox="0 0 36 30"><defs><linearGradient id="crown-gold" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd966"/><stop offset=".55" stop-color="#f2b93b"/><stop offset="1" stop-color="#d4921c"/></linearGradient></defs><g stroke="#8a5d0b" stroke-linejoin="round" stroke-width="1.4"><path d="M4 10.5 11 17 18 5.5 25 17l7-6.5-2.6 13.5H6.6z" fill="url(#crown-gold)"/><rect fill="url(#crown-gold)" height="4.4" rx="1.2" width="24" x="6" y="24"/><circle cx="4" cy="8.6" fill="#ffd966" r="2.5"/><circle cx="18" cy="3.2" fill="#ffd966" r="2.5"/><circle cx="32" cy="8.6" fill="#ffd966" r="2.5"/></g></symbol></svg>
+<header class="site-header"><div class="site-header__inner">
+  <a class="wordmark" href="#">sergn<span>.io</span></a>
+  <button class="menu-button"><b>&#8801;</b> Menu</button>
+  <nav class="primary-nav"><ul><li><a href="#">Wings</a></li><li><a href="#">Coffee</a></li><li><a href="#">N/A Beers</a></li><li><a href="#">Reubens</a></li><li><a href="#">Maple Syrup</a></li><li><a href="#">Blog</a></li></ul></nav>
+</div></header>
+
+<main class="page-shell">
+  <div class="tiles">
+    <a class="tile tile--wings card card--first" href="#">
+      <span class="tile__photo"><img src="../img/wing-northbound.jpg" alt=""></span>
+      <span class="tile__body">
+        <span class="tile__top"><span class="headline tile__name">Wings</span><span class="meta">13 ranked</span></span>
+        <span class="wings-pick"><svg class="crown" aria-hidden="true"><use href="#crown"/></svg><span class="place">Northbound Brew Pub</span><span class="grade">S+</span><small>Buffalo, 6 visits</small></span>
+        <ol class="runners">
+          <li><span class="rank">2</span><span>Runyons <small>Buffalo</small></span><span class="grade">S</span></li>
+          <li><span class="rank">3</span><span>Steve O's <small>Big Boy Buffalo</small></span><span class="grade">S-</span></li>
+          <li><span class="rank">4</span><span>Steve O's <small>Drums &amp; Flats</small></span><span class="grade">S-</span></li>
+          <li><span class="rank">5</span><span>Hilltop <small>Buffalo</small></span><span class="grade">A+</span></li>
+        </ol>
+      </span>
+    </a>
+    <a class="tile tile--coffee card" href="#">
+      <span class="tile__photo"><img src="../img/coffee-ladys-slipper.jpg" alt="" style="object-position:50% 70%"></span>
+      <span class="tile__body">
+        <span class="tile__top"><span class="headline tile__name">Coffee</span><span class="meta">3 ranked</span></span>
+        <p class="tile__pick">#1 Lady's Slipper <span class="tile__by">Northern Coffee Works</span></p>
+      </span>
+    </a>
+    <a class="tile tile--syrup card" href="#">
+      <span class="tile__photo"><img src="../img/syrup-sweet-ontario.jpg" alt="" style="object-position:50% 40%"></span>
+      <span class="tile__body">
+        <span class="tile__top"><span class="headline tile__name">Maple syrup</span><span class="meta">6 ranked</span></span>
+        <p class="tile__pick">#1 Sweet Ontario <span class="tile__by">Mountain Maple Products</span></p>
+      </span>
+    </a>
+    <a class="tile tile--blog card" href="#">
+      <span class="tile__photo"><img src="../img/blog-latest.jpg" alt=""></span>
+      <span class="tile__body">
+        <span class="tile__top"><span class="headline tile__name">Blog</span><span class="meta">Oct 29, 2026</span></span>
+        <p class="tile__pick post-title">What can one person reasonably do?</p>
+        <p class="tile__blurb">Feeling helpless? Hate what's going on at work? There's an incredible, yet unsexy answer, and it's government.</p>
+      </span>
+    </a>
+    <div class="empties">
+      <a class="tile tile--empty" href="#">
+        <span class="tile__glyph">Soon</span>
+        <span class="tile__body"><span class="tile__top"><span class="headline tile__name">N/A beers</span><span class="meta">0 ranked</span></span><p class="tile__pick" style="color:var(--muted)">First pour coming</p></span>
+      </a>
+      <a class="tile tile--empty" href="#">
+        <span class="tile__glyph">Soon</span>
+        <span class="tile__body"><span class="tile__top"><span class="headline tile__name">Reubens</span><span class="meta">0 ranked</span></span><p class="tile__pick" style="color:var(--muted)">First bite coming</p></span>
+      </a>
+    </div>
+  </div>
+</main>
+<footer class="site-footer"><p>&copy; 2026 sergn.io</p></footer>
+</body>
+</html>

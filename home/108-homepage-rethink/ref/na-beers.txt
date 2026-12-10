@@ -1,0 +1,3 @@
+result: "\"RANKED\\n\\nN/A Beers\\n\\nNothing published here yet. Check back soon.\""
+help[1]:
+  Run `chrome-devtools-axi snapshot` to see current page state
