@@ -3,23 +3,25 @@ import { awaitClientRouter } from './client-router'
 import { expect, test } from './tracker-stub'
 
 test.describe('primary navigation', () => {
-  test('home page renders a short index of every section', async ({ page }) => {
+  test('home page renders a short index of every section but the blog', async ({
+    page,
+  }) => {
     await page.goto('/')
 
     const sections = page.getByRole('navigation', { name: 'Sections' })
-    await expect(sections.getByRole('listitem')).toHaveCount(6)
+    await expect(sections.getByRole('listitem')).toHaveCount(5)
     for (const name of [
       'Coffee',
       'Wings',
       'N/A beers',
       'Reubens',
       'Maple syrup',
-      'Blog',
     ]) {
       await expect(
         sections.getByRole('link', { name, exact: true }),
       ).toHaveCount(1)
     }
+    await expect(sections.getByRole('link', { name: 'Blog' })).toHaveCount(0)
 
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
@@ -34,14 +36,7 @@ test.describe('primary navigation', () => {
 
     await expect(
       page.getByRole('navigation', { name: 'Sections' }).getByRole('link'),
-    ).toHaveText([
-      'Wings',
-      'Coffee',
-      'N/A beers',
-      'Reubens',
-      'Maple syrup',
-      'Blog',
-    ])
+    ).toHaveText(['Wings', 'Coffee', 'N/A beers', 'Reubens', 'Maple syrup'])
     await expect(
       page
         .getByRole('navigation', { name: 'Primary navigation' })
