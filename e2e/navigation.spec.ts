@@ -252,10 +252,13 @@ test.describe('mobile navigation menu', () => {
     await page.getByRole('button', { name: 'Menu' }).click()
     await page
       .getByRole('navigation', { name: 'Primary navigation' })
-      .getByRole('link', { name: 'Wings' })
+      .getByRole('link', { name: 'Blog', exact: true })
       .click()
 
-    await expect(page).toHaveURL(/\/wings\/?$/)
+    await expect(page).toHaveURL(/\/blog\/?$/)
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Blog' }),
+    ).toBeVisible()
     await expect(page.getByRole('button', { name: 'Menu' })).toHaveAttribute(
       'aria-expanded',
       'false',
