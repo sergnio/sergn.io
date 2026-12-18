@@ -51,3 +51,4 @@ reviews are retrieved, quoted, and attributed correctly by answer engines. Track
   reviews carry no `dateModified`.
 - Success criteria: every finding is fixed or declined with a stated reason, and the new invariants are
   enforced by `scripts/assert-static-output.mjs` the way the existing JSON-LD and sitemap checks are.
+- The research, audit, open questions, and a proposed PR split are in [`aeo.md`](aeo.md).
