@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { SanityImage } from '#/lib/content-types'
+import { photoIsReady } from '#/lib/photo-preload'
 import { imageDimensions, imageSrcSet, imageUrl } from '#/lib/sanity/image'
 
 type ContentImageProps = {
@@ -25,16 +26,18 @@ export function ContentImage({
 
   if (!source || !image) return null
 
+  const ready = photoIsReady({ src: source, srcSet, sizes })
+
   return (
     <span className="content-image-frame" style={placeholderStyle(image)}>
       <img
         alt={image.alt}
         className="content-image"
-        decoding="async"
+        decoding={ready ? 'sync' : 'async'}
         fetchPriority={priority ? 'high' : undefined}
         height={dimensions?.height}
         key={source}
-        loading={priority ? 'eager' : 'lazy'}
+        loading={priority || ready ? 'eager' : 'lazy'}
         ref={showIfAlreadyLoaded}
         sizes={sizes}
         src={source}
