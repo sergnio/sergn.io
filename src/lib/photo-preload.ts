@@ -30,11 +30,18 @@ function connectionAllowsPreload() {
   return !connection?.effectiveType?.endsWith('2g')
 }
 
-function warmPhoto(
-  { src, srcSet, sizes }: PagePhoto,
-  priority: 'low' | 'high' = 'low',
-) {
-  const key = `${src}|${srcSet}|${sizes}`
+const slotKey = ({ src, srcSet, sizes }: PagePhoto) =>
+  `${src}|${srcSet}|${sizes}`
+
+/** Whether this visit already downloaded the photo at the size this slot shows. */
+export function photoIsReady(photo: PagePhoto) {
+  const image = warmed.get(slotKey(photo))?.image
+  return Boolean(image?.complete && image.naturalWidth > 0)
+}
+
+function warmPhoto(photo: PagePhoto, priority: 'low' | 'high' = 'low') {
+  const { src, srcSet, sizes } = photo
+  const key = slotKey(photo)
   const existing = warmed.get(key)
   if (existing) return existing.decoded
 
