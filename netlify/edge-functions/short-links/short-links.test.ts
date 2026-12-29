@@ -83,19 +83,23 @@ describe('short links', () => {
   })
 
   it('still redirects when GoatCounter is down', async () => {
-    goatCounter(() => HttpResponse.error())
+    const received = goatCounter(() => HttpResponse.error())
     const { response, counted } = scan('/ai')
+    await counted
 
     expect(response?.status).toBe(302)
-    await expect(counted).resolves.toBeDefined()
+    expect(received).toHaveLength(1)
   })
 
   it('still redirects when GoatCounter rejects the count', async () => {
-    goatCounter(() => new Response('invalid token', { status: 401 }))
+    const received = goatCounter(
+      () => new Response('invalid token', { status: 401 }),
+    )
     const { response, counted } = scan('/ai')
+    await counted
 
     expect(response?.status).toBe(302)
-    await expect(counted).resolves.toBeDefined()
+    expect(received).toHaveLength(1)
   })
 
   it('still redirects, without counting, when the token is missing', async () => {
