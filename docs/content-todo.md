@@ -35,8 +35,9 @@ and address. Every published grade order matches the ranking, as
 - [ ] **Check for drafts in the Studio.** The public dataset never shows drafts to an anonymous reader, so
       this audit could not see any. The last two counts on record (#39 on 2026-10-04, #54 when it was
       filed) both found zero. To check, run this from `studio/` while logged in:
-      `npx sanity documents query '*[_id in path("drafts.**")]{_id, _type, title}'`. Any result is an
-      unpublished draft that belongs on this list.
+      `npx sanity documents query '*[_id in path("drafts.**")]{_id, _type, title}' --api-version v2024-01-01`.
+      Keep the version flag: the CLI's default version hides drafts, so an empty result would mean nothing.
+      Any result is an unpublished draft that belongs on this list.
 
 ## Issue #54: fill each collection to 3-5 entries
 
