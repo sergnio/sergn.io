@@ -310,10 +310,24 @@ const reviewedItem = (document: RatedDocument) => {
     document._type === 'wingReview'
       ? document.location.name
       : document.restaurant
+  if (!restaurant) return { '@type': 'MenuItem', name: dish }
+
+  const { city, url } = document.location ?? {}
 
   return {
     '@type': 'MenuItem',
-    name: restaurant ? `${dish} at ${restaurant}` : dish,
+    name: `${dish} at ${restaurant}`,
+    offers: {
+      '@type': 'Offer',
+      offeredBy: {
+        '@type': 'Restaurant',
+        name: restaurant,
+        ...(city
+          ? { address: { '@type': 'PostalAddress', addressLocality: city } }
+          : {}),
+        ...(url ? { sameAs: url } : {}),
+      },
+    },
   }
 }
 

@@ -214,8 +214,8 @@ detail page carries a `BreadcrumbList` ending at its own canonical URL, every
 ranking index adds an `ItemList` of its recommended entries in rank order, blog
 posts add `Article`, and every graded review (coffee, wings, N/A beers, reubens,
 syrup) adds `Review` with a 1-5 `reviewRating`. Wing and reuben ratings describe
-the individual dish as a `MenuItem`. An ungraded entry carries the breadcrumb
-only. Where the page shows an explicit publication date, the review uses it for
+the individual dish as a `MenuItem`, with the restaurant under
+`offers.offeredBy`. An ungraded entry carries the breadcrumb only. Where the page shows an explicit publication date, the review uses it for
 `datePublished` and `dateModified` until the Studio records re-reviews
 (see [docs/aeo.md](docs/aeo.md#open-questions-for-sergio), Q8). Wing and reuben
 pages show a visit date, so they omit the review's publication and modification
