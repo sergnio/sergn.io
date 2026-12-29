@@ -23,7 +23,7 @@ const labels: Record<CollectionName, string> = {
   'na-beers': 'N/A Beer',
   reubens: 'Reuben',
   syrup: 'Maple Syrup',
-  blog: 'From the blog',
+  blog: 'Random thoughts',
 }
 
 export function ContentCard({

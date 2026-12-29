@@ -301,7 +301,7 @@ test.describe('collection browsing flow', () => {
       .filter({ hasText: 'A table for two' })
 
     await expect(card.locator('.content-card__placeholder')).toHaveText(
-      'From the blog',
+      'Random thoughts',
     )
     await expect(card.locator('img')).toHaveCount(0)
   })
@@ -470,7 +470,7 @@ test.describe('collection browsing flow', () => {
     )
 
     await page.goto('/blog')
-    await expect(page).toHaveTitle('Blog | sergn.io')
+    await expect(page).toHaveTitle('Random thoughts | sergn.io')
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       'content',
       'Longer notes from sergn.io.',

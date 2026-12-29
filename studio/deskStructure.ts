@@ -53,7 +53,7 @@ export const deskStructure: StructureResolver = async (S, context) => {
         .title('Locations')
         .child(S.documentTypeList('location').title('Locations')),
       S.listItem()
-        .title('Blog posts')
-        .child(S.documentTypeList('post').title('Blog posts')),
+        .title('Random thoughts')
+        .child(S.documentTypeList('post').title('Random thoughts')),
     ])
 }

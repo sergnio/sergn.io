@@ -10,7 +10,7 @@ import path from 'node:path'
 const outputDirectory = path.join(process.cwd(), 'dist', 'client')
 const siteUrl = 'https://sergn.io'
 const feedPath = '/feed.xml'
-const channelTitle = 'sergn.io blog'
+const channelTitle = 'sergn.io random thoughts'
 const channelDescription =
   'Longer notes on good food, good drinks, and the small details.'
 

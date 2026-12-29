@@ -179,8 +179,8 @@ test.describe('what screen readers announce', () => {
     await page.goto('/blog')
 
     await expect(page.getByRole('main')).toMatchAriaSnapshot(`
-      - heading "Blog" [level=1]
-      - list "Blog":
+      - heading "Random thoughts" [level=1]
+      - list "Random thoughts":
         - listitem:
           - article:
             - heading "Small rituals, better cups" [level=2]:

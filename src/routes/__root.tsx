@@ -56,7 +56,7 @@ export const Route = createRootRoute({
       {
         rel: 'alternate',
         type: 'application/rss+xml',
-        title: 'sergn.io blog',
+        title: 'sergn.io random thoughts',
         href: '/feed.xml',
       },
       // Self-hosted, so no third-party handshakes; the build fails if a preload

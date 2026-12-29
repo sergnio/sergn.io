@@ -30,7 +30,7 @@ function BlogIndex() {
     <CollectionPage
       collection="blog"
       documents={Route.useLoaderData()}
-      title="Blog"
+      title={collectionTitles.blog}
     />
   )
 }

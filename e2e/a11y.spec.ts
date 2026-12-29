@@ -69,7 +69,7 @@ test.describe('screen-reader semantics', () => {
   test('collection cards are exposed as a labelled list', async ({ page }) => {
     await page.goto('/blog')
 
-    const list = page.getByRole('list', { name: 'Blog' })
+    const list = page.getByRole('list', { name: 'Random thoughts' })
     await expect(list).toBeVisible()
     await expect(list.getByRole('listitem')).toHaveCount(2)
     await expect(
