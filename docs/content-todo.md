@@ -1,8 +1,7 @@
 # Content to-do
 
 Every review entry that still needs something from Sergio, read from the public `production` dataset on
-2026-12-29. Part of [#54](https://github.com/sergnio/sergn.io/issues/54), and covers what is left of
-[#39](https://github.com/sergnio/sergn.io/issues/39).
+2026-12-29. Part of [#54], and covers what is left of [#39].
 
 This is a snapshot, not a live list. Tick items off here or rerun the query at the bottom and rewrite it.
 
@@ -12,16 +11,16 @@ entries and missing photos first, then thin notes, then optional fields.
 
 ## At a glance
 
-| Collection  | Published                | #54 floor (3) | #54 target (5) | Biggest gap                                    |
-| ----------- | ------------------------ | ------------- | -------------- | ---------------------------------------------- |
-| N/A beers   | 0                        | 3 short       | 5 short        | Empty, the index renders its empty state       |
-| Reubens     | 0                        | 3 short       | 5 short        | Empty, the index renders its empty state       |
-| Wings       | 15 (13 on the main list) | met           | met            | 7 entries have no photo; Bunny's is unrecorded |
-| Coffee      | 3                        | met           | 2 short        | Notes are one or two sentences; no dates       |
-| Maple syrup | 6                        | met           | met            | Price and maple grade mostly blank             |
-| Blog        | 5                        | n/a           | n/a            | "First post" is still a test post              |
+| Collection  | Published                | [#54] floor (3) | [#54] target (5) | Biggest gap                                    |
+| ----------- | ------------------------ | --------------- | ---------------- | ---------------------------------------------- |
+| N/A beers   | 0                        | 3 short         | 5 short          | Empty, the index renders its empty state       |
+| Reubens     | 0                        | 3 short         | 5 short          | Empty, the index renders its empty state       |
+| Wings       | 15 (13 on the main list) | met             | met              | 7 entries have no photo; Bunny's is unrecorded |
+| Coffee      | 3                        | met             | 2 short          | Notes are one or two sentences; no dates       |
+| Maple syrup | 6                        | met             | met              | Price and maple grade mostly blank             |
+| Blog        | 5                        | n/a             | n/a              | "First post" is still a test post              |
 
-To clear #54's floor: 6 new entries (3 N/A beers, 3 Reubens). To hit its target of five everywhere: 12 new
+To clear [#54]'s floor: 6 new entries (3 N/A beers, 3 Reubens). To hit its target of five everywhere: 12 new
 entries (5 N/A beers, 5 Reubens, 2 coffees), plus a photo on 7 wing entries.
 
 Things that are fine everywhere and are not repeated below: all 24 published reviews (15 wings, 6 syrups,
@@ -33,55 +32,55 @@ and address. Every published grade order matches the ranking, as
 ## Drafts
 
 - [ ] **Check for drafts in the Studio.** The public dataset never shows drafts to an anonymous reader, so
-      this audit could not see any. The last two counts on record (#39 on 2026-10-04, #54 when it was
+      this audit could not see any. The last two counts on record ([#39] on 2026-10-04, [#54] when it was
       filed) both found zero. To check, run this from `studio/` while logged in:
       `npx sanity documents query '*[_id in path("drafts.**")]{_id, _type, title}' --api-version v2024-01-01`.
       Keep the version flag: the CLI's default version hides drafts, so an empty result would mean nothing.
       Any result is an unpublished draft that belongs on this list.
 
-## Issue #54: fill each collection to 3-5 entries
+## Issue [#54]: fill each collection to 3-5 entries
 
 - [ ] N/A beers: add at least 3, ideally 5 (`upload-na-beer` skill).
 - [ ] Reubens: add at least 3, ideally 5 (`upload-reuben` skill).
 - [ ] Coffee: add 2 more to reach 5 (`upload-coffee` skill). Optional, the floor is met.
-- [ ] Wings: add photos to the 7 entries listed below. #54 asks for a hero image on every entry.
-- [ ] Once the new entries are in, do one ranking pass per collection, as #54 suggests, rather than one per
+- [ ] Wings: add photos to the 7 entries listed below. [#54] asks for a hero image on every entry.
+- [ ] Once the new entries are in, do one ranking pass per collection, as [#54] suggests, rather than one per
       upload.
 - [ ] After publishing, confirm a new build deployed (the site is prerendered, so publishing alone changes
       nothing), then check the live site: the new entries show up and no review index still renders its empty
       state.
-- Already done: the three upload skills #54 asked for exist in `.agents/skills/`, and all 24 published
+- Already done: the three upload skills [#54] asked for exist in `.agents/skills/`, and all 24 published
   reviews have a rank.
 
-## Issue #39: pending wing reviews
+## Issue [#39]: pending wing reviews
 
 - [ ] **Bunny's** is still not recorded. There is no location record and no entry. Needs a visit date,
       flavor (one entry per flavor tried, per Article V), grade, notes, and a photo.
-- [ ] Photos: #39 listed eight of nine entries without one. Runyons Buffalo, both Steve O's entries,
+- [ ] Photos: [#39] listed eight of nine entries without one. Runyons Buffalo, both Steve O's entries,
       Wingstop Original Hot, and King of the Wing now have one. Still missing: Hilltop Buffalo, Monte Carlo
-      House Asian Zing, Cedar Inn Buffalo, The Nook Buffalo, and three entries split out since #39 (Runyons
+      House Asian Zing, Cedar Inn Buffalo, The Nook Buffalo, and three entries split out since [#39] (Runyons
       Spicy Buffalo, Wingstop Korean BBQ, Wingstop Smoky BBQ).
-- #39's "Flavors folded into notes" section predates constitution 2.0.0. Article V now requires every flavor
+- [#39]'s "Flavors folded into notes" section predates constitution 2.0.0. Article V now requires every flavor
   tried to be its own entry, so the folded flavors show up as missing entries under Wings below.
 
 ## N/A beers (Studio: "N/A beers - Recommended")
 
-- [ ] **No entries.** The collection is empty. See #54 above.
+- [ ] **No entries.** The collection is empty. See [#54] above.
 
 ## Reubens (Studio: "Reuben reviews - Recommended")
 
-- [ ] **No entries.** The collection is empty. See #54 above.
+- [ ] **No entries.** The collection is empty. See [#54] above.
 
 ## Wings (Studio: "Wing reviews - Recommended")
 
 Rules: [wings constitution](wings-constitution.md). Notes are checked against Article I and II (flavor first,
-then crunch, juiciness, and size, with size noted only when it is unusual). A missing size is not listed as a gap,
-because this audit cannot tell whether the wings were unusual; add it if they were. Price is checked against
-Article II: it breaks ties between otherwise even wings, so a missing price matters most where two entries
-share a grade.
+then crunch, juiciness, and size, with size noted only when it is unusual). A missing size is not listed as a
+gap, because this audit cannot tell whether the wings were unusual; add it if they were. Price is checked
+against Article II: it breaks ties between otherwise even wings, so a missing price matters most where two
+entries share a grade.
 
 Wings have one photo slot today. A second photo can go inline in the notes now, or wait for
-[#94](https://github.com/sergnio/sergn.io/issues/94) (several photos with one cover).
+[#94] (several photos with one cover).
 
 ### Flavors with no entry of their own (Article V)
 
@@ -89,7 +88,7 @@ Only Hilltop Spicy Asian is confirmed as eaten. The other three items (four flav
 photo's alt text or an old slug, so confirm each flavor was actually tried before writing a review. If it was
 not, delete the item.
 
-- [ ] **Hilltop Spicy Asian.** Confirmed (graded B in #39, folded into Hilltop Buffalo's notes at the time,
+- [ ] **Hilltop Spicy Asian.** Confirmed (graded B in [#39], folded into Hilltop Buffalo's notes at the time,
       and no longer mentioned there). Needs its own entry at the Hilltop location, main list role "Neither".
 - [ ] **NE Moose Bar & Grill, second flavor.** Needs confirmation. The photo shows two flavors and the
       entry's old slug was `ne-moose-bar-grill-buffalo-and-asian`, so an Asian-style flavor was likely tried.
@@ -110,7 +109,7 @@ not, delete the item.
   - [ ] Notes are about the supplier change, not the wing: no flavor, crunch, or juiciness. "(July 26)"
         reads as a date; spell it out.
   - [ ] Visit date is 2025-03-16, but the notes describe a later visit after the supplier change. Either move
-        the date to the visit the grade reflects or say which visit the grade is for (#93 tracks visit
+        the date to the visit the grade reflects or say which visit the grade is for ([#93] tracks visit
         history).
   - [ ] No price, and it ties The Nook Buffalo at B+.
 - [ ] **Wingstop Korean BBQ** (B)
@@ -143,7 +142,7 @@ not, delete the item.
 - [ ] **King of the Wing** (B-)
   - [ ] Notes are 9 words and compare it to BWW without saying what was wrong with the wing.
   - [ ] Studio name has no flavor; every other wing is "Venue Flavor". Consider "King of the Wing Buffalo"
-        (#40 would derive this). Changing the title alone does not change the slug.
+        ([#40] would derive this). Changing the title alone does not change the slug.
   - [ ] Notes say "not great" and "more expensive", but it is a recommendation with no price recorded.
         Decide whether it belongs under "Not recommended", and add the price either way.
   - [ ] Possible Spicy Garlic has no entry; confirm it first (see above).
@@ -185,7 +184,7 @@ The wing page prints a location's visit count when it has one.
 - [ ] Website is blank on 8 of 11: Cedar Inn, Hilltop, King of the Wing, Monte Carlo, Northbound Brew Pub,
       Runyons, Steve O's, Wingstop.
 - [ ] Map point is blank on all 11. The site does not use it yet; it only matters for the proximity map
-      (#53). Directions (#89) use the address, not the map point.
+      ([#53]). Directions ([#89]) use the address, not the map point.
 
 ## Coffee (Studio: "Coffee - Recommended")
 
@@ -240,7 +239,7 @@ All six have a photo, grade, rank, producer, origin, and bought-from.
 
 ## Blog (Studio: "Random thoughts")
 
-Not ranked and not part of #54's count. Every post has a cover image, excerpt, and published date.
+Not ranked and not part of [#54]'s count. Every post has a cover image, excerpt, and published date.
 
 - [ ] **First post**: a 13-word test post ("I am testing things out"). Delete it, or rewrite it into a real
       post. Deleting it changes the blog's count and its `/blog/first-post/` URL stops existing.
@@ -260,4 +259,13 @@ project and dataset in `.env.example`), with no token, so published documents on
 ```
 
 Thresholds: "very short" notes are under 15 words. A wing's notes are "weak" when they skip flavor,
-crunch, or juiciness; size counts only when the wings were unusually big or small. "Only one photo" means the hero image and no image inside the notes.
+crunch, or juiciness; size counts only when the wings were unusually big or small. "Only one
+photo" means the hero image and no image inside the notes.
+
+[#39]: https://github.com/sergnio/sergn.io/issues/39
+[#40]: https://github.com/sergnio/sergn.io/issues/40
+[#53]: https://github.com/sergnio/sergn.io/issues/53
+[#54]: https://github.com/sergnio/sergn.io/issues/54
+[#89]: https://github.com/sergnio/sergn.io/issues/89
+[#93]: https://github.com/sergnio/sergn.io/issues/93
+[#94]: https://github.com/sergnio/sergn.io/issues/94
