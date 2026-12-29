@@ -271,7 +271,7 @@ Biome has a `biome ci` command that runs lint and format in one pass and can emi
 1. Confirm that `tsgolint` type-aware linting and JS plugins are out of alpha, and that the editor shows
    JS plugin diagnostics.
 2. Re-run [`lint-format-spike/run.sh`](lint-format-spike/run.sh). The probe should still show oxlint
-   catching 10 of 11 rules, the arrow-function autofix should still match ESLint, and the oxfmt
+   catching 10 of 11 rules, the arrow-function step should still print `MATCH`, and the oxfmt
    diff should still be small.
 3. In one PR, add `oxlint`, `oxlint-tsgolint` and `oxfmt` as devDependencies. Copy
    `lint-format-spike/oxlintrc.spike.json` to `.oxlintrc.json` with the arrow-function rules from
@@ -293,7 +293,8 @@ and runs the following there:
 - each candidate as the equivalent of `npm run lint` and `npm run check:format`;
 - the formatter diffs;
 - the rule probe;
-- the arrow-function autofix comparison;
+- the arrow-function autofix comparison: `eslint --fix` with the arrow-function PR's settings, then
+  `oxlint --fix` with the same plugin, then a `MATCH` or `DIFFER` line comparing the two, then Biome;
 - hyperfine, if it is installed.
 
 It never touches the working tree, `package.json` or the lockfile. The spike configs live beside it:
