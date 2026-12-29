@@ -80,15 +80,18 @@ Wings have one photo slot today. A second photo can go inline in the notes now, 
 
 ### Flavors with no entry of their own (Article V)
 
-Each of these was eaten but has no entry. Three of them are read from the photo's alt text or an old slug, so
-confirm each was actually tried before adding it.
+Only Hilltop Spicy Asian is confirmed as eaten. The other three items (four flavors) are guesses from a
+photo's alt text or an old slug, so confirm each flavor was actually tried before writing a review. If it was
+not, delete the item.
 
-- [ ] **Hilltop Spicy Asian** (graded B in #39, folded into Hilltop Buffalo's notes at the time, and no
-      longer mentioned there). Needs its own entry at the Hilltop location, main list role "Neither".
-- [ ] **NE Moose Bar & Grill, second flavor.** The photo shows two flavors and the entry's old slug was
-      `ne-moose-bar-grill-buffalo-and-asian`, so an Asian-style flavor was likely tried.
-- [ ] **King of the Wing Spicy Garlic.** The photo shows spicy garlic wings beside the buffalo.
-- [ ] **Steve O's Teriyaki and Sweet and Spicy.** The Drums & Flats photo shows both beside the buffalo.
+- [ ] **Hilltop Spicy Asian.** Confirmed (graded B in #39, folded into Hilltop Buffalo's notes at the time,
+      and no longer mentioned there). Needs its own entry at the Hilltop location, main list role "Neither".
+- [ ] **NE Moose Bar & Grill, second flavor.** Needs confirmation. The photo shows two flavors and the
+      entry's old slug was `ne-moose-bar-grill-buffalo-and-asian`, so an Asian-style flavor was likely tried.
+- [ ] **King of the Wing Spicy Garlic.** Needs confirmation. The photo shows spicy garlic wings beside
+      the buffalo.
+- [ ] **Steve O's Teriyaki and Sweet and Spicy.** Both need confirmation. The Drums & Flats photo shows
+      both beside the buffalo.
 
 ### Entries
 
@@ -130,7 +133,7 @@ confirm each was actually tried before adding it.
 - [ ] **NE Moose Bar & Grill Buffalo** (A)
   - [ ] Notes are 8 words. No crunch or size.
   - [ ] No price, and it ties two others at A.
-  - [ ] Second flavor has no entry (see above).
+  - [ ] Possible second flavor has no entry; confirm it first (see above).
   - [ ] Only one photo.
 - [ ] **King of the Wing** (B-)
   - [ ] Notes are 9 words and compare it to BWW without saying what was wrong with the wing.
@@ -138,7 +141,7 @@ confirm each was actually tried before adding it.
         (#40 would derive this). Changing the title alone does not change the slug.
   - [ ] Notes say "not great" and "more expensive", but it is a recommendation with no price recorded.
         Decide whether it belongs under "Not recommended", and add the price either way.
-  - [ ] Spicy Garlic has no entry (see above).
+  - [ ] Possible Spicy Garlic has no entry; confirm it first (see above).
   - [ ] Only one photo.
 - [ ] **Sportsmen's Hot** (A-)
   - [ ] Notes cover sauce and price history but not crunch, juiciness, or size. The photo's alt text says
@@ -148,7 +151,7 @@ confirm each was actually tried before adding it.
   - [ ] Notes say "crispy" and "normal size" but nothing about the sauce or juiciness. Two typos: "is cook"
         and "so proud that and are".
   - [ ] No price, and it ties Steve O's Big Boy Buffalo at S-.
-  - [ ] Teriyaki and Sweet and Spicy have no entries (see above).
+  - [ ] Possible Teriyaki and Sweet and Spicy have no entries; confirm them first (see above).
   - [ ] Only one photo.
 - [ ] **Steve O's Big Boy Buffalo** (S-)
   - [ ] Notes cover size and sauce but not crunch or juiciness. "The sauce is a proper buffalo" is missing
