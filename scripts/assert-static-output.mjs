@@ -1033,3 +1033,264 @@ for (const item of feedItems) {
     )
   }
 }
+
+// Answer engines quote a review's grade and its date, and Google uses a
+// rating only when it is visible on the page (docs/aeo.md, C4, C6, C8). So
+// every detail page's structured data is checked against what the page
+// prints: a Review exactly when a grade is shown, stars that follow the grade
+// ladder the page prints beside it, and dates a reader can see.
+const ownContentDates = new Map()
+const starsByShownGrade = new Map()
+let printedLadder
+let ratingBounds
+
+for (const facts of pageFacts) {
+  const segments = facts.page.split('/')
+  if (segments.length !== 3 || !collections.includes(segments[0])) continue
+
+  const html = await readFile(path.join(outputDirectory, facts.page), 'utf8')
+  const body = html.split('<body')[1] ?? ''
+  const blocks = jsonLdBlocks(html, facts.page)
+  const review = blocks.find((block) => block['@type'] === 'Review')
+  const article = blocks.find((block) => block['@type'] === 'Article')
+  const dated = review ?? article
+  const visibleDates = new Set(
+    [...body.matchAll(/<time\b[^>]*\sdatetime="([^"]+)"/gi)].map(
+      (match) => match[1],
+    ),
+  )
+
+  const shownGrades = [...body.matchAll(/<data\b[^>]*\svalue="([^"]*)"/g)].map(
+    (match) => match[1],
+  )
+  if (shownGrades.length > 1) {
+    throw new Error(
+      `Prerendered ${facts.page} marks ${shownGrades.length} grades as its own (${shownGrades.join(', ')}); a review has one.`,
+    )
+  }
+  const [shownGrade] = shownGrades
+
+  if (review && !shownGrade) {
+    throw new Error(
+      `Prerendered ${facts.page} ships a Review rating that the page never shows as a grade.`,
+    )
+  }
+  if (shownGrade) {
+    if (!review) {
+      throw new Error(
+        `Prerendered ${facts.page} shows grade ${shownGrade} but ships no Review JSON-LD for it.`,
+      )
+    }
+
+    const scale = body.match(
+      /<p class="grade-scale">Grades, best to worst: ([^<.]+)\./,
+    )?.[1]
+    if (!scale) {
+      throw new Error(
+        `Prerendered ${facts.page} shows grade ${shownGrade} without the grade scale that explains it.`,
+      )
+    }
+    const ladder = scale.split(', ')
+    if (printedLadder && printedLadder.join() !== ladder.join()) {
+      throw new Error(
+        `Prerendered ${facts.page} prints the grade scale as ${ladder.join(', ')}, but other pages print ${printedLadder.join(', ')}.`,
+      )
+    }
+    printedLadder = ladder
+    if (!ladder.includes(shownGrade)) {
+      throw new Error(
+        `Prerendered ${facts.page} shows grade ${shownGrade}, which is not on its printed scale.`,
+      )
+    }
+
+    const { ratingValue, bestRating, worstRating } = review.reviewRating ?? {}
+    const bounds = `${bestRating}/${worstRating}`
+    if (ratingBounds && ratingBounds !== bounds) {
+      throw new Error(
+        `Prerendered ${facts.page} rates on a ${bounds} scale, but other reviews use ${ratingBounds}.`,
+      )
+    }
+    ratingBounds = bounds
+    if (
+      typeof ratingValue !== 'number' ||
+      ratingValue > bestRating ||
+      ratingValue < worstRating
+    ) {
+      throw new Error(
+        `Prerendered ${facts.page} rates grade ${shownGrade} as ${ratingValue}, outside ${worstRating}-${bestRating}.`,
+      )
+    }
+    const earlier = starsByShownGrade.get(shownGrade)
+    if (earlier && earlier.value !== ratingValue) {
+      throw new Error(
+        `Grade ${shownGrade} is ${ratingValue} stars on ${facts.page} but ${earlier.value} on ${earlier.page}; one grade must always mean one rating.`,
+      )
+    }
+    starsByShownGrade.set(shownGrade, { value: ratingValue, page: facts.page })
+  }
+
+  if (dated?.datePublished) {
+    if (!dated.dateModified) {
+      throw new Error(
+        `Prerendered ${facts.page} has a ${dated['@type']} with datePublished but no dateModified.`,
+      )
+    }
+    const published = new Date(dated.datePublished)
+    const modified = new Date(dated.dateModified)
+    if (Number.isNaN(published.getTime()) || Number.isNaN(modified.getTime())) {
+      throw new Error(
+        `Prerendered ${facts.page} has an unparseable ${dated['@type']} date.`,
+      )
+    }
+    if (modified < published) {
+      throw new Error(
+        `Prerendered ${facts.page} claims it was modified (${dated.dateModified}) before it was published (${dated.datePublished}).`,
+      )
+    }
+    // A review's dates must both be ones the reader can see. An article's
+    // dateModified is its last edit, which the page does not print.
+    const mustBeVisible = review
+      ? [review.datePublished, review.dateModified]
+      : [article.datePublished]
+    for (const date of mustBeVisible) {
+      if (!visibleDates.has(date)) {
+        throw new Error(
+          `Prerendered ${facts.page} dates its ${dated['@type']} ${date}, which no visible <time> on the page shows.`,
+        )
+      }
+    }
+    ownContentDates.set(facts.url, modified.toISOString().slice(0, 10))
+  } else if (dated?.dateModified) {
+    throw new Error(
+      `Prerendered ${facts.page} has a dateModified with no datePublished.`,
+    )
+  }
+}
+
+// One function converts grades to stars, so a better grade on the printed
+// ladder must never earn fewer stars, and the ends of the ladder must be the
+// ends of the advertised range.
+if (printedLadder) {
+  const rated = printedLadder.filter((grade) => starsByShownGrade.has(grade))
+  rated.forEach((grade, index) => {
+    const next = rated[index + 1]
+    if (
+      next &&
+      starsByShownGrade.get(grade).value <= starsByShownGrade.get(next).value
+    ) {
+      throw new Error(
+        `Grade ${grade} is printed above ${next} but earns ${starsByShownGrade.get(grade).value} stars to its ${starsByShownGrade.get(next).value}.`,
+      )
+    }
+  })
+  const [best, worst] = ratingBounds.split('/').map(Number)
+  for (const [grade, bound] of [
+    [printedLadder[0], best],
+    [printedLadder.at(-1), worst],
+  ]) {
+    const stars = starsByShownGrade.get(grade)
+    if (stars && stars.value !== bound) {
+      throw new Error(
+        `Grade ${grade} ends the printed scale but is ${stars.value} stars on ${stars.page}, not ${bound}.`,
+      )
+    }
+  }
+}
+
+// A sitemap <lastmod> is only worth sending if it moves when the page does
+// (docs/aeo.md, C8), so it must be the content date, never the build day: a
+// detail page's own Review or Article date, a listing page's newest linked
+// entry, and nothing at all for a page whose content carries no date.
+const sitemapEntries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(
+  (match) => ({
+    loc: match[1].match(/<loc>([^<]+)<\/loc>/)?.[1],
+    lastmods: [...match[1].matchAll(/<lastmod>([^<]*)<\/lastmod>/g)].map(
+      (lastmod) => lastmod[1],
+    ),
+  }),
+)
+
+for (const { loc, lastmods } of sitemapEntries) {
+  const facts = pagesByUrl.get(loc.slice('https://sergn.io'.length) || '/')
+  const isDetail = facts.url.split('/').length === 3
+  const expected = isDetail
+    ? ownContentDates.get(facts.url)
+    : facts.anchors
+        .map(({ href }) => ownContentDates.get(href))
+        .filter(Boolean)
+        .sort()
+        .at(-1)
+
+  if (lastmods.length > 1) {
+    throw new Error(`The sitemap gives ${loc} more than one <lastmod>.`)
+  }
+  if (lastmods[0] !== expected) {
+    throw new Error(
+      `The sitemap dates ${loc} ${lastmods[0] ?? '(none)'}, but its content says ${expected ?? 'nothing'}. Run scripts/generate-sitemap-lastmod.mjs after the prerender.`,
+    )
+  }
+}
+
+// A ranking says it is one twice, in the ItemList and in the numbered list a
+// reader sees, and the two must agree on who is where (docs/aeo.md, C7).
+for (const collection of collections.filter((name) => name !== 'blog')) {
+  const page = `${collection}/index.html`
+  const html = await readFile(path.join(outputDirectory, page), 'utf8')
+  const body = html.split('<body')[1] ?? ''
+  const itemList = jsonLdBlocks(html, page).find(
+    (block) => block['@type'] === 'ItemList',
+  )
+
+  // Wings rank across tier sections, so each row states its own position;
+  // every other ranking is one ordered list.
+  const rows =
+    collection === 'wings'
+      ? [
+          ...body.matchAll(
+            /<li\b[^>]*\saria-posinset="(\d+)"[^>]*>([\s\S]*?)<\/li>/g,
+          ),
+        ]
+          .map((match) => ({ position: Number(match[1]), html: match[2] }))
+          .sort((a, b) => a.position - b.position)
+      : [
+          ...(
+            body.match(
+              /<ol\b[^>]*aria-label="[^"]*, ranked best to worst"[^>]*>([\s\S]*?)<\/ol>/,
+            )?.[1] ?? ''
+          ).matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g),
+        ].map((match, index) => ({ position: index + 1, html: match[1] }))
+
+  const shown = rows.map((row, index) => {
+    if (row.position !== index + 1) {
+      throw new Error(
+        `The ${page} ranking skips from #${index} to #${row.position}.`,
+      )
+    }
+    const href = row.html.match(
+      new RegExp(`href="(/${collection}/[^"?#]+)"`),
+    )?.[1]
+    if (!href) {
+      throw new Error(`The ${page} ranking's #${row.position} links nowhere.`)
+    }
+    return `https://sergn.io${decodeURIComponent(href)}`
+  })
+  const marked = (itemList?.itemListElement ?? []).map((item, index) => {
+    if (item.position !== index + 1) {
+      throw new Error(
+        `The ${page} ItemList puts an item at position ${item.position}, expected ${index + 1}.`,
+      )
+    }
+    return item.url
+  })
+
+  if (shown.join('\n') !== marked.join('\n')) {
+    throw new Error(
+      `The ${page} ItemList ranks ${marked.join(', ') || 'nothing'}, but the page shows ${shown.join(', ') || 'nothing'}.`,
+    )
+  }
+  if (itemList && itemList.numberOfItems !== shown.length) {
+    throw new Error(
+      `The ${page} ItemList claims ${itemList.numberOfItems} items but the page ranks ${shown.length}.`,
+    )
+  }
+}
