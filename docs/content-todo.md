@@ -184,7 +184,8 @@ The wing page prints a location's visit count when it has one.
       Steve O's (11) have one.
 - [ ] Website is blank on 8 of 11: Cedar Inn, Hilltop, King of the Wing, Monte Carlo, Northbound Brew Pub,
       Runyons, Steve O's, Wingstop.
-- [ ] Map point is blank on all 11. The site does not use it yet; it only matters for #53 and #89.
+- [ ] Map point is blank on all 11. The site does not use it yet; it only matters for the proximity map
+      (#53). Directions (#89) use the address, not the map point.
 
 ## Coffee (Studio: "Coffee - Recommended")
 
