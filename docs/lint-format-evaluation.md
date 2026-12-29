@@ -10,11 +10,11 @@ setup gives. CI would save about 10 seconds a run, about 5% of the job. That is 
 rules or to depend on alpha features.
 
 - **Biome: no-go.** It is the fastest (lint and format together in about 70 ms against about 6 s
-  today), and its formatter is close to Prettier (5 files differ). But it catches 4 of 12 probe
-  violations where ESLint catches all 12. Its type-based rules missed real cases and reported a false
+  today), and its formatter is close to Prettier (5 files differ). But it catches 4 of the 11 probe
+  rules, where ESLint catches all 11. Its type-based rules missed real cases and reported a false
   positive. It cannot autofix `function name() {}` into `const name = () =>`, and it cannot run
   ESLint plugins, so there is no way to fill the gaps.
-- **oxlint + oxfmt: not yet, and the candidate to revisit.** oxlint catches 10 of 12 probe violations,
+- **oxlint + oxfmt: not yet, and the candidate to revisit.** oxlint catches 10 of the 11 probe rules,
   including the three type-aware ones. Through its ESLint-compatible JS plugin support, it runs the
   same `eslint-plugin-prefer-arrow-functions` the arrow-function PR adds, and the autofix output
   matches ESLint's. oxfmt matches Prettier on all but 4 files. It loses
@@ -114,10 +114,10 @@ with one violation for each rule most likely to be lost
 | Always-truthy condition (type-aware)            |  yes   | **no** (`noUnnecessaryConditions` missed it) | yes, via `tsgolint`                     |
 | Useless `as string` (type-aware)                |  yes   | **no** (nursery `noUselessTypeAssertion`)    | yes, via `tsgolint`                     |
 | `for...in` over an array (type-aware)           |  yes   | broader: `noForIn` bans every `for...in`     | yes, via `tsgolint`                     |
-| **Caught**                                      | **12** | **4**                                        | **10**                                  |
+| **Caught**                                      | **11** | **4**                                        | **10**                                  |
 
-Counts are diagnostics, so ESLint reaches 12 on 11 rows: `import/no-duplicates` reports both imports.
-Biome's count includes its two "different" and "broader" rows.
+Counts are rows. Biome's 4 include its "different rule" and "broader" rows. `run.sh` prints
+diagnostics, so it shows 12 for ESLint, whose `import/no-duplicates` reports both imports.
 
 ### Biome 2.6.12
 
@@ -195,7 +195,7 @@ adopted as a one-commit reformat.
 
 | Tool   | Autofix                                                                                                                                                                   |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ESLint | `eslint --fix`. 6 of the 12 probe violations are fixable.                                                                                                                 |
+| ESLint | `eslint --fix`. 6 of its 12 probe diagnostics are fixable.                                                                                                                |
 | Biome  | `biome check --write`. "Safe" fixes by default, "unsafe" ones with `--unsafe`. `biome check --write` formats and fixes in one pass.                                       |
 | oxlint | `oxlint --fix`, plus `--fix-suggestions` and `--fix-dangerously`. Fixes from JS plugins are applied too (verified below). Run oxfmt after, since fixes are not formatted. |
 
@@ -270,9 +270,9 @@ Biome has a `biome ci` command that runs lint and format in one pass and can emi
 
 1. Confirm that `tsgolint` type-aware linting and JS plugins are out of alpha, and that the editor shows
    JS plugin diagnostics.
-2. Re-run [`lint-format-spike/run.sh`](lint-format-spike/run.sh). The probe should still show 10 of 12
-   caught, the arrow-function autofix should still match ESLint, and the oxfmt diff should still be
-   small.
+2. Re-run [`lint-format-spike/run.sh`](lint-format-spike/run.sh). The probe should still show oxlint
+   catching 10 of 11 rules, the arrow-function autofix should still match ESLint, and the oxfmt
+   diff should still be small.
 3. In one PR, add `oxlint`, `oxlint-tsgolint` and `oxfmt` as devDependencies. Copy
    `lint-format-spike/oxlintrc.spike.json` to `.oxlintrc.json` with the arrow-function rules from
    `oxlintrc.arrow.spike.json` merged in, and `oxfmtrc.spike.json` to `.oxfmtrc.json`. Add

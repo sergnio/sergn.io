@@ -94,7 +94,7 @@ for tool in biome oxfmt dprint; do
 done
 
 echo
-echo "== Rule probe (docs/lint-format-spike/probe-rules.ts.txt, 12 violations)"
+echo "== Rule probe (docs/lint-format-spike/probe-rules.ts.txt: 11 rules, diagnostics per tool)"
 mkdir -p src/probe
 cp "$SPIKE/probe-rules.ts.txt" src/probe/probe-rules.ts
 cp "$SPIKE/probe-dep.ts.txt" src/probe/probe-dep.ts
