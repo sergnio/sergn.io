@@ -9,11 +9,58 @@ permissions:
   contents: read
 
 jobs:
-  ci:
-    name: Typecheck, lint, test, build
+  autofix:
+    name: Apply lint autofixes
+    # Commits `eslint --fix` results back to the PR branch. Fork PRs are
+    # skipped: their GITHUB_TOKEN cannot push, so `ci` lints them as they are.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.push.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run eslint --fix
+        run: |
+          # Errors it cannot fix are left for the lint step in `ci` to report.
+          npx eslint . --fix || true
+          # The fixer writes semicolons; format only the files it touched.
+          git diff --name-only -z | xargs -0 -r npx prettier --write
+      - id: push
+        name: Commit and push autofixes
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if git diff --quiet; then
+            echo "Nothing to autofix."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am 'style: Apply eslint autofixes'
+          git push origin "HEAD:$HEAD_REF"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  ci:
+    name: Typecheck, lint, test, build
+    needs: autofix
+    # Runs when autofix is skipped (pushes to main, fork PRs) or fails, too.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      # A push made with GITHUB_TOKEN starts no new workflow run, so check out
+      # the autofix commit here; lint then fails only on what it could not fix.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.autofix.outputs.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
