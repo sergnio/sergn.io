@@ -1,0 +1,11 @@
+export function declared(value: number) {
+  return value * 2
+}
+
+export const blockBody = (value: number) => {
+  return value * 2
+}
+
+export const expression = function (value: number) {
+  return value * 2
+}

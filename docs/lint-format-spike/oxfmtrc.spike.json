@@ -1,0 +1,17 @@
+{
+  "semi": false,
+  "singleQuote": true,
+  "trailingComma": "all",
+  "printWidth": 80,
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    ".gnhf/",
+    "dist/",
+    "studio/dist/",
+    "netlify.toml",
+    "biome.json",
+    ".oxlintrc.json",
+    ".oxfmtrc.json",
+    "dprint.json"
+  ]
+}
