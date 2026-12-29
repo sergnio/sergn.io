@@ -108,8 +108,15 @@ describe('the wings page', () => {
     await renderWings()
 
     expect(
-      screen.getAllByText(/^Grade: /).map((label) => label.textContent),
-    ).toEqual(['Grade: A+', 'Grade: A', 'Grade: B', 'Grade: C'])
+      screen
+        .getAllByRole('img', { name: /^Grade / })
+        .map((grade) => [grade.getAttribute('aria-label'), grade.textContent]),
+    ).toEqual([
+      ['Grade A+', 'A+'],
+      ['Grade A', 'A'],
+      ['Grade B', 'B'],
+      ['Grade C', 'C'],
+    ])
   })
 
   it('keeps wings off the main list off the page', async () => {
@@ -167,7 +174,7 @@ describe('the wings page', () => {
     await renderWings()
     const card = screen.getByRole('article', { name: 'Neighborhood Tavern' })
 
-    expect(within(card).getByText('Grade: A+')).toBeTruthy()
+    expect(within(card).getByRole('img', { name: 'Grade A+' })).toBeTruthy()
     expect(within(card).getByText(/^1 visit ·/)).toBeTruthy()
     expect(
       within(card).getByText('Feb 11, 2025').getAttribute('datetime'),
@@ -181,10 +188,12 @@ describe('the wings page', () => {
     })
     const withoutPhoto = screen.getByRole('article', { name: 'The Corner Bar' })
 
-    expect(within(withPhoto).getByRole('img')).toBeTruthy()
+    expect(within(withPhoto).getAllByRole('img')).toHaveLength(2)
     expect(within(withPhoto).queryByText('No photo yet')).toBeNull()
     // The card already names the wing, so the drumette is drawn but not announced.
-    expect(within(withoutPhoto).queryByRole('img')).toBeNull()
+    expect(
+      within(withoutPhoto).getAllByRole('img', { name: 'Grade B' }),
+    ).toEqual(within(withoutPhoto).getAllByRole('img'))
     expect(within(withoutPhoto).getByText('No photo yet')).toBeTruthy()
   })
 

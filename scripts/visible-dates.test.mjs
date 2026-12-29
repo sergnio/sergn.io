@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { visibleDates } from './visible-dates.mjs'
+import { visibleDates, visiblePublicationDates } from './visible-dates.mjs'
 import { visiblePage } from './visible-grade.mjs'
 
 const read = (html) => visibleDates(visiblePage(html), 'coffee/x/index.html')
@@ -45,5 +45,17 @@ describe('the dates a page shows', () => {
     expect(
       read('<time datetime="2025-01-10" hidden>Jan 10, 2025</time>'),
     ).toEqual(new Set())
+  })
+})
+
+describe('the publication dates a page shows', () => {
+  it('leaves out a visit date', () => {
+    const html =
+      '<time datetime="2025-01-10" data-published="">Jan 10, 2025</time>' +
+      '<time datetime="2025-02-11">Feb 11, 2025</time>'
+
+    expect(
+      visiblePublicationDates(visiblePage(html), 'coffee/x/index.html'),
+    ).toEqual(new Set(['2025-01-10']))
   })
 })

@@ -13,6 +13,68 @@ const articleJsonLd = async (page: Page) => {
 }
 
 test.describe('collection browsing flow', () => {
+  test('serves an XML sitemap in the protocol namespace with dates from the page itself', async ({
+    page,
+    request,
+  }) => {
+    const response = await request.get('/sitemap.xml')
+    expect(response.ok()).toBe(true)
+    const xml = await response.text()
+    const sitemap = await page.evaluate((source) => {
+      const document = new DOMParser().parseFromString(source, 'text/xml')
+      return {
+        namespace: document.documentElement.namespaceURI,
+        entries: Object.fromEntries(
+          Array.from(document.querySelectorAll('url'), (entry) => [
+            entry.querySelector('loc')?.textContent,
+            entry.querySelector('lastmod')?.textContent ?? null,
+          ]),
+        ),
+      }
+    }, xml)
+
+    expect
+      .soft(sitemap.namespace)
+      .toBe('http://www.sitemaps.org/schemas/sitemap/0.9')
+    expect(sitemap.entries).toMatchObject({
+      'https://sergn.io/coffee/colombia-perky': '2025-01-10',
+      'https://sergn.io/coffee/ethiopia-direct-trade': '2025-02-02',
+      'https://sergn.io/coffee': null,
+      'https://sergn.io/wings/corner-bar-buffalo': null,
+      'https://sergn.io/blog/a-table-for-two': '2025-03-12',
+    })
+  })
+
+  test('keeps the displayed visit date separate from publication metadata', async ({
+    page,
+    request,
+  }) => {
+    for (const [path, visitsOn] of [
+      ['/wings/corner-bar-buffalo', '2025-03-03'],
+      ['/reubens/deli-counter-reuben', '2025-03-27'],
+    ]) {
+      const response = await request.get(path)
+      expect(response.ok()).toBe(true)
+      const html = await response.text()
+      const { review, dates } = await page.evaluate((source) => {
+        const document = new DOMParser().parseFromString(source, 'text/html')
+        const reviewBlock = Array.from(
+          document.querySelectorAll('script[type="application/ld+json"]'),
+          (script) => JSON.parse(script.textContent),
+        ).find((block) => block['@type'] === 'Review')
+        const visibleDates = Array.from(
+          document.querySelectorAll('main time[datetime]'),
+          (time) => time.getAttribute('datetime'),
+        )
+        return { review: reviewBlock, dates: visibleDates }
+      }, html)
+      expect(dates).toContain(visitsOn)
+      expect(review.reviewRating.ratingValue).toBeGreaterThan(0)
+      expect(review).not.toHaveProperty('datePublished')
+      expect(review).not.toHaveProperty('dateModified')
+    }
+  })
+
   test('coffee index links into a detail page with brew recipes', async ({
     page,
   }) => {
@@ -746,7 +808,10 @@ test.describe('structured data', () => {
 
     const blocks = await jsonLdBlocks(page)
     expect(blocks.find((block) => block['@type'] === 'Review')).toMatchObject({
-      itemReviewed: { '@type': 'Restaurant', name: 'Neighborhood Tavern' },
+      itemReviewed: {
+        '@type': 'MenuItem',
+        name: 'Buffalo at Neighborhood Tavern',
+      },
       reviewRating: { ratingValue: 4.3, bestRating: 5, worstRating: 1 },
       url: 'https://sergn.io/wings/neighborhood-buffalo',
     })
@@ -766,6 +831,19 @@ test.describe('structured data', () => {
         item: 'https://sergn.io/wings/neighborhood-buffalo',
       }),
     ])
+  })
+
+  test('a reuben review rates the sandwich from the named restaurant', async ({
+    page,
+  }) => {
+    await page.goto('/reubens/deli-counter-reuben')
+    const blocks = await jsonLdBlocks(page)
+    expect(blocks.find((block) => block['@type'] === 'Review')).toMatchObject({
+      itemReviewed: {
+        '@type': 'MenuItem',
+        name: 'Deli Counter Reuben at Fifth Street Deli',
+      },
+    })
   })
 
   test('a blog post keeps its Article markup alongside a breadcrumb', async ({

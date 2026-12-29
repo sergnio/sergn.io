@@ -51,26 +51,26 @@ test.describe('what screen readers announce', () => {
           - list:
             - listitem:
               - article:
-                - text: "Grade: A+"
+                - img "Grade A+"
                 - heading "Neighborhood Tavern" [level=3]:
                   - link "Neighborhood Tavern"
             - listitem:
               - article:
-                - text: "Grade: A"
+                - img "Grade A"
                 - heading "Eastside Smokehouse" [level=3]
         - region "Grade B":
           - heading "Grade B" [level=2]
           - list:
             - listitem:
               - article:
-                - text: "Grade: B"
+                - img "Grade B"
                 - heading "The Corner Bar" [level=3]
         - region "Grade C":
           - heading "Grade C" [level=2]
           - list:
             - listitem:
               - heading "Downtown Arena" [level=3]
-              - text: "Grade: C"
+              - img "Grade C"
       `)
     })
 
@@ -81,7 +81,9 @@ test.describe('what screen readers announce', () => {
         has: page.getByRole('heading', { name: 'The Corner Bar' }),
       })
 
-      await expect(cornerBar.getByText('Grade: B')).toBeVisible()
+      await expect(
+        cornerBar.getByRole('img', { name: 'Grade B' }),
+      ).toBeVisible()
       await expect(
         cornerBar.getByRole('img', { name: 'No photo yet' }),
       ).toHaveCount(0)
@@ -97,6 +99,24 @@ test.describe('what screen readers announce', () => {
           .getByRole('region', { name: 'Also tried at The Corner Bar' })
           .getByRole('img'),
       ).toHaveCount(0)
+    })
+
+    test('prerendered rankings print the grade once for text extraction', async ({
+      page,
+      request,
+    }) => {
+      const response = await request.get('/wings')
+      expect(response.ok()).toBe(true)
+      const text = await page.evaluate(
+        (html) => {
+          const document = new DOMParser().parseFromString(html, 'text/html')
+          return document.querySelector('main')?.textContent
+        },
+        await response.text(),
+      )
+
+      expect(text).toContain('A+')
+      expect(text).not.toMatch(/Grade: ([A-FS][+-]?)\1/)
     })
 
     test('the non-buffalo asterisk is a labelled link to its footnote', async ({

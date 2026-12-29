@@ -17,3 +17,12 @@ export const visibleDates = (document, page) => {
   }
   return new Set(times.map((time) => time.dateTime))
 }
+
+/** The dates shown as publication dates, which a visit date is not. */
+export const visiblePublicationDates = (document, page) => {
+  const shown = visibleDates(document, page)
+  const published = [...document.querySelectorAll('time[data-published]')]
+  return new Set(
+    published.map((time) => time.dateTime).filter((date) => shown.has(date)),
+  )
+}

@@ -12,8 +12,8 @@ const jsonLd = (value) => {
   return `<script type="application/ld+json">${JSON.stringify(value)}</script>`
 }
 
-const review = (datePublished, dateModified = datePublished) =>
-  jsonLd({ '@type': 'Review', datePublished, dateModified })
+const publication = (date) =>
+  `<time datetime="${date}" data-published="">A publication date</time>`
 
 const links = (...paths) => paths.map((path) => `<a href="${path}">x</a>`)
 
@@ -25,15 +25,22 @@ const pages = [
       '',
     ),
   },
-  { path: '/coffee/older', html: review('2025-01-10T12:00:00.000Z') },
+  { path: '/coffee/older', html: publication('2025-01-10T12:00:00.000Z') },
   {
     path: '/coffee/newer',
-    html: review('2025-02-01T12:00:00.000Z', '2025-03-05T23:30:00.000Z'),
+    html: publication('2025-02-01T12:00:00.000Z'),
   },
-  // A breadcrumb alone carries no date.
   {
     path: '/coffee/ungraded',
-    html: jsonLd({ '@type': 'BreadcrumbList' }) + links('/coffee/newer'),
+    html:
+      jsonLd({ '@type': 'BreadcrumbList' }) +
+      publication('2025-02-10T12:00:00.000Z'),
+  },
+  {
+    path: '/wings/visit-only',
+    html:
+      '<time datetime="2025-03-05">A visit date</time>' +
+      links('/coffee/newer'),
   },
   {
     path: '/blog',
@@ -41,32 +48,36 @@ const pages = [
   },
   {
     path: '/blog/post',
-    html: jsonLd({
-      '@type': 'Article',
-      datePublished: '2025-03-21T12:00:00.000Z',
-      dateModified: '2025-03-22T12:00:00.000Z',
-    }),
+    html:
+      publication('2025-03-21T12:00:00.000Z') +
+      jsonLd({
+        '@type': 'Article',
+        datePublished: '2025-03-21T12:00:00.000Z',
+        dateModified: '2025-03-22T12:00:00.000Z',
+      }),
   },
 ]
 
 describe('sitemap dates', () => {
   const lastmods = sitemapLastmods(pages)
 
-  it('dates a detail page by its own content date, modified first', () => {
+  it('dates a review by its visible publication date even without a grade', () => {
     expect(lastmods.get('/coffee/older')).toBe('2025-01-10')
-    expect(lastmods.get('/coffee/newer')).toBe('2025-03-05')
+    expect(lastmods.get('/coffee/ungraded')).toBe('2025-02-10')
+  })
+
+  it('uses an article edit date ahead of its publication date', () => {
     expect(lastmods.get('/blog/post')).toBe('2025-03-22')
   })
 
-  it('dates a listing by the newest entry it links to', () => {
-    expect(lastmods.get('/coffee')).toBe('2025-03-05')
-    expect(lastmods.get('/blog')).toBe('2025-03-22')
+  it('leaves listing dates out even when they link to dated entries', () => {
+    expect(lastmods.get('/coffee')).toBeUndefined()
+    expect(lastmods.get('/blog')).toBeUndefined()
+    expect(lastmods.get('/')).toBeUndefined()
   })
 
-  it('gives no date to a page whose content carries none', () => {
-    expect(lastmods.get('/coffee/ungraded')).toBeUndefined()
-    // The home page links only to the collections, which are not entries.
-    expect(lastmods.get('/')).toBeUndefined()
+  it('does not use a visit as the date an entry changed', () => {
+    expect(lastmods.get('/wings/visit-only')).toBeUndefined()
   })
 
   it('writes the calendar day in UTC, the zone the pages print dates in', () => {
@@ -96,18 +107,20 @@ describe('rewriting the sitemap', () => {
       ['/coffee/older', '2025-01-10'],
     ])
 
-    const { document } = new JSDOM(withLastmods(sitemap, lastmods, host), {
-      contentType: 'application/xml',
-    }).window
-    const datesByUrl = [...document.querySelectorAll('url')].map((entry) => [
-      entry.querySelector('loc').textContent,
-      [...entry.querySelectorAll('lastmod')].map((date) => date.textContent),
-    ])
+    const xml = withLastmods(sitemap, lastmods, host)
+    const { document } = new JSDOM(xml, { contentType: 'application/xml' })
+      .window
+    const namespace = 'http://www.sitemaps.org/schemas/sitemap/0.9'
 
-    expect(datesByUrl).toEqual([
-      ['https://sergn.io/', []],
-      ['https://sergn.io/coffee/older', ['2025-01-10']],
-    ])
+    expect(document.documentElement.namespaceURI).toBe(namespace)
+    const entries = Array.from(
+      document.getElementsByTagNameNS(namespace, 'url'),
+    )
+    expect(
+      entries.map((entry) => entry.querySelector('loc')?.textContent),
+    ).toEqual(['https://sergn.io/', 'https://sergn.io/coffee/older'])
+    expect(entries[0].querySelector('lastmod')).toBeNull()
+    expect(entries[1].querySelector('lastmod')?.textContent).toBe('2025-01-10')
   })
 
   it('refuses a sitemap entry the build has no page for', () => {

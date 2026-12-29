@@ -12,11 +12,11 @@ import type {
   WingReview,
 } from './content-types'
 import { grades, isGrade, isRankedCollection } from './content-types'
-import { shownDate } from './content-dates'
+import { shownPublicationDate } from './content-dates'
 import { sansFontPreload } from './font-preloads'
 import gradeStars from './grade-stars.json'
 import { imageUrl } from './sanity/image'
-import { isOnMainList } from './wings'
+import { isOnMainList, wingName } from './wings'
 
 export const siteUrl = 'https://sergn.io'
 export const siteName = 'sergn.io'
@@ -302,30 +302,29 @@ const reviewedItem = (document: RatedDocument) => {
     }
   }
 
-  const name =
+  const dish =
+    document._type === 'wingReview'
+      ? wingName(document) || document.title
+      : document.title
+  const restaurant =
     document._type === 'wingReview'
       ? document.location.name
       : document.restaurant
-  const city = document.location?.city
 
   return {
-    '@type': 'Restaurant',
-    name: name ?? document.title,
-    ...(city
-      ? { address: { '@type': 'PostalAddress', addressLocality: city } }
-      : {}),
-    ...(document.location?.url ? { sameAs: document.location.url } : {}),
+    '@type': 'MenuItem',
+    name: restaurant ? `${dish} at ${restaurant}` : dish,
   }
 }
 
 /** For crawlers only, never rendered. Only the order is meaningful. */
 const starsByGrade: Record<Grade, number> = gradeStars
 
-/** Both dates are the visible one until re-reviews are recorded (docs/aeo.md, Q8). */
 export const reviewJsonLd = (document: ContentDocument, path: string) => {
   if (!isRated(document) || !isGrade(document.grade)) return undefined
 
-  const date = shownDate(document)
+  // Use the visible publication date as the baseline until Q8 defines re-reviews.
+  const date = shownPublicationDate(document)
 
   return JSON.stringify({
     '@context': 'https://schema.org',
