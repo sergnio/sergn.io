@@ -14,6 +14,7 @@ import type {
 import { grades, isGrade, isRankedCollection } from './content-types'
 import { shownDate } from './content-dates'
 import { sansFontPreload } from './font-preloads'
+import gradeStars from './grade-stars.json'
 import { imageUrl } from './sanity/image'
 import { isOnMainList } from './wings'
 
@@ -318,20 +319,7 @@ const reviewedItem = (document: RatedDocument) => {
 }
 
 /** For crawlers only, never rendered. Only the order is meaningful. */
-const starsByGrade: Record<Grade, number> = {
-  'S+': 5,
-  S: 4.8,
-  'S-': 4.5,
-  'A+': 4.3,
-  A: 4.1,
-  'A-': 3.8,
-  'B+': 3.6,
-  B: 3.4,
-  'B-': 3.1,
-  C: 2.5,
-  D: 1.5,
-  F: 1,
-}
+const starsByGrade: Record<Grade, number> = gradeStars
 
 /** Both dates are the visible one until re-reviews are recorded (docs/aeo.md, Q8). */
 export const reviewJsonLd = (document: ContentDocument, path: string) => {

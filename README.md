@@ -215,7 +215,8 @@ block that does not parse, a missing `@context`, or a breadcrumb that skips its
 collection index or does not end at the page it sits on. It also checks the
 markup against what each page shows: a detail page ships a `Review` exactly
 when it shows a grade, the letter, crown or stamp a reader gets matches the
-`<data>` value, one grade always converts to the same stars, stars fall
+`<data>` value, its
+rating is exactly that grade's stars in `src/lib/grade-stars.json`, stars fall
 as the printed ladder falls and its ends meet `bestRating` and `worstRating`, a
 review's dates match a visible `<time>`, `dateModified` is never before
 `datePublished`, and each ranking's `ItemList` names the same entries in the
