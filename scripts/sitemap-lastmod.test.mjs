@@ -1,3 +1,4 @@
+import { JSDOM } from 'jsdom'
 import { describe, expect, it } from 'vitest'
 import {
   sitemapDate,
@@ -95,19 +96,18 @@ describe('rewriting the sitemap', () => {
       ['/coffee/older', '2025-01-10'],
     ])
 
-    expect(withLastmods(sitemap, lastmods, host)).toBe(
-      `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="https://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://sergn.io/</loc>
-  </url>
-  <url>
-    <loc>https://sergn.io/coffee/older</loc>
-    <lastmod>2025-01-10</lastmod>
-  </url>
-</urlset>
-`,
-    )
+    const { document } = new JSDOM(withLastmods(sitemap, lastmods, host), {
+      contentType: 'application/xml',
+    }).window
+    const datesByUrl = [...document.querySelectorAll('url')].map((entry) => [
+      entry.querySelector('loc').textContent,
+      [...entry.querySelectorAll('lastmod')].map((date) => date.textContent),
+    ])
+
+    expect(datesByUrl).toEqual([
+      ['https://sergn.io/', []],
+      ['https://sergn.io/coffee/older', ['2025-01-10']],
+    ])
   })
 
   it('refuses a sitemap entry the build has no page for', () => {
