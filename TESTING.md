@@ -87,7 +87,7 @@ We follow the [Testing Trophy](https://kentcdodds.com/blog/the-testing-trophy-an
 ## IX. Deterministic and quiet
 
 - Tests MUST NOT use fixed sleeps (`waitForTimeout`). Use web-first assertions or `expect.poll`.
-- Tests MUST NOT depend on live external services. Requests to the local fixture server are expected. In Vitest, a request no MSW handler answers fails the test that sent it. MSW cannot see `@sanity/client`, which sends through its own copy of `undici` in Node, so code that reads Sanity is tested on the fixtures (`VITE_CONTENT_SOURCE=fixtures`).
+- Tests MUST NOT depend on live external services. Requests to the local fixture server are expected. In Vitest, `src/test/setup.ts` refuses a request no MSW handler answers before it is sent, and fails the test that made it even when the code under test catches the refusal. MSW cannot see `@sanity/client`, which sends through its own copy of `undici` in Node, so code that reads Sanity is tested on the fixtures (`VITE_CONTENT_SOURCE=fixtures`).
 - Third-party resources MUST be stubbed, including scripts (as `e2e/tracker-stub.ts` does) and remote images.
 - A flaky test is a failing test. Fix it or file it the day it is seen; never retry it into passing.
 

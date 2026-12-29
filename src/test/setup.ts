@@ -1,19 +1,16 @@
 import { afterAll, afterEach, beforeAll } from 'vitest'
 import { server } from './msw'
 
-// No test may reach a live service (TESTING.md IX). A request no handler
-// answers is refused, and the test that sent it fails even when the code
-// under test catches the refusal.
 const unanswered: string[] = []
 
 beforeAll(() =>
   server.listen({
-    onUnhandledFrame({ frame, defaults }) {
+    onUnhandledFrame({ frame }) {
       const { request } = frame.data as { request?: Request }
-      unanswered.push(
-        request ? `${request.method} ${request.url}` : frame.protocol,
-      )
-      defaults.error()
+      const sent = request ? `${request.method} ${request.url}` : frame.protocol
+      unanswered.push(sent)
+      // Throwing is what stops MSW from passing the request to the network.
+      throw new Error(`No handler answered ${sent}.`)
     },
   }),
 )
