@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { ContentDocument } from './content-types'
 import { grades } from './content-types'
 import { getFixtureCollection } from './fixtures'
 import { contentDescription, reviewJsonLd } from './metadata'
@@ -33,6 +34,11 @@ describe('grades as search-engine stars', () => {
     expect(ratingFor('S+').ratingValue).toBe(5)
   })
 
+  it('puts the bottom grade at the bottom of the advertised range', () => {
+    const rating = ratingFor('F')
+    expect(rating.ratingValue).toBe(rating.worstRating)
+  })
+
   it('claims no rating for a value it cannot convert to stars', () => {
     expect(
       reviewJsonLd(
@@ -56,5 +62,43 @@ describe('link previews', () => {
     expect(contentDescription(syrup)).toBe(
       `${syrup.producer} · ${syrup.mapleGrade}`,
     )
+  })
+})
+
+describe('review dates', () => {
+  const coffee = getFixtureCollection('coffee')[0]
+
+  function datesOf(document: ContentDocument, path = '/x') {
+    const json = reviewJsonLd(document, path)
+    if (!json) throw new Error('expected a Review')
+    const { datePublished, dateModified } = JSON.parse(json)
+    return { datePublished, dateModified }
+  }
+
+  it('dates a product review by the publish date its page shows', () => {
+    expect(datesOf(coffee)).toEqual({
+      datePublished: coffee.publishedAt,
+      dateModified: coffee.publishedAt,
+    })
+  })
+
+  it('dates a wing by its last visit, the date its page shows', () => {
+    expect(datesOf(wing)).toEqual({
+      datePublished: wing.visitedAt,
+      dateModified: wing.visitedAt,
+    })
+  })
+
+  it('does not claim a fresh verdict for a later Studio edit', () => {
+    const edited = { ...coffee, _updatedAt: '2026-06-01T12:00:00.000Z' }
+
+    expect(datesOf(edited).dateModified).toBe(coffee.publishedAt)
+  })
+
+  it('claims no dates for a review whose page shows none', () => {
+    expect(datesOf({ ...coffee, publishedAt: undefined })).toEqual({
+      datePublished: undefined,
+      dateModified: undefined,
+    })
   })
 })

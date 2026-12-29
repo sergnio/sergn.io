@@ -8,6 +8,7 @@ import type { WingPageData, WingStanding } from '#/lib/wings'
 import { wingName } from '#/lib/wings'
 import { BackToListLink } from './back-to-list-link'
 import { ImageFigure } from './content-image'
+import { GradeScale, GradeValue } from './grade'
 import { NoPhoto } from './no-photo'
 import { RichText } from './rich-text'
 import { WingCrown } from './wing-crown'
@@ -76,6 +77,7 @@ export const WingDetail = ({
               wing holds its spot on the list.
             </p>
           ) : null}
+          {isGrade(wing.grade) ? <GradeScale /> : null}
         </div>
       </article>
 
@@ -119,7 +121,9 @@ const WingFacts = ({
           className="wing-stamp"
           role="img"
         >
-          {rank === 1 ? <WingCrown /> : <b>{grade}</b>}
+          <GradeValue grade={grade}>
+            {rank === 1 ? <WingCrown /> : <b>{grade}</b>}
+          </GradeValue>
         </div>
       ) : null}
       {hasStats ? (

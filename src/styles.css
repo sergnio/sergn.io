@@ -857,6 +857,26 @@ figcaption {
 }
 
 /*
+ * The grade ladder sits directly under the facts list, whose last row is the
+ * grade it explains, so the list gives up its bottom margin to it.
+ */
+.facts:has(+ .grade-scale) {
+  margin-bottom: 0.75rem;
+}
+
+.grade-scale {
+  margin: 0 0 2.5rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.wing-hero__text .grade-scale {
+  margin-bottom: 0;
+}
+
+/*
  * A fact row's link is the whole value (a roaster's site, a venue's map), not
  * a word inside a sentence, so SC 2.5.8's inline-in-text exception does not
  * cover it and its 18px text box is too small a target. Block padding grows
@@ -1696,6 +1716,11 @@ figcaption {
 
 .wing-facts:has(.wing-stamp) {
   grid-template-columns: auto minmax(0, 1fr);
+}
+
+/* The machine-readable grade wrapper must not become a layout box. */
+.wing-stamp data {
+  display: contents;
 }
 
 .wing-stamp .wing-crown {

@@ -2,11 +2,12 @@ import type { ReactNode } from 'react'
 import type {
   Coffee,
   ContentDocument,
-  Grade,
   Post,
   ReubenReview,
   WingReview,
 } from '#/lib/content-types'
+import { shownDate } from '#/lib/content-dates'
+import { isGrade } from '#/lib/content-types'
 import {
   formatAbv,
   formatBrewSettings,
@@ -20,11 +21,11 @@ import {
   formatMoney,
   formatPackageSize,
   formatPricePerLiter,
-  formatGrade,
   formatVisits,
 } from '#/lib/formatters'
 import { photoSizes } from '#/lib/page-photos'
 import { ImageFigure } from './content-image'
+import { GradeScale, GradeValue } from './grade'
 import { GradeText } from './grade-text'
 import { RichText } from './rich-text'
 
@@ -53,25 +54,7 @@ const detailLabel = (document: DetailDocument) => {
   }
 }
 
-const publishedDate = (document: DetailDocument) => {
-  if (document._type === 'reubenReview') {
-    return document.visitedAt
-  }
-  return document.publishedAt
-}
-
 type Fact = { label: string; value: ReactNode }
-
-const gradeValue = ({
-  grade,
-  isCrowned,
-}: {
-  grade?: Grade
-  isCrowned?: boolean
-}) =>
-  formatGrade(grade, isCrowned) ? (
-    <GradeText grade={grade} isCrowned={isCrowned} />
-  ) : undefined
 
 /**
  * The rows a document actually has. Everything authorable in the Studio is
@@ -91,7 +74,7 @@ const facts = (document: DetailDocument): Fact[] => {
       { label: 'Roasted', value: formatDate(document.roastDate) },
       { label: 'Purchased', value: formatDate(document.purchasedAt) },
       { label: 'Price', value: formatMoney(document.price) },
-      { label: 'Grade', value: gradeValue(document) },
+      gradeFact(document),
     ]
   }
 
@@ -109,7 +92,7 @@ const facts = (document: DetailDocument): Fact[] => {
       { label: 'Bought from', value: document.boughtFrom },
       { label: 'Purchased', value: formatDate(document.purchasedAt) },
       { label: 'Price', value: formatMoney(document.price) },
-      { label: 'Grade', value: gradeValue(document) },
+      gradeFact(document),
     ]
   }
 
@@ -126,7 +109,7 @@ const facts = (document: DetailDocument): Fact[] => {
       })),
       ...(other ?? []).map(({ label, value }) => ({ label, value })),
       { label: 'Price', value: formatMoney(document.price) },
-      { label: 'Grade', value: gradeValue(document) },
+      gradeFact(document),
     ]
   }
 
@@ -145,7 +128,7 @@ const facts = (document: DetailDocument): Fact[] => {
         label: 'Price per liter',
         value: formatPricePerLiter(document.price, document.volumeLiters),
       },
-      { label: 'Grade', value: gradeValue(document) },
+      gradeFact(document),
     ]
   }
 
@@ -164,6 +147,20 @@ const siteName = (url: string) => {
     return new URL(url).hostname.replace(/^www\./, '')
   } catch {
     return url
+  }
+}
+
+type GradedDocument = Exclude<DetailDocument, Post>
+
+/** Last in the list, so the scale printed under the list sits beside it. */
+const gradeFact = (document: GradedDocument): Fact => {
+  return {
+    label: 'Grade',
+    value: isGrade(document.grade) ? (
+      <GradeValue grade={document.grade}>
+        <GradeText grade={document.grade} isCrowned={document.isCrowned} />
+      </GradeValue>
+    ) : undefined,
   }
 }
 
@@ -271,10 +268,10 @@ export const ContentDetail = ({ document }: ContentDetailProps) => {
           {document.recommendationStatus === 'notRecommended' ? (
             <p className="detail-callout">Sergio does not recommend this.</p>
           ) : null}
-          {publishedDate(document) ? (
+          {shownDate(document) ? (
             <p className="detail-hero__date">
-              <time dateTime={publishedDate(document)}>
-                {formatDate(publishedDate(document))}
+              <time dateTime={shownDate(document)}>
+                {formatDate(shownDate(document))}
               </time>
             </p>
           ) : null}
@@ -300,6 +297,9 @@ export const ContentDetail = ({ document }: ContentDetailProps) => {
         ) : (
           <>
             <ReviewFacts document={document} />
+            {isGrade(document.grade) ? (
+              <GradeScale crowned={document.isCrowned === true} />
+            ) : null}
             {document._type === 'coffee' ? (
               <CoffeeRecipes document={document} />
             ) : null}

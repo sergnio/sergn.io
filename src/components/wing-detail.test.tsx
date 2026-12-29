@@ -235,6 +235,28 @@ describe('a crowned S+', () => {
   })
 })
 
+/** A stamp shows a letter but not where it falls (docs/aeo.md, C6). */
+describe('the grade scale', () => {
+  it('prints the whole ladder beside a graded wing', async () => {
+    await renderWing('corner-bar-buffalo')
+
+    expect(
+      screen.getByText(
+        'Grades, best to worst: S+, S, S-, A+, A, A-, B+, B, B-, C, D, F.',
+      ),
+    ).toBeTruthy()
+  })
+
+  it('prints no ladder for a wing with no grade', async () => {
+    await renderWing(
+      'corner-bar-buffalo',
+      withSwap('corner-bar-buffalo', (wing) => ({ ...wing, grade: undefined })),
+    )
+
+    expect(screen.queryByText(/Grades, best to worst/)).toBeNull()
+  })
+})
+
 describe('the best non-buffalo wing', () => {
   it('stars its rank and links the star to the footnote', async () => {
     await renderWing('smokehouse-dry-rub-wings')

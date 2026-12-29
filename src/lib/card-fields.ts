@@ -1,4 +1,5 @@
 import type { ContentDocument } from './content-types'
+import { shownDate } from './content-dates'
 import { formatGrade, formatVisits } from './formatters'
 
 /**
@@ -32,12 +33,8 @@ export const cardSummary = (document: ContentDocument) => {
 const restaurantSummary = (restaurant?: string, visitCount?: number | null) =>
   [restaurant, formatVisits(visitCount)].filter(Boolean).join(' · ')
 
-export const cardDate = (document: ContentDocument) => {
-  if (document._type === 'wingReview' || document._type === 'reubenReview') {
-    return document.visitedAt
-  }
-  return document.publishedAt
-}
+/** A card shows the same date as the page it opens. */
+export const cardDate = shownDate
 
 /** The grade a card prints, for `<GradeText>`, or nothing to print. */
 export const cardGrade = (document: ContentDocument) => {
