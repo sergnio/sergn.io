@@ -235,7 +235,7 @@ All six have a photo, grade, rank, producer, origin, and bought-from.
   - [ ] No price.
   - [ ] Only one photo.
 
-## Blog (Studio: "Blog posts")
+## Blog (Studio: "Random thoughts")
 
 Not ranked and not part of #54's count. Every post has a cover image, excerpt, and published date.
 
