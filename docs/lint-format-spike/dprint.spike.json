@@ -1,0 +1,45 @@
+{
+  "lineWidth": 80,
+  "indentWidth": 2,
+  "useTabs": false,
+  "newLineKind": "lf",
+  "typescript": {
+    "semicolons": "asi",
+    "quoteStyle": "alwaysSingle",
+    "jsx.quoteStyle": "preferDouble",
+    "trailingCommas": "onlyMultiLine",
+    "arrowFunction.useParentheses": "force",
+    "module.sortImportDeclarations": "maintain",
+    "module.sortExportDeclarations": "maintain",
+    "importDeclaration.sortNamedImports": "maintain",
+    "exportDeclaration.sortNamedExports": "maintain"
+  },
+  "json": {},
+  "markdown": {
+    "textWrap": "maintain"
+  },
+  "malva": {
+    "quotes": "alwaysSingle"
+  },
+  "yaml": {
+    "quotes": "preferSingle"
+  },
+  "excludes": [
+    "**/node_modules",
+    "**/dist",
+    ".gnhf",
+    "**/*-lock.json",
+    "netlify.toml",
+    "biome.json",
+    ".oxlintrc.json",
+    ".oxfmtrc.json",
+    "dprint.json"
+  ],
+  "plugins": [
+    "https://plugins.dprint.dev/typescript-0.104.2.wasm",
+    "https://plugins.dprint.dev/json-0.28.3.wasm",
+    "https://plugins.dprint.dev/markdown-0.31.1.wasm",
+    "https://plugins.dprint.dev/g-plane/malva-v0.16.2.wasm",
+    "https://plugins.dprint.dev/g-plane/pretty_yaml-v0.6.0.wasm"
+  ]
+}

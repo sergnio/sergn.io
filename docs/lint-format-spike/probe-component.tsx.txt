@@ -1,0 +1,7 @@
+export function Greeting({ name }: { name: string }) {
+  return <p>Hello {name}</p>
+}
+
+export default function Page() {
+  return <Greeting name="you" />
+}

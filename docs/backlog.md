@@ -35,6 +35,8 @@ Try [Biome](https://biomejs.dev) (Rust) in place of the current ESLint + Prettie
   the first Rust tool tried.
 - Success criteria: a branch with Biome wired into `npm run lint` and `npm run check:format`, a note on any
   rules lost in the migration, and a go/no-go recommendation.
+- Outcome: no-go for now; oxlint + oxfmt is the one to revisit. See
+  [lint-format-evaluation.md](lint-format-evaluation.md).
 
 ## Audit and strengthen answer engine optimization
 

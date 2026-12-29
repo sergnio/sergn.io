@@ -1,0 +1,34 @@
+// One violation per rule the current ESLint setup enforces and a candidate
+// might not. run.sh copies this to src/probe/probe-rules.ts in a scratch copy.
+import { readFileSync } from 'fs'
+import type { Foo } from './probe-dep'
+import { bar } from './probe-dep'
+import { baz } from './probe-dep'
+const afterImports = 1
+//no space after slashes
+// @ts-ignore
+const regex = new RegExp('[')
+
+export interface Shape {
+  area(): number
+}
+
+export const identity = <Value,>(value: Value): Value => value
+
+export const alwaysTruthy = (input: { name: string }) => {
+  if (input) {
+    return input.name
+  }
+  return ''
+}
+
+export const redundantCast = (text: string) => text as string
+
+export const loopArray = (items: string[]) => {
+  for (const key in items) {
+    console.log(key)
+  }
+}
+
+export const all = [readFileSync, bar, baz, afterImports, regex]
+export type { Foo }

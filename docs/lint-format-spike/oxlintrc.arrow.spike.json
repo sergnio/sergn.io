@@ -1,0 +1,17 @@
+{
+  "plugins": [],
+  "jsPlugins": ["eslint-plugin-prefer-arrow-functions"],
+  "categories": {
+    "correctness": "off"
+  },
+  "rules": {
+    "prefer-arrow-functions/prefer-arrow-functions": [
+      "error",
+      {
+        "allowNamedFunctions": false,
+        "returnStyle": "implicit"
+      }
+    ],
+    "arrow-body-style": ["error", "as-needed"]
+  }
+}
