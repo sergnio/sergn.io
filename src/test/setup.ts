@@ -1,16 +1,13 @@
 import { afterAll, afterEach, beforeAll } from 'vitest'
-import { server } from './msw'
-
-const unanswered: string[] = []
+import { server, unanswered } from './msw'
 
 beforeAll(() =>
   server.listen({
+    // HTTP is refused in msw.ts, so only other protocols, like WebSocket, get here.
     onUnhandledFrame({ frame }) {
-      const { request } = frame.data as { request?: Request }
-      const sent = request ? `${request.method} ${request.url}` : frame.protocol
-      unanswered.push(sent)
-      // Throwing is what stops MSW from passing the request to the network.
-      throw new Error(`No handler answered ${sent}.`)
+      unanswered.push(frame.protocol)
+      // Throwing is what stops MSW from passing the frame to the network.
+      throw new Error(`No handler answered a ${frame.protocol} connection.`)
     },
   }),
 )
