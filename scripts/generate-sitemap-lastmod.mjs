@@ -1,7 +1,5 @@
-// Replaces the build-day <lastmod> TanStack Start writes into
-// dist/client/sitemap.xml with each page's content date (see
-// sitemap-lastmod.mjs). Like the feed, it reads the prerendered pages rather
-// than Sanity, so it can only describe what the site actually serves.
+// Replaces TanStack Start's build-day <lastmod> with each prerendered page's
+// content date (docs/aeo.md, C8).
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { sitemapLastmods, withLastmods } from './sitemap-lastmod.mjs'
