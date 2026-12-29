@@ -79,7 +79,7 @@ export function withLastmods(sitemap, lastmodByPath, host) {
   return sitemap.replace(/<url>[\s\S]*?<\/url>/g, (entry) => {
     const loc = entry.match(/<loc>([^<]+)<\/loc>/)?.[1]
     if (!loc) throw new Error(`A sitemap <url> has no <loc>: ${entry}`)
-    const path = loc.slice(host.length) || '/'
+    const path = decodeURIComponent(loc.slice(host.length)) || '/'
     if (!loc.startsWith(host) || !lastmodByPath.has(path)) {
       throw new Error(
         `The sitemap lists ${loc}, which has no prerendered page.`,

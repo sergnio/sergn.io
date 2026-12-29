@@ -12,14 +12,14 @@ const sitemapPath = path.join(outputDirectory, 'sitemap.xml')
 
 const sitemap = await readFile(sitemapPath, 'utf8')
 const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
-  (match) => match[1].slice(host.length) || '/',
+  (match) => decodeURIComponent(match[1].slice(host.length)) || '/',
 )
 
 const pages = await Promise.all(
   paths.map(async (pagePath) => ({
     path: pagePath,
     html: await readFile(
-      path.join(outputDirectory, decodeURIComponent(pagePath), 'index.html'),
+      path.join(outputDirectory, pagePath, 'index.html'),
       'utf8',
     ),
   })),

@@ -1,8 +1,8 @@
 # Answer engine optimization (AEO)
 
-What "excellent AEO" means for sergn.io, how the site measures up today, and what to do about it. Tracked in [#41](https://github.com/sergnio/sergn.io/issues/41); this document covers the issue's research and audit sections. Nothing here changes site code, `public/robots.txt`, or structured data. The code changes are proposed in [Plan for the code changes](#plan-for-the-code-changes) and stay behind the decisions in [Open questions for Sergio](#open-questions-for-sergio).
+What "excellent AEO" means for sergn.io, how the site measures up today, and what to do about it. Tracked in [#41](https://github.com/sergnio/sergn.io/issues/41); this document covers the issue's research and audit sections. The code changes are proposed in [Plan for the code changes](#plan-for-the-code-changes), and the ones that depend on a decision stay behind [Open questions for Sergio](#open-questions-for-sergio). What has shipped so far is in [Progress](#progress).
 
-Last surveyed: 2026-12-18.
+Last surveyed: 2026-12-18. Round 1 of the code changes: 2026-12-29. The audit below describes the site as it was on the survey date; read [Progress](#progress) for what has changed since.
 
 ## How to read this document
 
@@ -357,3 +357,37 @@ Section 3 of the issue, split so each PR is independently reviewable and each la
 8. **Validation record and close-out (`Fixes #41`).** Run the Rich Results Test and the schema.org validator on one page per template (home, index, each detail type, blog post) and record the output in the PR. Run `npm run typecheck`, `lint`, `check:format`, `test`, `test:e2e`, and Lighthouse. Add the section "what was intentionally not done and why" (at least: `llms.txt`, question headings, ranking-item enrichment, `Organization`, IndexNow, if the decisions above hold), and record the policy decisions here in `docs/aeo.md` so a later agent does not redo them.
 
 Out of scope for all of it, per the issue: chasing particular queries, off-site promotion, and rewriting existing entries beyond proving a pattern on one or two pages.
+
+## Progress
+
+### Round 1 (2026-12-29)
+
+Round 1 took the parts of the plan that need none of the open questions. Each line names the plan item and criterion it serves. Every new build check was broken on purpose against a copy of the fixtures build and failed with the message quoted in the PR.
+
+**Done:**
+
+- **Sitemap `<lastmod>` from content (plan 5, C8).** `scripts/generate-sitemap-lastmod.mjs` runs after the prerender and replaces TanStack Start's build-day stamp. A detail page is dated by its own `Review` or `Article` (`dateModified`, else `datePublished`). A listing page gets the newest date among the detail pages it links to. A page with no content date gets no `<lastmod>`: the home page links only to collections, and an ungraded entry has no `Review` to date it by. The pure logic is in `scripts/sitemap-lastmod.mjs` with unit tests beside it. On the fixtures build, 27 of 32 URLs are dated and none carries the build day.
+- **`dateModified` on reviews (plan 5, C8).** `reviewJsonLd` now emits `datePublished` and `dateModified`, both set to the date the page shows: the visit for wings and reubens, `publishedAt` for everything else. One function, `shownDate` in `src/lib/content-dates.ts`, now supplies that date to cards, detail pages and the markup, replacing three copies of the same rule. Until Q8 adds a re-review date, `dateModified` equals `datePublished` on purpose. `_updatedAt` moves on a typo fix or a reorder, so it would claim a fresher verdict than the page holds. The blog's `Article` is unchanged and still uses `_updatedAt`.
+- **Visible grade scale (plan 4, C4, C6).** Every graded review page (coffee, N/A beers, reubens, syrup and wings) now prints "Grades, best to worst: S+, S, S-, A+, A, A-, B+, B, B-, C, D, F." under its grade. The text is generated from the `grades` list, so it cannot drift. Where a crown stands in for the letter (a crowned S+ outside wings), the line adds "The crown marks the one S+ picked as the best in its category.", which restates the Studio's own definition of the crown. This is factual scale text, not a "how I grade" essay. That essay, and any link to it, waits for Q6.
+- **Markup matches the visible grade (plan 4, C4, C6).** Each detail page wraps its own grade in `<data value="…">`, so the letter is machine readable even where the visible mark is a crown or the wings stamp. The visible design is unchanged. The build now fails if a page shows a grade without a `Review`, ships a `Review` without a visible grade, gives one grade two star values, rates a grade higher on the printed ladder with fewer stars, or puts the ladder's ends anywhere but `bestRating` and `worstRating`. The star table stays in one place (`starsByGrade`), and its comment no longer claims an even spread. `bestRating` and `worstRating` now come from that table rather than being written out separately.
+- **Honest dates (plan 5, C8).** The build fails if a `Review` or `Article` has `datePublished` without `dateModified`, if `dateModified` is earlier than `datePublished`, or if a review's dates match no visible `<time>` on the page.
+- **Ranking agreement (plan 6, C7).** The build fails unless each ranking's `ItemList` lists the same URLs, in the same order and with the same count, as the numbered list a reader sees. Wings use `aria-posinset` across tiers, and every other collection uses its "ranked best to worst" list.
+- **Correct the record (plan 1).** The README's structured data section no longer says coffee is unrated. It now describes the `ItemList`, review dates, the grade scale, the new checks and the sitemap dating, and links this document.
+
+**Not done in round 1, and why:**
+
+| Plan item                                                                        | Why not                                                                                                                                                                     |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Tick the stale premise in the issue                                           | Editing the GitHub issue is outside the worktree. Left for the PR author.                                                                                                   |
+| 2. `robots.txt` policy                                                           | Q1 to Q3.                                                                                                                                                                   |
+| 3. `Person` `description`, `sameAs`, `/about`                                    | Q5.                                                                                                                                                                         |
+| 4. Contract: a recommended entry owes a grade                                    | Q4. Until it is decided, a ranked but ungraded entry (fixture `coffee/ethiopia-direct-trade`) ships no `Review`, no visible scale and no sitemap `<lastmod>`.               |
+| 4. "How I grade" copy and a link to it from each grade                           | Q6, and it is prose in Sergio's voice.                                                                                                                                      |
+| 5. Studio re-review date, and a word labelling the visible date on each template | Q8. The right label ("Reviewed", "Published") depends on what the date means.                                                                                               |
+| 6. Home and index introductions, `itemListOrder` wording                         | Q7 and Q10. Only the C7 build check landed.                                                                                                                                 |
+| 7. Verdict block and rank on coffee, N/A beer, reuben and syrup pages            | Q11.                                                                                                                                                                        |
+| 8. Rich Results Test and schema.org validator                                    | Both are web tools that the sandbox cannot reach. Still a manual step: run one page per template.                                                                           |
+| A6. "Grade: A+A+" in the wings list's extracted text                             | The fix changes what the wings list announces, which the screen-reader snapshots pin. It belongs with plan 7 and must link the [wings constitution](wings-constitution.md). |
+| `llms.txt`                                                                       | Q9.                                                                                                                                                                         |
+
+Wings notes, per the [wings constitution](wings-constitution.md): the wing page gained only the scale line and the `<data>` wrapper around its stamp. The constitution's Presentation section covers the asterisk footnote and the list summary, and neither changed. On wings, the crown marks rank #1 rather than a crowned S+, and the "#N of M" beside the stamp already explains it, so the wing page does not print the crown sentence.
