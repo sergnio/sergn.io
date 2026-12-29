@@ -24,8 +24,9 @@ entries and missing photos first, then thin notes, then optional fields.
 To clear #54's floor: 6 new entries (3 N/A beers, 3 Reubens). To hit its target of five everywhere: 12 new
 entries (5 N/A beers, 5 Reubens, 2 coffees), plus a photo on 7 wing entries.
 
-Things that are fine everywhere and are not repeated below: every published entry has a grade, a rank
-(`orderRank`), alt text on its photo, and a valid slug. Every wing points at a location with a name, city,
+Things that are fine everywhere and are not repeated below: all 24 published reviews (15 wings, 6 syrups,
+3 coffees) have a grade and a rank (`orderRank`). Blog posts have neither, by design. Every photo that exists
+has alt text, and every published entry has a valid slug. Every wing points at a location with a name, city,
 and address. Every published grade order matches the ranking, as
 [the wings constitution](wings-constitution.md) Article III requires.
 
