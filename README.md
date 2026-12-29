@@ -218,10 +218,11 @@ when it shows a grade, the letter, crown or stamp a reader gets matches the
 `<data>` value, its rating is exactly that grade's stars in
 `src/lib/grade-stars.json`, stars fall as the printed ladder falls and its ends
 meet `bestRating` and `worstRating`, nothing it matches is `hidden`, a review's
-dates match a visible `<time>`, `dateModified` is never before
-`datePublished`, and each ranking's `ItemList` names the same entries in the
-same order as the numbered list a reader sees. The reasoning behind these
-checks, and what is still undecided, is in [docs/aeo.md](docs/aeo.md).
+dates match a visible `<time>`, every such date prints the day its `datetime`
+names, `dateModified` is never before `datePublished`, and each ranking's
+`ItemList` names the same entries in the same order as the numbered list a
+reader sees. The reasoning behind these checks, and what is still undecided, is
+in [docs/aeo.md](docs/aeo.md).
 
 The build also enforces an initial-payload budget. For every prerendered page it
 gzips each local stylesheet and module script the document head loads up front
