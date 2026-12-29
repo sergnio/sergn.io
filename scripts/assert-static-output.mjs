@@ -1,6 +1,7 @@
 import { access, readdir, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { gzipSync } from 'node:zlib'
+import { visibleGrade } from './visible-grade.mjs'
 
 const outputDirectory = path.join(process.cwd(), 'dist', 'client')
 const contentSource = process.env.VITE_CONTENT_SOURCE ?? 'sanity'
@@ -1060,15 +1061,7 @@ for (const facts of pageFacts) {
     ),
   )
 
-  const shownGrades = [...body.matchAll(/<data\b[^>]*\svalue="([^"]*)"/g)].map(
-    (match) => match[1],
-  )
-  if (shownGrades.length > 1) {
-    throw new Error(
-      `Prerendered ${facts.page} marks ${shownGrades.length} grades as its own (${shownGrades.join(', ')}); a review has one.`,
-    )
-  }
-  const [shownGrade] = shownGrades
+  const { grade: shownGrade, ladder } = visibleGrade(html, facts.page)
 
   if (review && !shownGrade) {
     throw new Error(
@@ -1082,15 +1075,11 @@ for (const facts of pageFacts) {
       )
     }
 
-    const scale = body.match(
-      /<p class="grade-scale">Grades, best to worst: ([^<.]+)\./,
-    )?.[1]
-    if (!scale) {
+    if (!ladder) {
       throw new Error(
         `Prerendered ${facts.page} shows grade ${shownGrade} without the grade scale that explains it.`,
       )
     }
-    const ladder = scale.split(', ')
     if (printedLadder && printedLadder.join() !== ladder.join()) {
       throw new Error(
         `Prerendered ${facts.page} prints the grade scale as ${ladder.join(', ')}, but other pages print ${printedLadder.join(', ')}.`,
