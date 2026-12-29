@@ -38,7 +38,7 @@ export const contentDay = ({ block, shownDates, page }) => {
   for (const date of mustBeVisible) {
     if (!shownDates.has(date)) {
       throw new Error(
-        `Prerendered ${page} dates its ${type} ${date}, which no visible <time> on the page shows.`,
+        `Prerendered ${page} dates its ${type} ${date}, which no visible publication <time> on the page shows.`,
       )
     }
   }

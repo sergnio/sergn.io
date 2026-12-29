@@ -275,13 +275,10 @@ const WingGrade = ({
   className: string
   wing: WingReview
 }) => (
-  <span className={className}>
-    <span className="visually-hidden">{`Grade: ${wing.grade}`}</span>
-    <span aria-hidden="true">
-      {tierLetter(wing)}
-      <span className="wing-grade__mod" data-testid="grade-modifier">
-        {wing.grade?.slice(1)}
-      </span>
+  <span aria-label={`Grade ${wing.grade}`} className={className} role="img">
+    {tierLetter(wing)}
+    <span className="wing-grade__mod" data-testid="grade-modifier">
+      {wing.grade?.slice(1)}
     </span>
   </span>
 )

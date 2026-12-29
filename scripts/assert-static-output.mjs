@@ -2,8 +2,9 @@ import { access, readdir, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { assertRatingMatchesGrade } from './review-rating.mjs'
+import { publicationDay, sitemapNamespace } from './sitemap-lastmod.mjs'
 import { contentDay } from './structured-dates.mjs'
-import { visibleDates } from './visible-dates.mjs'
+import { visiblePublicationDates } from './visible-dates.mjs'
 import { visibleGrade, visiblePage } from './visible-grade.mjs'
 import { visibleRanking } from './visible-ranking.mjs'
 
@@ -438,6 +439,13 @@ const sitemap = await readFile(
   path.join(outputDirectory, 'sitemap.xml'),
   'utf8',
 )
+if (
+  sitemap.match(/<urlset\b[^>]*\sxmlns="([^"]+)"/)?.[1] !== sitemapNamespace
+) {
+  throw new Error(
+    `The generated sitemap must use the ${sitemapNamespace} namespace.`,
+  )
+}
 if (!sitemap.includes('https://sergn.io/coffee')) {
   throw new Error('The generated sitemap is missing the Coffee collection.')
 }
@@ -1042,6 +1050,7 @@ for (const item of feedItems) {
 // Each detail page's structured data must match the grade and dates it prints
 // (docs/aeo.md, C4, C6, C8).
 const ownContentDates = new Map()
+const dishCollections = new Set(['wings', 'reubens'])
 let printedLadder
 
 for (const facts of pageFacts) {
@@ -1054,7 +1063,7 @@ for (const facts of pageFacts) {
   const review = blocks.find((block) => block['@type'] === 'Review')
   const article = blocks.find((block) => block['@type'] === 'Article')
   const dated = review ?? article
-  const shownDates = visibleDates(visible, facts.page)
+  const shownDates = visiblePublicationDates(visible, facts.page)
 
   const { grade: shownGrade, ladder } = visibleGrade(visible, facts.page)
 
@@ -1062,6 +1071,16 @@ for (const facts of pageFacts) {
     throw new Error(
       `Prerendered ${facts.page} ships a Review rating that the page never shows as a grade.`,
     )
+  }
+  if (review && dishCollections.has(segments[0])) {
+    if (
+      review.itemReviewed?.['@type'] !== 'MenuItem' ||
+      !review.itemReviewed.name
+    ) {
+      throw new Error(
+        `Prerendered ${facts.page} must assign its Review rating to a named dish.`,
+      )
+    }
   }
   if (shownGrade) {
     if (!review) {
@@ -1098,14 +1117,13 @@ for (const facts of pageFacts) {
   if (segments[0] === 'blog' && !article) {
     throw new Error(`Prerendered ${facts.page} ships no Article JSON-LD.`)
   }
-  if (dated) {
-    const day = contentDay({ block: dated, shownDates, page: facts.page })
-    if (day) ownContentDates.set(facts.url, day)
-  }
+  const day = dated
+    ? contentDay({ block: dated, shownDates, page: facts.page })
+    : publicationDay(visible)
+  if (day) ownContentDates.set(facts.url, day)
 }
 
-// A <lastmod> must be the page's content date, never the build day
-// (docs/aeo.md, C8).
+// Each sitemap date must come from the page it describes (docs/aeo.md, C8).
 const sitemapEntries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(
   (match) => ({
     loc: match[1].match(/<loc>([^<]+)<\/loc>/)?.[1],
@@ -1119,16 +1137,7 @@ for (const { loc, lastmods } of sitemapEntries) {
   const facts = pagesByUrl.get(
     decodeURIComponent(loc.slice('https://sergn.io'.length)) || '/',
   )
-  const isDetail = facts.url.split('/').length === 3
-  const expected = isDetail
-    ? ownContentDates.get(facts.url)
-    : facts.anchors
-        .map(({ href }) =>
-          ownContentDates.get(decodeURIComponent(href.split(/[?#]/)[0])),
-        )
-        .filter(Boolean)
-        .sort()
-        .at(-1)
+  const expected = ownContentDates.get(facts.url)
 
   if (lastmods.length > 1) {
     throw new Error(`The sitemap gives ${loc} more than one <lastmod>.`)

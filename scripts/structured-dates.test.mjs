@@ -53,7 +53,7 @@ describe('the day a page is dated', () => {
     [
       'a modified date the page does not show',
       { datePublished: visit, dateModified: edit },
-      /no visible <time>/,
+      /no visible publication <time>/,
     ],
   ])('rejects a review with %s', (_, dates, message) => {
     expect(() => read('Review', dates)).toThrow(message)

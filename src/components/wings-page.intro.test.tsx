@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, screen } from '@testing-library/react'
+import { cleanup, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { WingReview } from '#/lib/content-types'
 import { getFixtureCollection } from '#/lib/fixtures'
@@ -48,4 +48,14 @@ describe('the wings page intro', () => {
 
     expect(screen.getByText(questLine)).toBeTruthy()
   })
+})
+
+it('gives the top wing one visible grade and one accessible grade phrase', async () => {
+  await renderWingsPage(getFixtureCollection('wings'))
+
+  const tier = screen.getByRole('region', { name: /Grade\s*A/ })
+  const grade = within(tier).getByRole('img', { name: 'Grade A+' })
+
+  expect(grade.textContent).toBe('A+')
+  expect(within(tier).queryByText(/^Grade:? A\+$/)).toBeNull()
 })

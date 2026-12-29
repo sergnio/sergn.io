@@ -2,7 +2,7 @@
 
 What "excellent AEO" means for sergn.io, how the site measures up today, and what to do about it. Tracked in [#41](https://github.com/sergnio/sergn.io/issues/41); this document covers the issue's research and audit sections. The code changes are proposed in [Plan for the code changes](#plan-for-the-code-changes), and the ones that depend on a decision stay behind [Open questions for Sergio](#open-questions-for-sergio). What has shipped so far is in [Progress](#progress).
 
-Last surveyed: 2026-12-18. Round 1 of the code changes: 2026-12-29. The audit below describes the site as it was on the survey date; read [Progress](#progress) for what has changed since.
+Last surveyed: 2026-12-18. Both code rounds: 2026-12-29. The audit below describes the site as it was on the survey date. [Progress](#progress) records the second audit and code changes.
 
 ## How to read this document
 
@@ -391,3 +391,22 @@ Round 1 took the parts of the plan that need none of the open questions. Each li
 | `llms.txt`                                                                       | Q9.                                                                                                                                                                         |
 
 Wings notes, per the [wings constitution](wings-constitution.md): the wing page gained only the scale line and the `<data>` wrapper around its stamp. The constitution's Presentation section covers the asterisk footnote and the list summary, and neither changed. On wings, the crown marks rank #1 rather than a crowned S+, and the "#N of M" beside the stamp already explains it, so the wing page does not print the crown sentence.
+
+### Round 2 (2026-12-29)
+
+The second audit compared the round 1 fixture HTML and metadata with the visible pages, the sitemap, and primary sources. The public robots file still allows all crawlers, and the public sitemap and round 1 fixture sitemap both used the HTTPS sitemap namespace, which differs from the required XML namespace. [Sitemaps protocol](https://www.sitemaps.org/protocol.html)
+
+- **C1 and C8, sitemap.** The build emits and requires the protocol namespace. A dated ungraded review now gets `<lastmod>` from its visible publication date. The home page and collection indexes omit it because a ranking or link can change independently of the newest linked entry. A detail with only a visit date also omits it. Blog details still use the article's edit date. [Google sitemap guidance](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
+- **C4 and C8, review dates.** Round 1 used the visible date for both review fields, which mislabelled a visit as a publication on wings and reubens. Those pages still show the visit and carry undated `Review` markup. Where a review shows its publication date, the build checks both fields against that date until Q8 is decided. [Schema.org datePublished](https://schema.org/datePublished)
+- **C4, subject of a review.** Wing flavors and reubens now grade their own named `MenuItem` in JSON-LD. The build rejects a restaurant rating on either template. A schema.org review can describe a `MenuItem`, but Google omits it from the supported review-snippet types. [Schema.org Review](https://schema.org/Review), [Schema.org MenuItem](https://schema.org/MenuItem), [Google review snippets](https://developers.google.com/search/docs/appearance/structured-data/review-snippet)
+- **C3 and C7, ranks and grades.** The build compares wing ranks to their ItemList in prerendered order. Each wing list grade appears once in extracted text and has one accessible name. Placement, grades, crown, list summary, and the asterisk footnote follow the [wings constitution](wings-constitution.md).
+- **C4 and C6, rating scale.** Coffee already emits a `Review` when graded, and the displayed grade ladder holds across the five templates. Google requires reviews and ratings to be visible. The ladder explains the letters, but acceptance of the numeric conversion as rich-result markup remains unverified and the display policy is Q6. [Google review snippets](https://developers.google.com/search/docs/appearance/structured-data/review-snippet)
+- **C2, C5, C9, C10, and C11.** The robots policy is still open. Review and article authors share the homepage Person ID, with profile details open. Prerendered notes and facts are extractable, and rank still leads on wing detail pages only. The homepage and four collection indexes still need the introductions Sergio approves. Account-level indexing and citation data are unverified. Google documents standard SEO requirements for AI features. [Google AI search guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)
+
+The fixture sitemap validates against the protocol XSD and dates 15 of its 32 URLs. On copies of the fixture output, the build rejected the old namespace, an invented index date, a missing ungraded review date, a visit used as publication, an unsupported modification date, a restaurant rating on a wing page, and out-of-order wing ranks.
+
+**Pending decisions and validation**
+
+- Q1-Q3 crawler and training policy, Q4 grades required for recommendations, Q5 author identity and profile, Q6 grading copy and numeric display, Q7 ranking metadata, Q8 date labels and re-review dates, Q9 `llms.txt`, Q10 introductions, and Q11 detail verdict and rank layout.
+- Q12 question headings, Q13 IndexNow, and Q14 console access remain open. The original issue still describes coffee as unrated, and the README and this audit record the correction.
+- External schema.org and Rich Results Test results remain pending for the changed pages. Fixture tests check the served output locally. The issue stays open for the remaining decisions and close-out.

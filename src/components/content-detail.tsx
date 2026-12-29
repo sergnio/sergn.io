@@ -6,7 +6,7 @@ import type {
   ReubenReview,
   WingReview,
 } from '#/lib/content-types'
-import { shownDate } from '#/lib/content-dates'
+import { shownDate, shownPublicationDate } from '#/lib/content-dates'
 import { isGrade } from '#/lib/content-types'
 import {
   formatAbv,
@@ -254,6 +254,7 @@ const PostDetails = ({ post }: { post: Post }) => (
 export const ContentDetail = ({ document }: ContentDetailProps) => {
   const image = heroImage(document)
   const isReview = document._type !== 'post'
+  const date = shownDate(document)
 
   return (
     <article className={`detail-page${isReview ? ' detail-page--review' : ''}`}>
@@ -266,10 +267,13 @@ export const ContentDetail = ({ document }: ContentDetailProps) => {
           {document.recommendationStatus === 'notRecommended' ? (
             <p className="detail-callout">Sergio does not recommend this.</p>
           ) : null}
-          {shownDate(document) ? (
+          {date ? (
             <p className="detail-hero__date">
-              <time dateTime={shownDate(document)}>
-                {formatDate(shownDate(document))}
+              <time
+                dateTime={date}
+                data-published={shownPublicationDate(document) ? '' : undefined}
+              >
+                {formatDate(date)}
               </time>
             </p>
           ) : null}

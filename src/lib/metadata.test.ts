@@ -82,12 +82,15 @@ describe('review dates', () => {
     })
   })
 
-  it('dates a wing by its last visit, the date its page shows', () => {
-    expect(datesOf(wing)).toEqual({
-      datePublished: wing.visitedAt,
-      dateModified: wing.visitedAt,
-    })
-  })
+  it.each([wing, getFixtureCollection('reubens')[0]])(
+    'does not publish the visit as a Review date for $title',
+    (document) => {
+      expect(datesOf(document)).toEqual({
+        datePublished: undefined,
+        dateModified: undefined,
+      })
+    },
+  )
 
   it('does not claim a fresh verdict for a later Studio edit', () => {
     const edited = { ...coffee, _updatedAt: '2026-06-01T12:00:00.000Z' }
