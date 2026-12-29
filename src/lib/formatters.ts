@@ -1,7 +1,7 @@
 import type { BrewRecipe, Grade, Money } from './content-types'
 import { isGrade } from './content-types'
 
-export function formatMoney(money?: Money) {
+export const formatMoney = (money?: Money) => {
   if (!money) return undefined
 
   return new Intl.NumberFormat('en-US', {
@@ -10,7 +10,7 @@ export function formatMoney(money?: Money) {
   }).format(money.amountCents / 100)
 }
 
-export function formatPackageSize(size?: { amount: number; unit: string }) {
+export const formatPackageSize = (size?: { amount: number; unit: string }) => {
   if (!size) return undefined
   return `${formatNumber(size.amount)} ${size.unit}`
 }
@@ -19,7 +19,7 @@ export function formatPackageSize(size?: { amount: number; unit: string }) {
  * Syrup is sold in bottles from 250ml to 3L, so the sticker price says more
  * about the bottle than the syrup. Price per liter is what compares them.
  */
-export function formatPricePerLiter(price?: Money, liters?: number) {
+export const formatPricePerLiter = (price?: Money, liters?: number) => {
   if (!price || !liters) return undefined
   return `${formatMoney({ ...price, amountCents: price.amountCents / liters })} / L`
 }
@@ -29,12 +29,12 @@ export function formatPricePerLiter(price?: Money, liters?: number) {
  * can be crowned, so the letter it hides is always the same one and printing
  * both would say the same thing twice.
  */
-export function formatGrade(grade?: Grade, isCrowned?: boolean) {
+export const formatGrade = (grade?: Grade, isCrowned?: boolean) => {
   if (isCrowned) return '👑'
   return isGrade(grade) ? grade : undefined
 }
 
-export function formatDate(date?: string) {
+export const formatDate = (date?: string) => {
   if (!date) return undefined
 
   return new Intl.DateTimeFormat('en-US', {
@@ -44,12 +44,12 @@ export function formatDate(date?: string) {
 }
 
 /** A review with no recorded count stands for a single visit. */
-export function formatVisits(visitCount?: number | null) {
+export const formatVisits = (visitCount?: number | null) => {
   const visits = visitCount ?? 1
   return visits === 1 ? '1 visit' : `${visits} visits`
 }
 
-export function formatAbv(abv?: number, note?: string) {
+export const formatAbv = (abv?: number, note?: string) => {
   if (note) return note
   if (abv === undefined) return undefined
   return `${formatNumber(abv)}% ABV`
@@ -60,19 +60,19 @@ export function formatAbv(abv?: number, note?: string) {
  * in "Other", which is a placeholder for the free-text methodOther beside it,
  * so printing method alone would show a literal "Other" on the page.
  */
-export function formatMethod(recipe: BrewRecipe) {
+export const formatMethod = (recipe: BrewRecipe) => {
   if (recipe.method === 'Other')
     return (recipe.methodOther ?? '').trim() || recipe.method
   return recipe.method
 }
 
-export function formatDrink(recipe: BrewRecipe) {
+export const formatDrink = (recipe: BrewRecipe) => {
   if (recipe.drink === 'Other')
     return (recipe.drinkOther ?? '').trim() || undefined
   return recipe.drink
 }
 
-export function formatCupContents(recipe: BrewRecipe) {
+export const formatCupContents = (recipe: BrewRecipe) => {
   const milk = [
     recipe.milkGrams && `${formatNumber(recipe.milkGrams)}g`,
     recipe.milk,
@@ -83,17 +83,20 @@ export function formatCupContents(recipe: BrewRecipe) {
   return contents.filter(Boolean).join(' · ')
 }
 
-export function formatList(values?: string[]) {
+export const formatList = (values?: string[]) => {
   if (!values?.length) return undefined
   return values.join(', ')
 }
 
-export function formatLocation(location?: { city?: string; address?: string }) {
+export const formatLocation = (location?: {
+  city?: string
+  address?: string
+}) => {
   const parts = [location?.address, location?.city].filter(Boolean)
   return parts.length ? parts.join(', ') : undefined
 }
 
-export function formatGrinder(recipe: BrewRecipe) {
+export const formatGrinder = (recipe: BrewRecipe) => {
   const { grinder } = recipe
   if (!grinder) return undefined
   const model = grinder.model ? ` (${grinder.model})` : ''
@@ -108,7 +111,7 @@ export function formatGrinder(recipe: BrewRecipe) {
   }
 }
 
-export function formatBrewSettings(recipe: BrewRecipe) {
+export const formatBrewSettings = (recipe: BrewRecipe) => {
   const settings = [
     recipe.doseGrams && `${formatNumber(recipe.doseGrams)}g dose`,
     recipe.waterGrams && `${formatNumber(recipe.waterGrams)}g water`,
@@ -121,8 +124,5 @@ export function formatBrewSettings(recipe: BrewRecipe) {
   return settings.join(' · ')
 }
 
-function formatNumber(value: number) {
-  return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(
-    value,
-  )
-}
+const formatNumber = (value: number) =>
+  new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(value)

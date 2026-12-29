@@ -41,7 +41,7 @@ const slug = (value) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
 
-async function fetchOk(url, init) {
+const fetchOk = async (url, init) => {
   const response = await fetch(url, init)
   if (!response.ok) {
     throw new Error(`GET ${url} failed with ${response.status}`)
@@ -50,7 +50,7 @@ async function fetchOk(url, init) {
 }
 
 /** Splits the Google stylesheet into one record per @font-face block. */
-function parseFaces(css) {
+const parseFaces = (css) => {
   const faces = []
   const blockPattern = /\/\*\s*([\w-]+)\s*\*\/\s*@font-face\s*\{([^}]*)\}/g
   for (const [, subset, body] of css.matchAll(blockPattern)) {
@@ -76,7 +76,7 @@ function parseFaces(css) {
 }
 
 /** `.../s/newsreader/v26/cY9A...woff2` -> `v26`. */
-function familyVersion(url) {
+const familyVersion = (url) => {
   const version = url.match(/\/s\/[^/]+\/(v\d+)\//)?.[1]
   if (!version) throw new Error(`Cannot read a family version from ${url}`)
   return version
@@ -104,7 +104,7 @@ for (const stale of existingFiles.filter((file) => !isFontLicense(file))) {
  * that share a family, style, subset and file content collapse into a single
  * face declaring the weight range the one file already covers.
  */
-function groupFaces(parsed) {
+const groupFaces = (parsed) => {
   const groups = new Map()
   for (const face of parsed) {
     const key = [face.family, face.style, face.subset, face.digest].join('|')

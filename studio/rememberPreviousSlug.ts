@@ -8,9 +8,9 @@ type SluggedDocument = {
 }
 
 /** Wraps Publish so a changed slug leaves its old URL behind as a redirect. */
-export function rememberPreviousSlug(
+export const rememberPreviousSlug = (
   publish: DocumentActionComponent,
-): DocumentActionComponent {
+): DocumentActionComponent => {
   const RememberPreviousSlugAction: DocumentActionComponent = (props) => {
     const action = publish(props)
     const { patch } = useDocumentOperation(props.id, props.type)

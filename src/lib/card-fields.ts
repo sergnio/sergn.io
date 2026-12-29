@@ -12,11 +12,10 @@ import { formatGrade, formatVisits } from './formatters'
  * and not every document has one, so callers deciding which card to
  * prioritise have to ask this rather than assume the first card.
  */
-export function cardImage(document: ContentDocument) {
-  return document._type === 'post' ? document.coverImage : document.heroImage
-}
+export const cardImage = (document: ContentDocument) =>
+  document._type === 'post' ? document.coverImage : document.heroImage
 
-export function cardSummary(document: ContentDocument) {
+export const cardSummary = (document: ContentDocument) => {
   if (document._type === 'coffee') return document.roaster ?? document.origin
   if (document._type === 'wingReview')
     return restaurantSummary(
@@ -30,18 +29,17 @@ export function cardSummary(document: ContentDocument) {
   return document.excerpt
 }
 
-function restaurantSummary(restaurant?: string, visitCount?: number | null) {
-  return [restaurant, formatVisits(visitCount)].filter(Boolean).join(' · ')
-}
+const restaurantSummary = (restaurant?: string, visitCount?: number | null) =>
+  [restaurant, formatVisits(visitCount)].filter(Boolean).join(' · ')
 
-export function cardDate(document: ContentDocument) {
+export const cardDate = (document: ContentDocument) => {
   if (document._type === 'wingReview' || document._type === 'reubenReview') {
     return document.visitedAt
   }
   return document.publishedAt
 }
 
-export function cardGrade(document: ContentDocument) {
+export const cardGrade = (document: ContentDocument) => {
   if ('grade' in document)
     return formatGrade(document.grade, document.isCrowned)
   return undefined

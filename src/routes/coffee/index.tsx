@@ -5,6 +5,14 @@ import { firstScreenListPhotos } from '#/lib/page-photos'
 import { photosDecoded } from '#/lib/photo-preload'
 import { collectionScripts, collectionTitles, pageHead } from '#/lib/metadata'
 
+const CoffeeIndex = () => (
+  <CollectionPage
+    collection="coffee"
+    documents={Route.useLoaderData()}
+    title="Coffee"
+  />
+)
+
 export const Route = createFileRoute('/coffee/')({
   loader: async ({ location, preload }) => {
     const documents = await getCollection({ data: { collection: 'coffee' } })
@@ -25,13 +33,3 @@ export const Route = createFileRoute('/coffee/')({
   }),
   component: CoffeeIndex,
 })
-
-function CoffeeIndex() {
-  return (
-    <CollectionPage
-      collection="coffee"
-      documents={Route.useLoaderData()}
-      title="Coffee"
-    />
-  )
-}

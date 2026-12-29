@@ -32,11 +32,10 @@ type ContentDetailProps = {
   document: DetailDocument
 }
 
-function heroImage(document: DetailDocument) {
-  return document._type === 'post' ? document.coverImage : document.heroImage
-}
+const heroImage = (document: DetailDocument) =>
+  document._type === 'post' ? document.coverImage : document.heroImage
 
-function detailLabel(document: DetailDocument) {
+const detailLabel = (document: DetailDocument) => {
   switch (document._type) {
     case 'coffee':
       return 'Coffee notes'
@@ -51,7 +50,7 @@ function detailLabel(document: DetailDocument) {
   }
 }
 
-function publishedDate(document: DetailDocument) {
+const publishedDate = (document: DetailDocument) => {
   if (document._type === 'reubenReview') {
     return document.visitedAt
   }
@@ -65,7 +64,7 @@ type Fact = { label: string; value: ReactNode }
  * listed here, so a field someone fills in never silently disappears from the
  * page; rows with no value drop out rather than rendering an empty term.
  */
-function facts(document: DetailDocument): Fact[] {
+const facts = (document: DetailDocument): Fact[] => {
   if (document._type === 'coffee') {
     return [
       { label: 'Roaster', value: document.roaster },
@@ -152,7 +151,7 @@ function facts(document: DetailDocument): Fact[] {
 }
 
 /** A place, linked to whatever the Studio recorded as its site. */
-function placeValue(location: ReubenReview['location']) {
+const placeValue = (location: ReubenReview['location']) => {
   const place = formatLocation(location)
   const url = location?.url
 
@@ -160,7 +159,7 @@ function placeValue(location: ReubenReview['location']) {
   return url ? <a href={url}>{place}</a> : place
 }
 
-function ReviewFacts({ document }: ContentDetailProps) {
+const ReviewFacts = ({ document }: ContentDetailProps) => {
   const rows = facts(document).filter((fact) => Boolean(fact.value))
   if (!rows.length) return null
 
@@ -176,11 +175,11 @@ function ReviewFacts({ document }: ContentDetailProps) {
   )
 }
 
-function CoffeeRecipes({
+const CoffeeRecipes = ({
   document,
 }: {
   document: Extract<ContentDocument, { _type: 'coffee' }>
-}) {
+}) => {
   if (!document.brewRecipes?.length) return null
 
   return (
@@ -222,26 +221,23 @@ function CoffeeRecipes({
   )
 }
 
-function PostDetails({ post }: { post: Post }) {
-  return (
-    <>
-      <RichText value={post.body} />
-      {post.tags?.length ? (
-        <ul aria-label="Tags" className="tag-list">
-          {post.tags.map((tag) => (
-            <li key={tag}>{tag}</li>
-          ))}
-        </ul>
-      ) : null}
-    </>
-  )
-}
+const PostDetails = ({ post }: { post: Post }) => (
+  <>
+    <RichText value={post.body} />
+    {post.tags?.length ? (
+      <ul aria-label="Tags" className="tag-list">
+        {post.tags.map((tag) => (
+          <li key={tag}>{tag}</li>
+        ))}
+      </ul>
+    ) : null}
+  </>
+)
 
-function productUrl(document: DetailDocument) {
-  return document._type === 'coffee' ? document.purchaseUrl : undefined
-}
+const productUrl = (document: DetailDocument) =>
+  document._type === 'coffee' ? document.purchaseUrl : undefined
 
-export function ContentDetail({ document }: ContentDetailProps) {
+export const ContentDetail = ({ document }: ContentDetailProps) => {
   const image = heroImage(document)
   const isReview = document._type !== 'post'
 

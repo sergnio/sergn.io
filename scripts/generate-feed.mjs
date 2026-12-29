@@ -14,15 +14,14 @@ const channelTitle = 'sergn.io random thoughts'
 const channelDescription =
   'Longer notes on good food, good drinks, and the small details.'
 
-function escapeXml(value) {
-  return value
+const escapeXml = (value) =>
+  value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
-}
 
-function articleJsonLd(html, page) {
+const articleJsonLd = (html, page) => {
   for (const [, block] of html.matchAll(
     /<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs,
   )) {

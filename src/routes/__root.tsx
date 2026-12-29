@@ -21,6 +21,59 @@ import appCss from '../styles.css?url'
 import { everyPageFontPreloads } from '#/lib/font-preloads'
 import { knownPhotosDecoded, preloadSitePhotos } from '#/lib/photo-preload'
 
+const RootDocument = ({ children }: { children: React.ReactNode }) => (
+  <html lang="en">
+    <head>
+      <script dangerouslySetInnerHTML={{ __html: photoFadeScript }} />
+      <HeadContent />
+    </head>
+    <body>
+      {children}
+      <Scripts />
+      {/*
+        GoatCounter: no cookies, no personal data, so no consent banner.
+        Written into the document rather than the route's head config
+        because TanStack only emits those tags after hydration, which would
+        keep the tracker out of the prerendered HTML entirely. It is defer
+        rather than async because React 19 hoists async scripts out of the
+        tree and the prerender then drops them; defer is just as
+        non-blocking. count.js
+        counts the first pageview on load; src/components/analytics.tsx
+        reports client-side navigations after that. Both origins it touches
+        are allowed by the Content-Security-Policy in netlify.toml.
+      */}
+      <script
+        defer
+        src="https://gc.zgo.at/count.js"
+        data-goatcounter="https://sergnio.goatcounter.com/count"
+      />
+    </body>
+  </html>
+)
+
+const RootLayout = () => {
+  const router = useRouter()
+  useEffect(() => {
+    preloadSitePhotos(router)
+  }, [router])
+
+  return (
+    <>
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
+      <SiteHeader />
+      <main id="main-content" tabIndex={-1}>
+        <Outlet />
+      </main>
+      <footer className="site-footer">
+        <p>© {new Date().getFullYear()} sergn.io</p>
+      </footer>
+      <Analytics />
+    </>
+  )
+}
+
 export const Route = createRootRoute({
   beforeLoad: knownPhotosDecoded,
   head: () => ({
@@ -73,58 +126,3 @@ export const Route = createRootRoute({
   shellComponent: RootDocument,
   component: RootLayout,
 })
-
-function RootDocument({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="en">
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: photoFadeScript }} />
-        <HeadContent />
-      </head>
-      <body>
-        {children}
-        <Scripts />
-        {/*
-          GoatCounter: no cookies, no personal data, so no consent banner.
-          Written into the document rather than the route's head config
-          because TanStack only emits those tags after hydration, which would
-          keep the tracker out of the prerendered HTML entirely. It is defer
-          rather than async because React 19 hoists async scripts out of the
-          tree and the prerender then drops them; defer is just as
-          non-blocking. count.js
-          counts the first pageview on load; src/components/analytics.tsx
-          reports client-side navigations after that. Both origins it touches
-          are allowed by the Content-Security-Policy in netlify.toml.
-        */}
-        <script
-          defer
-          src="https://gc.zgo.at/count.js"
-          data-goatcounter="https://sergnio.goatcounter.com/count"
-        />
-      </body>
-    </html>
-  )
-}
-
-function RootLayout() {
-  const router = useRouter()
-  useEffect(() => {
-    preloadSitePhotos(router)
-  }, [router])
-
-  return (
-    <>
-      <a className="skip-link" href="#main-content">
-        Skip to content
-      </a>
-      <SiteHeader />
-      <main id="main-content" tabIndex={-1}>
-        <Outlet />
-      </main>
-      <footer className="site-footer">
-        <p>© {new Date().getFullYear()} sergn.io</p>
-      </footer>
-      <Analytics />
-    </>
-  )
-}

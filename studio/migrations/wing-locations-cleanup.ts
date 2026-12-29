@@ -22,10 +22,10 @@ export type CleanupPlan = {
  * Decides which wings can drop `venue` and `visitCount`. It refuses the whole
  * cleanup on any problem, so a visit recorded between phases is never lost.
  */
-export function planCleanup(
+export const planCleanup = (
   wings: LinkedWing[],
   targets: LocationTarget[],
-): CleanupPlan {
+): CleanupPlan => {
   const targetsById = new Map(targets.map((target) => [target._id, target]))
   const problems: string[] = []
   const unsets: LinkedWing[] = []

@@ -5,7 +5,7 @@ import { fetchCollection, fetchDocument } from './sanity/queries'
 
 const staticData = [staticFunctionMiddleware]
 
-function collectionInput(data: unknown): { collection: CollectionName } {
+const collectionInput = (data: unknown): { collection: CollectionName } => {
   if (!data || typeof data !== 'object') {
     throw new Error('Expected a valid content collection.')
   }
@@ -22,10 +22,12 @@ function collectionInput(data: unknown): { collection: CollectionName } {
   return { collection: input.collection as CollectionName }
 }
 
-function documentInput(data: unknown): {
+const documentInput = (
+  data: unknown,
+): {
   collection: CollectionName
   slug: string
-} {
+} => {
   const collection = collectionInput(data)
   const input = data as { slug?: unknown }
 

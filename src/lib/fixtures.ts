@@ -1003,26 +1003,29 @@ export const fixturePosts: Post[] = [
   },
 ]
 
-function byPublishedDesc<
+const byPublishedDesc = <
   T extends { publishedAt?: string; _createdAt: string },
->(documents: T[]): T[] {
-  return [...documents].sort(
+>(
+  documents: T[],
+): T[] =>
+  [...documents].sort(
     (a, b) =>
       new Date(b.publishedAt ?? b._createdAt).getTime() -
       new Date(a.publishedAt ?? a._createdAt).getTime(),
   )
-}
 
 /** Recommended entries stay ranked first; non-recommendations are newest first. */
-function byRank<
+const byRank = <
   T extends {
     orderRank?: string
     recommendationStatus?: string
     publishedAt?: string
     _createdAt: string
   },
->(documents: T[]): T[] {
-  return [...documents].sort((a, b) => {
+>(
+  documents: T[],
+): T[] =>
+  [...documents].sort((a, b) => {
     const aNotRecommended = a.recommendationStatus === 'notRecommended'
     const bNotRecommended = b.recommendationStatus === 'notRecommended'
     if (aNotRecommended !== bNotRecommended) return aNotRecommended ? 1 : -1
@@ -1033,7 +1036,6 @@ function byRank<
       new Date(a.publishedAt ?? a._createdAt).getTime()
     )
   })
-}
 
 const collections = {
   coffee: byRank(fixtureCoffee),
@@ -1044,15 +1046,12 @@ const collections = {
   blog: byPublishedDesc(fixturePosts),
 } as const
 
-export function getFixtureCollection<T extends keyof typeof collections>(
+export const getFixtureCollection = <T extends keyof typeof collections>(
   name: T,
-) {
-  return collections[name]
-}
+) => collections[name]
 
-export function getFixtureDocument(
+export const getFixtureDocument = (
   collection: keyof typeof collections,
   slug: string,
-): ContentDocument | undefined {
-  return collections[collection].find((document) => document.slug === slug)
-}
+): ContentDocument | undefined =>
+  collections[collection].find((document) => document.slug === slug)

@@ -7,6 +7,8 @@ import { heroPhoto } from '#/lib/page-photos'
 import { photosDecoded } from '#/lib/photo-preload'
 import { wingPageData } from '#/lib/wings'
 
+const WingsDetail = () => <WingDetail {...Route.useLoaderData()} />
+
 export const Route = createFileRoute('/wings/$slug')({
   loader: async ({ location, params, preload }) => {
     const wings = (await getCollection({
@@ -21,7 +23,3 @@ export const Route = createFileRoute('/wings/$slug')({
     loaderData ? detailHead('wings', loaderData.wing) : {},
   component: WingsDetail,
 })
-
-function WingsDetail() {
-  return <WingDetail {...Route.useLoaderData()} />
-}

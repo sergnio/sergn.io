@@ -5,6 +5,14 @@ import { firstScreenListPhotos } from '#/lib/page-photos'
 import { photosDecoded } from '#/lib/photo-preload'
 import { collectionScripts, collectionTitles, pageHead } from '#/lib/metadata'
 
+const BlogIndex = () => (
+  <CollectionPage
+    collection="blog"
+    documents={Route.useLoaderData()}
+    title={collectionTitles.blog}
+  />
+)
+
 export const Route = createFileRoute('/blog/')({
   loader: async ({ location, preload }) => {
     const documents = await getCollection({ data: { collection: 'blog' } })
@@ -24,13 +32,3 @@ export const Route = createFileRoute('/blog/')({
   }),
   component: BlogIndex,
 })
-
-function BlogIndex() {
-  return (
-    <CollectionPage
-      collection="blog"
-      documents={Route.useLoaderData()}
-      title={collectionTitles.blog}
-    />
-  )
-}

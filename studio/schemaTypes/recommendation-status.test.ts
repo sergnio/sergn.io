@@ -22,7 +22,7 @@ const client = {
   withConfig: () => client,
 } as never
 
-async function errorsFor(document: Record<string, unknown>) {
+const errorsFor = async (document: Record<string, unknown>) => {
   const markers = await validateDocument({
     document: {
       _id: 'drafts.test-document',

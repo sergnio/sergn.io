@@ -155,9 +155,9 @@ export type PostBodyBlock = {
 const deepestOfferedHeading = 4
 
 // The post title is the page's h1, so a body heading may sit at most one level below the heading before it.
-export function validateHeadingLevels(
+export const validateHeadingLevels = (
   blocks: (PostBodyBlock | null)[] | undefined,
-) {
+) => {
   let previous = 1
   for (const block of blocks ?? []) {
     const level = Number(block?.style?.match(/^h([2-6])$/)?.[1])

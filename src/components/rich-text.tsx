@@ -17,7 +17,7 @@ const imageSizesByDisplay: Record<ImageDisplay, string> = {
   full: '100vw',
 }
 
-export function RichText({ value }: RichTextProps) {
+export const RichText = ({ value }: RichTextProps) => {
   if (!value?.length) return null
 
   return (

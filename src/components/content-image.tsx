@@ -15,11 +15,11 @@ type ContentImageProps = {
   priority?: boolean
 }
 
-export function ContentImage({
+export const ContentImage = ({
   image,
   sizes,
   priority = false,
-}: ContentImageProps) {
+}: ContentImageProps) => {
   const source = imageUrl(image, 800)
   const srcSet = imageSrcSet(image)
   const dimensions = imageDimensions(image)
@@ -48,7 +48,7 @@ export function ContentImage({
   )
 }
 
-function placeholderStyle(image: SanityImage) {
+const placeholderStyle = (image: SanityImage) => {
   const metadata = image.asset?.metadata
   return {
     // Sanity blurs the whole upload, so it would misalign under a crop.
@@ -59,7 +59,7 @@ function placeholderStyle(image: SanityImage) {
 }
 
 /** A photo already in memory shows at once; one still loading fades in. */
-function showIfAlreadyLoaded(photo: HTMLImageElement | null) {
+const showIfAlreadyLoaded = (photo: HTMLImageElement | null) => {
   if (photo?.complete && photo.naturalWidth > 0)
     photo.dataset.loaded ??= 'cached'
 }
@@ -72,12 +72,12 @@ export const photoFadeScript = `(function(){function show(e){var t=e.target;if(t
  * caption line rather than a separate element, so a photographer named in the
  * Studio is always attributed wherever the image appears.
  */
-export function ImageFigure({
+export const ImageFigure = ({
   className,
   image,
   priority,
   sizes,
-}: ContentImageProps & { className?: string }) {
+}: ContentImageProps & { className?: string }) => {
   if (!image) return null
 
   return (

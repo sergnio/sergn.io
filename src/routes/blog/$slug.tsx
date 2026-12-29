@@ -5,6 +5,8 @@ import { detailHead } from '#/lib/metadata'
 import { heroPhoto } from '#/lib/page-photos'
 import { photosDecoded } from '#/lib/photo-preload'
 
+const BlogDetail = () => <ContentDetail document={Route.useLoaderData()} />
+
 export const Route = createFileRoute('/blog/$slug')({
   loader: async ({ location, params, preload }) => {
     const document = await getDocument({
@@ -17,7 +19,3 @@ export const Route = createFileRoute('/blog/$slug')({
   head: ({ loaderData }) => (loaderData ? detailHead('blog', loaderData) : {}),
   component: BlogDetail,
 })
-
-function BlogDetail() {
-  return <ContentDetail document={Route.useLoaderData()} />
-}

@@ -37,28 +37,22 @@ export const defaultSocialImage = {
   alt: 'sergn.io - coffee, wings, N/A beers, reubens, maple syrup.',
 }
 
-export function canonicalUrl(path: string) {
-  return new URL(path, siteUrl).toString()
-}
+export const canonicalUrl = (path: string) => new URL(path, siteUrl).toString()
 
-function socialImage(image?: SanityImage) {
-  return imageUrl(image, 1200)
-}
+const socialImage = (image?: SanityImage) => imageUrl(image, 1200)
 
-function contentImage(document: ContentDocument) {
-  return document._type === 'post' ? document.coverImage : document.heroImage
-}
+const contentImage = (document: ContentDocument) =>
+  document._type === 'post' ? document.coverImage : document.heroImage
 
 /**
  * What a shared link previews as. A non-recommendation may carry nothing but
  * its title, so a document with no details described falls back to it rather
  * than publishing an empty description.
  */
-export function contentDescription(document: ContentDocument) {
-  return describeContent(document) || document.title
-}
+export const contentDescription = (document: ContentDocument) =>
+  describeContent(document) || document.title
 
-function describeContent(document: ContentDocument) {
+const describeContent = (document: ContentDocument) => {
   if (document._type === 'post') {
     return document.seo?.description ?? document.excerpt
   }
@@ -105,14 +99,14 @@ type SocialMetaOptions = {
  * page. Every indexable page goes through here so a shared URL always
  * previews with a real title and description, not just the site name.
  */
-export function pageHead({
+export const pageHead = ({
   description,
   image,
   ogType = 'website',
   path,
   preloadSans = false,
   title,
-}: SocialMetaOptions) {
+}: SocialMetaOptions) => {
   const url = canonicalUrl(path)
   const preview = image
     ? { url: image, alt: title }
@@ -141,7 +135,7 @@ export function pageHead({
   }
 }
 
-export function contentHead(document: ContentDocument, path: string) {
+export const contentHead = (document: ContentDocument, path: string) => {
   const title =
     document._type === 'post'
       ? (document.seo?.title ?? document.title)
@@ -178,8 +172,8 @@ const author = {
  * The site's own identity, emitted once on the home page. Without a WebSite
  * node a crawler has to infer the site name and owner from the title tag.
  */
-export function siteJsonLd() {
-  return JSON.stringify({
+export const siteJsonLd = () =>
+  JSON.stringify({
     '@context': 'https://schema.org',
     '@graph': [
       {
@@ -193,13 +187,12 @@ export function siteJsonLd() {
       author,
     ],
   })
-}
 
 type Crumb = { name: string; path: string }
 
 /** A trail always starts at the home page, so callers pass only what follows. */
-export function breadcrumbJsonLd(trail: Crumb[]) {
-  return JSON.stringify({
+export const breadcrumbJsonLd = (trail: Crumb[]) =>
+  JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [{ name: 'Home', path: '/' }, ...trail].map(
@@ -211,24 +204,22 @@ export function breadcrumbJsonLd(trail: Crumb[]) {
       }),
     ),
   })
-}
 
-export function collectionJsonLd(collection: CollectionName) {
-  return breadcrumbJsonLd([
+export const collectionJsonLd = (collection: CollectionName) =>
+  breadcrumbJsonLd([
     { name: collectionTitles[collection], path: `/${collection}` },
   ])
-}
 
 /**
  * A ranked index is a list whose order carries the meaning, so it states that
  * order outright instead of leaving a crawler to read it off DOM position and
  * guess whether the page is a ranking or just a feed.
  */
-export function rankingJsonLd(
+export const rankingJsonLd = (
   collection: RankedCollection,
   documents: ContentDocument[],
-) {
-  return JSON.stringify({
+) =>
+  JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: collectionTitles[collection],
@@ -242,17 +233,16 @@ export function rankingJsonLd(
       url: canonicalUrl(`/${collection}/${document.slug}`),
     })),
   })
-}
 
 /**
  * The structured data a collection index ships. It takes the loader's
  * documents because a ranking cannot describe itself without them, and every
  * index route passes them the same way.
  */
-export function collectionScripts(
+export const collectionScripts = (
   collection: CollectionName,
   documents?: ContentDocument[],
-) {
+) => {
   // A ranking lists what Sergio stands behind, so the entries he does not
   // recommend stay out of the structured data the collection publishes.
   const recommended = documents?.filter((document) =>
@@ -276,11 +266,10 @@ export function collectionScripts(
 
 type RatedDocument = Coffee | NaBeer | ReubenReview | SyrupReview | WingReview
 
-function isRated(document: ContentDocument): document is RatedDocument {
-  return document._type !== 'post'
-}
+const isRated = (document: ContentDocument): document is RatedDocument =>
+  document._type !== 'post'
 
-function reviewedItem(document: RatedDocument) {
+const reviewedItem = (document: RatedDocument) => {
   if (document._type === 'coffee') {
     return {
       '@type': 'Product',
@@ -353,7 +342,7 @@ const starsByGrade: Record<Grade, number> = {
   F: 1,
 }
 
-export function reviewJsonLd(document: ContentDocument, path: string) {
+export const reviewJsonLd = (document: ContentDocument, path: string) => {
   if (!isRated(document) || !isGrade(document.grade)) return undefined
 
   return JSON.stringify({
@@ -376,8 +365,8 @@ export function reviewJsonLd(document: ContentDocument, path: string) {
   })
 }
 
-export function articleJsonLd(post: Post) {
-  return JSON.stringify({
+export const articleJsonLd = (post: Post) =>
+  JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: post.seo?.title ?? post.title,
@@ -388,16 +377,15 @@ export function articleJsonLd(post: Post) {
     ...(post.coverImage ? { image: socialImage(post.coverImage) } : {}),
     author,
   })
-}
 
 /**
  * Head for one detail page: social tags plus the structured data that page
  * type supports, so every detail route stays a one-liner.
  */
-export function detailHead(
+export const detailHead = (
   collection: CollectionName,
   document: ContentDocument,
-) {
+) => {
   const path = `/${collection}/${document.slug}`
   const jsonLd = [
     breadcrumbJsonLd([

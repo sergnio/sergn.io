@@ -6,6 +6,6 @@ import type { Page } from '@playwright/test'
  * HTML is interactive-looking long before that, so any test that clicks
  * without waiting is really timing the bundle rather than testing behaviour.
  */
-export async function awaitClientRouter(page: Page) {
+export const awaitClientRouter = async (page: Page) => {
   await page.waitForFunction(() => '__TSR_ROUTER__' in window)
 }

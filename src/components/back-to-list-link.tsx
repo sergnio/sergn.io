@@ -18,13 +18,13 @@ const isPlainClick = (event: MouseEvent) =>
   !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
 
 /** Links to a list, but goes back when the reader came from it, keeping their place. */
-export function BackToListLink({
+export const BackToListLink = ({
   collection,
   children,
 }: {
   collection: CollectionName
   children: ReactNode
-}) {
+}) => {
   const router = useRouter()
 
   const goBackWhenListIsPrevious = (event: MouseEvent) => {

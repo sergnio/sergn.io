@@ -7,7 +7,7 @@ import { awaitClientRouter } from './client-router'
 // read from it and injected here. That way this suite exercises the exact
 // header the deployed site will send, and a policy that would break the site
 // fails locally instead of after a deploy.
-async function productionCsp() {
+const productionCsp = async () => {
   const config = await readFile(
     path.join(process.cwd(), 'netlify.toml'),
     'utf8',

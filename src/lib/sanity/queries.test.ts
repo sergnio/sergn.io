@@ -5,7 +5,7 @@ import { rankedCollections } from '../content-types'
 import { collectionQuery, documentQuery } from './queries'
 
 /** Runs a query the way the dataset does, so a sort key is read, not matched. */
-async function run(query: string, dataset: unknown[], type: string) {
+const run = async (query: string, dataset: unknown[], type: string) => {
   const result = await evaluate(parse(query), { dataset, params: { type } })
   return ((await result.get()) as Array<{ _id: string }>).map(
     (document) => document._id,

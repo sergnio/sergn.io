@@ -6,8 +6,8 @@ const apiVersion = '2025-06-27'
  * The plugin's own `orderRankField` without its module-level `lexorank` import:
  * that package is CommonJS, which Sanity's schema extractor cannot evaluate.
  */
-export function orderRankField(type: string) {
-  return defineField({
+export const orderRankField = (type: string) =>
+  defineField({
     title: 'Order Rank',
     name: 'orderRank',
     type: 'string',
@@ -34,4 +34,3 @@ export function orderRankField(type: string) {
       return base.genPrev().genPrev().toString()
     },
   })
-}

@@ -1,7 +1,7 @@
 import { createRouter as createTanStackRouter } from '@tanstack/react-router'
 import { routeTree } from './routeTree.gen'
 
-export function getRouter() {
+export const getRouter = () => {
   const router = createTanStackRouter({
     routeTree,
     scrollRestoration: true,
@@ -17,7 +17,7 @@ export function getRouter() {
 }
 
 /** The router's 'manual' makes Safari blank the page uncovered by a back swipe. No router option avoids it. */
-function showSafariSwipePreview() {
+const showSafariSwipePreview = () => {
   window.history.scrollRestoration = 'auto'
 }
 

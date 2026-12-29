@@ -24,7 +24,7 @@ let started = false
 
 type NetworkInformation = { saveData?: boolean; effectiveType?: string }
 
-function connectionAllowsPreload() {
+const connectionAllowsPreload = () => {
   const { connection } = navigator as { connection?: NetworkInformation }
   if (connection?.saveData) return false
   return !connection?.effectiveType?.endsWith('2g')
@@ -34,12 +34,12 @@ const slotKey = ({ src, srcSet, sizes }: PagePhoto) =>
   `${src}|${srcSet}|${sizes}`
 
 /** Whether this visit already downloaded the photo at the size this slot shows. */
-export function photoIsReady(photo: PagePhoto) {
+export const photoIsReady = (photo: PagePhoto) => {
   const image = warmed.get(slotKey(photo))?.image
   return Boolean(image?.complete && image.naturalWidth > 0)
 }
 
-function warmPhoto(photo: PagePhoto, priority: 'low' | 'high' = 'low') {
+const warmPhoto = (photo: PagePhoto, priority: 'low' | 'high' = 'low') => {
   const { src, srcSet, sizes } = photo
   const key = slotKey(photo)
   const existing = warmed.get(key)
@@ -64,7 +64,7 @@ type Navigation = { location: { pathname: string }; preload: boolean }
 
 const pathKey = (pathname: string) => pathname.replace(/\/$/, '') || '/'
 
-async function decodedOrTimedOut(photos: (PagePhoto | undefined)[]) {
+const decodedOrTimedOut = async (photos: (PagePhoto | undefined)[]) => {
   const decoded = photos
     .filter((photo): photo is PagePhoto => Boolean(photo))
     .map((photo) => warmPhoto(photo, 'high'))
@@ -75,24 +75,24 @@ async function decodedOrTimedOut(photos: (PagePhoto | undefined)[]) {
 }
 
 /** A loader's photos: a navigation waits for them, but never long. */
-export async function photosDecoded(
+export const photosDecoded = async (
   photos: (PagePhoto | undefined)[],
   { location, preload }: Navigation,
-) {
+) => {
   if (typeof window === 'undefined') return
   photosByPath.set(pathKey(location.pathname), photos)
   if (!preload) await decodedOrTimedOut(photos)
 }
 
 /** Waits on a page's photos when its loader already ran as a preload. */
-export async function knownPhotosDecoded({ location, preload }: Navigation) {
+export const knownPhotosDecoded = async ({ location, preload }: Navigation) => {
   const photos = photosByPath.get(pathKey(location.pathname))
   if (photos && !preload) await decodedOrTimedOut(photos)
 }
 
 // One photo's slots warm one after another: at the same width two slots pick
 // the same file, and racing them would download it twice.
-async function warmInOrder(photos: PagePhoto[]) {
+const warmInOrder = async (photos: PagePhoto[]) => {
   const slotsByPhoto = new Map<string, PagePhoto[]>()
   for (const photo of photos) {
     slotsByPhoto.set(photo.src, [...(slotsByPhoto.get(photo.src) ?? []), photo])
@@ -106,7 +106,7 @@ async function warmInOrder(photos: PagePhoto[]) {
   await Promise.all(Array.from({ length: parallelDownloads }, lane))
 }
 
-async function collectionDocuments(router: AnyRouter, name: CollectionName) {
+const collectionDocuments = async (router: AnyRouter, name: CollectionName) => {
   const matches = await router
     .preloadRoute({ to: `/${name}` })
     .catch(() => undefined)
@@ -114,7 +114,7 @@ async function collectionDocuments(router: AnyRouter, name: CollectionName) {
 }
 
 /** Once the first page is idle, readies every page's top photos at the size it shows them. */
-export function preloadSitePhotos(router: AnyRouter) {
+export const preloadSitePhotos = (router: AnyRouter) => {
   if (started || !connectionAllowsPreload()) return
   started = true
 

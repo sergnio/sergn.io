@@ -165,7 +165,7 @@ export const sanityTypes: Record<CollectionName, string> = {
  * rank - the date key orders the rest by the same date their cards print,
  * which is the visit for a place and the publish date for everything else.
  */
-export function collectionQuery(collection: CollectionName) {
+export const collectionQuery = (collection: CollectionName) => {
   const order = isRankedCollection(collection)
     ? 'coalesce(recommendationStatus, "recommended") desc, orderRank asc, coalesce(visitedAt, publishedAt, _createdAt) desc'
     : 'coalesce(publishedAt, _createdAt) desc'
@@ -173,9 +173,8 @@ export function collectionQuery(collection: CollectionName) {
   return `*[_type == $type && defined(slug.current)] | order(${order}) ${projections[collection]}`
 }
 
-export function documentQuery(collection: CollectionName) {
-  return `*[_type == $type && slug.current == $slug][0] ${projections[collection]}`
-}
+export const documentQuery = (collection: CollectionName) =>
+  `*[_type == $type && slug.current == $slug][0] ${projections[collection]}`
 
 export async function fetchCollection(collection: 'coffee'): Promise<Coffee[]>
 export async function fetchCollection(
@@ -199,10 +198,10 @@ export async function fetchCollection(collection: CollectionName) {
   return assertValidCollection(collection, documents)
 }
 
-export async function fetchDocument(
+export const fetchDocument = async (
   collection: CollectionName,
   slug: string,
-): Promise<ContentDocument | undefined> {
+): Promise<ContentDocument | undefined> => {
   const document = usesFixtureContent()
     ? getFixtureDocument(collection, slug)
     : await getPublishedSanityClient().fetch(documentQuery(collection), {

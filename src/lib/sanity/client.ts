@@ -7,11 +7,9 @@ export type SanityBuildConfig = {
 
 const source = import.meta.env.VITE_CONTENT_SOURCE ?? 'sanity'
 
-export function usesFixtureContent() {
-  return source === 'fixtures'
-}
+export const usesFixtureContent = () => source === 'fixtures'
 
-export function getSanityBuildConfig(): SanityBuildConfig {
+export const getSanityBuildConfig = (): SanityBuildConfig => {
   const projectId = import.meta.env.VITE_SANITY_PROJECT_ID
   const dataset = import.meta.env.VITE_SANITY_DATASET
 
@@ -24,7 +22,7 @@ export function getSanityBuildConfig(): SanityBuildConfig {
   return { projectId, dataset }
 }
 
-export function getPublishedSanityClient() {
+export const getPublishedSanityClient = () => {
   const { projectId, dataset } = getSanityBuildConfig()
 
   return createClient({

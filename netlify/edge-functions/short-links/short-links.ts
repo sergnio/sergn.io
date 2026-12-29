@@ -17,10 +17,10 @@ export interface EdgeContext {
 
 declare const Netlify: { env: { get: (name: string) => string | undefined } }
 
-export default function redirectShortLink(
+const redirectShortLink = (
   request: Request,
   context: EdgeContext,
-): Response | undefined {
+): Response | undefined => {
   const { pathname } = new URL(request.url)
   const destination = SHORT_LINKS[pathname]
   if (!destination) return undefined
@@ -37,7 +37,9 @@ export default function redirectShortLink(
   })
 }
 
-async function countScan(request: Request, ip: string, path: string) {
+export default redirectShortLink
+
+const countScan = async (request: Request, ip: string, path: string) => {
   const token = Netlify.env.get('GOATCOUNTER_API_TOKEN')
   if (!token) {
     console.error('GOATCOUNTER_API_TOKEN is not set; scan not counted')

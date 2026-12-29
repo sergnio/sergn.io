@@ -81,17 +81,16 @@ const notRenderedInBody: Array<{
 ]
 
 /** Prose reaches the markup HTML-escaped, so an apostrophe never matches raw. */
-function escapeHtml(value: string) {
-  return value
+const escapeHtml = (value: string) =>
+  value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#x27;')
-}
 
 /** Every way a value may legitimately appear once formatted for the page. */
-function candidates(value: string | number) {
+const candidates = (value: string | number) => {
   const raw = String(value)
   const formattedDate = /^\d{4}-\d{2}-\d{2}/.test(raw)
     ? formatDate(raw)
@@ -108,10 +107,10 @@ function candidates(value: string | number) {
   ].filter((candidate): candidate is string => Boolean(candidate))
 }
 
-function leafPaths(
+const leafPaths = (
   value: unknown,
   path = '',
-): Array<[string, string | number]> {
+): Array<[string, string | number]> => {
   if (Array.isArray(value)) {
     return value.flatMap((entry, index) =>
       leafPaths(entry, `${path}[${index}]`),

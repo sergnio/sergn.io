@@ -8,17 +8,15 @@ const steveOs: LocationTarget = {
   visitCount: 11,
 }
 
-function wing(overrides: Partial<LinkedWing> = {}): LinkedWing {
-  return {
-    _id: 'wing-steve-os',
-    _rev: 'rev-1',
-    title: "Steve O's Buffalo",
-    venue: "Steve O's",
-    visitCount: 11,
-    location: { _ref: 'location-steve-os' },
-    ...overrides,
-  }
-}
+const wing = (overrides: Partial<LinkedWing> = {}): LinkedWing => ({
+  _id: 'wing-steve-os',
+  _rev: 'rev-1',
+  title: "Steve O's Buffalo",
+  venue: "Steve O's",
+  visitCount: 11,
+  location: { _ref: 'location-steve-os' },
+  ...overrides,
+})
 
 describe('wing location cleanup', () => {
   it('unsets the legacy fields once the location holds every visit', () => {

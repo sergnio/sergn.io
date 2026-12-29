@@ -4,7 +4,7 @@ import { expect, test } from './tracker-stub'
 
 // Cacheable like the Sanity CDN, and too slow for a photo nobody preloaded to
 // arrive before the check.
-async function servePhotos(page: Page, { delayMs }: { delayMs: number }) {
+const servePhotos = async (page: Page, { delayMs }: { delayMs: number }) => {
   const requested: string[] = []
   await page.route('https://images.unsplash.com/**', async (route) => {
     requested.push(route.request().url())
@@ -20,7 +20,7 @@ async function servePhotos(page: Page, { delayMs }: { delayMs: number }) {
   return requested
 }
 
-async function trackLayoutShifts(page: Page) {
+const trackLayoutShifts = async (page: Page) => {
   await page.addInitScript(() => {
     const shifts: { value: number; moved: string[] }[] = []
     Object.assign(window, { layoutShifts: shifts })
@@ -77,7 +77,7 @@ const unpaintedPhotos = (page: Page) =>
         .map((image) => image.alt),
     )
 
-async function openHomeAndSettle(page: Page) {
+const openHomeAndSettle = async (page: Page) => {
   await page.goto('/')
   await awaitClientRouter(page)
   // Preloading starts once the browser is idle after load.
@@ -222,7 +222,7 @@ test.describe('a photo on a fresh visit', () => {
       .getByRole('img', { name: 'A plate of sauced chicken wings' })
 
   // Held until the test lets them through, so it sees both sides of the arrival.
-  async function holdPhotos(page: Page) {
+  const holdPhotos = async (page: Page) => {
     const held: (() => void)[] = []
     await page.route('https://images.unsplash.com/**', (route) => {
       held.push(() => {

@@ -4,10 +4,10 @@ import { isRankedCollection } from './content-types'
 /** How many entries lead a ranking as full cards; the rest render as rows. */
 export const podiumSize = 3
 
-export function splitByRecommendation(
+export const splitByRecommendation = (
   collection: CollectionName,
   documents: ContentDocument[],
-) {
+) => {
   if (!isRankedCollection(collection)) {
     return { recommended: documents, notRecommended: [] }
   }
@@ -22,10 +22,10 @@ export function splitByRecommendation(
 }
 
 /** The entries a collection page shows as cards with a photo, top first. */
-export function documentsWithPhotoCards(
+export const documentsWithPhotoCards = (
   collection: CollectionName,
   documents: ContentDocument[],
-) {
+) => {
   const { recommended, notRecommended } = splitByRecommendation(
     collection,
     documents,

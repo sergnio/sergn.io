@@ -4,10 +4,10 @@ import type { EdgeContext } from './short-links'
 
 const fetchMock = vi.fn()
 
-function scan(
+const scan = (
   path: string,
   { token }: { token?: string } = { token: 'test-token' },
-) {
+) => {
   vi.stubGlobal('Netlify', { env: { get: () => token } })
   const pending: Array<Promise<unknown>> = []
   const context: EdgeContext = {
