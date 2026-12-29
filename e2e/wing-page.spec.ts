@@ -41,6 +41,23 @@ for (const width of [1280, 390]) {
   })
 }
 
+test('the grade scale is announced right after the grade facts, before the notes', async ({
+  page,
+}) => {
+  await page.goto('/wings/corner-bar-buffalo')
+
+  await expect(page.getByRole('main').getByRole('article'))
+    .toMatchAriaSnapshot(`
+    - img "Grade B"
+    - paragraph: /2 visits/
+    - paragraph:
+      - text: Last visit
+      - time: Mar 3, 2025
+    - paragraph: /Grades, best to worst/
+    - paragraph: /Plain and dependable/
+  `)
+})
+
 test('the address opens an OpenStreetMap search in a new tab, cut off from the site', async ({
   page,
 }) => {

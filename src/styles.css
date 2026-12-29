@@ -856,11 +856,9 @@ figcaption {
   font-size: 1rem;
 }
 
-/*
- * The grade ladder sits directly under the facts list, whose last row is the
- * grade it explains, so the list gives up its bottom margin to it.
- */
-.facts:has(+ .grade-scale) {
+/* The ladder sits directly under the grade facts it explains. */
+.facts:has(+ .grade-scale),
+.wing-facts:has(+ .grade-scale) {
   margin-bottom: 0.75rem;
 }
 
@@ -873,7 +871,7 @@ figcaption {
 }
 
 .wing-hero__text .grade-scale {
-  margin-bottom: 0;
+  margin-bottom: 1.75rem;
 }
 
 /*
