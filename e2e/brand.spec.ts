@@ -87,8 +87,13 @@ test.describe('Brand typefaces', () => {
     const headline = page.getByRole('heading', { level: 1 })
     await expect(headline).toHaveCSS('font-weight', '650')
     expect(await familyOf(headline)).toBe('Newsreader')
+    // The eyebrow sits in the post's own article, the one holding the h1, so
+    // a card or link elsewhere on the page with the same words can't match.
+    const post = page
+      .getByRole('article')
+      .filter({ has: page.getByRole('heading', { level: 1 }) })
     expect(
-      await familyOf(page.getByRole('main').getByText('Random thoughts')),
+      await familyOf(post.getByText('Random thoughts', { exact: true })),
     ).toBe('DM Mono')
   })
 })
