@@ -75,7 +75,8 @@ and address. Every published grade order matches the ranking, as
 ## Wings (Studio: "Wing reviews - Recommended")
 
 Rules: [wings constitution](wings-constitution.md). Notes are checked against Article I and II (flavor first,
-then crunch, juiciness, and size, with size noted only when it is unusual). Price is checked against
+then crunch, juiciness, and size, with size noted only when it is unusual). A missing size is not listed as a gap,
+because this audit cannot tell whether the wings were unusual; add it if they were. Price is checked against
 Article II: it breaks ties between otherwise even wings, so a missing price matters most where two entries
 share a grade.
 
@@ -101,12 +102,12 @@ not, delete the item.
 
 - [ ] **The Nook Buffalo** (B+)
   - [ ] No photo.
-  - [ ] Notes are 5 words ("Nothing notable, they were decent.") and cover none of flavor, crunch,
-        juiciness, or size.
+  - [ ] Notes are 5 words ("Nothing notable, they were decent.") and cover none of flavor, crunch, or
+        juiciness.
   - [ ] No price, and it ties Cedar Inn Buffalo at B+.
 - [ ] **Cedar Inn Buffalo** (B+)
   - [ ] No photo.
-  - [ ] Notes are about the supplier change, not the wing: no flavor, crunch, juiciness, or size. "(July 26)"
+  - [ ] Notes are about the supplier change, not the wing: no flavor, crunch, or juiciness. "(July 26)"
         reads as a date; spell it out.
   - [ ] Visit date is 2025-03-16, but the notes describe a later visit after the supplier change. Either move
         the date to the visit the grade reflects or say which visit the grade is for (#93 tracks visit
@@ -123,7 +124,7 @@ not, delete the item.
   - [ ] No price. Low priority, same order as above.
 - [ ] **Runyons Spicy Buffalo** (A)
   - [ ] No photo.
-  - [ ] Notes (15 words) cover the sauce only: no crunch, juiciness, or size.
+  - [ ] Notes (15 words) cover the sauce only: no crunch or juiciness.
   - [ ] No price, and it ties NE Moose Bar & Grill Buffalo and Monte Carlo House Asian Zing at A.
 - [ ] **Monte Carlo House Asian Zing** (A, asterisk wing)
   - [ ] No photo.
@@ -135,7 +136,7 @@ not, delete the item.
   - [ ] Notes cover cooking, breading, and size, but not how the buffalo sauce tastes.
   - [ ] Its Spicy Asian has no entry (see above).
 - [ ] **NE Moose Bar & Grill Buffalo** (A)
-  - [ ] Notes are 8 words. No crunch or size.
+  - [ ] Notes are 8 words. No crunch.
   - [ ] No price, and it ties two others at A.
   - [ ] Possible second flavor has no entry; confirm it first (see above).
   - [ ] Only one photo.
@@ -148,7 +149,7 @@ not, delete the item.
   - [ ] Possible Spicy Garlic has no entry; confirm it first (see above).
   - [ ] Only one photo.
 - [ ] **Sportsmen's Hot** (A-)
-  - [ ] Notes cover sauce and price history but not crunch, juiciness, or size. The photo's alt text says
+  - [ ] Notes cover sauce and price history but not crunch or juiciness. The photo's alt text says
         boneless; if so, say so in the notes.
   - [ ] Only one photo.
 - [ ] **Steve O's Drums & Flats Buffalo** (S-)
@@ -257,5 +258,5 @@ project and dataset in `.env.example`), with no token, so published documents on
 } | order(_type asc, orderRank asc)
 ```
 
-Thresholds: "very short" notes are under 15 words. A wing's notes are "weak" when they skip one of the
-constitution's criteria. "Only one photo" means the hero image and no image inside the notes.
+Thresholds: "very short" notes are under 15 words. A wing's notes are "weak" when they skip flavor,
+crunch, or juiciness; size counts only when the wings were unusually big or small. "Only one photo" means the hero image and no image inside the notes.
