@@ -170,7 +170,13 @@ a trailing slash, which would send crawlers to a duplicate of a URL whose
 canonical form has none. The sitemap is compared as a set rather than spot
 checked: every indexable page appears exactly once under its own canonical URL,
 every `noindex` page is absent, and the sitemap advertises nothing the build did
-not prerender - so a new page cannot ship without being listed. `e2e/navigation.spec.ts`
+not prerender - so a new page cannot ship without being listed. Each sitemap
+`<lastmod>` is the page's content date, not the build day TanStack Start stamps:
+`scripts/generate-sitemap-lastmod.mjs` runs after the prerender and dates a
+detail page by its own `Review` or `Article` date and a collection index by the
+newest entry it links to, and leaves `<lastmod>` off a page whose content carries
+no date (the home page, an ungraded entry). The build recomputes every date and
+fails on any that disagree. `e2e/navigation.spec.ts`
 crawls the same graph over HTTP against the preview server, which is what proves
 the host actually serves those extensionless paths instead of falling through to
 the 404 shell.
@@ -192,13 +198,28 @@ outside `http(s)`, `mailto` and `tel`.
 
 Structured data is built in `src/lib/metadata.ts` and emitted from route heads:
 the home page carries a `WebSite` + `Person` graph, every collection index and
-detail page carries a `BreadcrumbList` ending at its own canonical URL, blog
-posts add `Article`, and rated reviews (wings, N/A beers, reubens) add `Review`
-with a 1-5 `reviewRating`. Coffee entries have no rating field, so they are
-deliberately left with the breadcrumb only rather than shipping invalid `Review`
-markup. The build parses every JSON-LD block in the prerendered output and fails
-on a block that does not parse, a missing `@context`, or a breadcrumb that skips
-its collection index or does not end at the page it sits on.
+detail page carries a `BreadcrumbList` ending at its own canonical URL, every
+ranking index adds an `ItemList` of its recommended entries in rank order, blog
+posts add `Article`, and every graded review (coffee, wings, N/A beers, reubens,
+syrup) adds `Review` with a 1-5 `reviewRating`. An ungraded entry is left with
+the breadcrumb only rather than shipping a `Review` with no rating. A review's
+`datePublished` and `dateModified` are both the date its page shows (the visit
+for wings and reubens, the publish date otherwise), never `_updatedAt`, until
+the Studio records a re-review date (see `docs/aeo.md`, Q8). Every graded detail
+page prints the grade ladder ("Grades, best to worst: S+ ... F") under its grade
+and wraps that grade in `<data value>`, so the letter stays machine readable
+where a crown or stamp stands in for it.
+
+The build parses every JSON-LD block in the prerendered output and fails on a
+block that does not parse, a missing `@context`, or a breadcrumb that skips its
+collection index or does not end at the page it sits on. It also checks the
+markup against what each page shows: a detail page ships a `Review` exactly
+when it shows a grade, one grade always converts to the same stars, stars fall
+as the printed ladder falls and its ends meet `bestRating` and `worstRating`, a
+review's dates match a visible `<time>`, `dateModified` is never before
+`datePublished`, and each ranking's `ItemList` names the same entries in the
+same order as the numbered list a reader sees. The reasoning behind these
+checks, and what is still undecided, is in [docs/aeo.md](docs/aeo.md).
 
 The build also enforces an initial-payload budget. For every prerendered page it
 gzips each local stylesheet and module script the document head loads up front

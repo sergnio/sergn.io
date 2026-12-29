@@ -1211,12 +1211,16 @@ const sitemapEntries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(
 )
 
 for (const { loc, lastmods } of sitemapEntries) {
-  const facts = pagesByUrl.get(loc.slice('https://sergn.io'.length) || '/')
+  const facts = pagesByUrl.get(
+    decodeURIComponent(loc.slice('https://sergn.io'.length)) || '/',
+  )
   const isDetail = facts.url.split('/').length === 3
   const expected = isDetail
     ? ownContentDates.get(facts.url)
     : facts.anchors
-        .map(({ href }) => ownContentDates.get(href))
+        .map(({ href }) =>
+          ownContentDates.get(decodeURIComponent(href.split(/[?#]/)[0])),
+        )
         .filter(Boolean)
         .sort()
         .at(-1)
