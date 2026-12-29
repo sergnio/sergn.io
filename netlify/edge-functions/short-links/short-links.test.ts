@@ -1,8 +1,24 @@
+import { HttpResponse, http } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { server } from '#/test/msw'
 import redirectShortLink, { SHORT_LINKS, config } from './short-links'
 import type { EdgeContext } from './short-links'
 
-const fetchMock = vi.fn()
+const GOATCOUNTER_COUNT_API = 'https://sergnio.goatcounter.com/api/v0/count'
+
+/** Answers GoatCounter's count API and keeps every request it receives. */
+function goatCounter(
+  response: () => Response = () => new Response(null, { status: 202 }),
+) {
+  const received: Request[] = []
+  server.use(
+    http.post(GOATCOUNTER_COUNT_API, ({ request }) => {
+      received.push(request)
+      return response()
+    }),
+  )
+  return received
+}
 
 function scan(
   path: string,
@@ -22,9 +38,6 @@ function scan(
 }
 
 beforeEach(() => {
-  fetchMock.mockReset()
-  fetchMock.mockResolvedValue(new Response(null, { status: 202 }))
-  vi.stubGlobal('fetch', fetchMock)
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 
@@ -38,8 +51,11 @@ describe('short links', () => {
     expect(config.path).toEqual(Object.keys(SHORT_LINKS))
   })
 
-  it('redirects /ai to the class page without caching', () => {
-    const { response } = scan('/ai')
+  it('redirects /ai to the class page without caching', async () => {
+    goatCounter()
+    const { response, counted } = scan('/ai')
+    // Settled here, so this scan's count cannot reach the next test's handler.
+    await counted
 
     expect(response?.status).toBe(302)
     expect(response?.headers.get('location')).toBe(SHORT_LINKS['/ai'])
@@ -47,13 +63,13 @@ describe('short links', () => {
   })
 
   it('counts the scan in GoatCounter with the visitor details', async () => {
+    const received = goatCounter()
     const { counted } = scan('/ai')
     await counted
 
-    const [url, init] = fetchMock.mock.calls[0]
-    expect(url).toBe('https://sergnio.goatcounter.com/api/v0/count')
-    expect(init.headers.Authorization).toBe('Bearer test-token')
-    expect(JSON.parse(init.body)).toEqual({
+    expect(received).toHaveLength(1)
+    expect(received[0].headers.get('authorization')).toBe('Bearer test-token')
+    expect(await received[0].json()).toEqual({
       hits: [
         {
           path: '/ai',
@@ -67,7 +83,15 @@ describe('short links', () => {
   })
 
   it('still redirects when GoatCounter is down', async () => {
-    fetchMock.mockRejectedValue(new Error('offline'))
+    goatCounter(() => HttpResponse.error())
+    const { response, counted } = scan('/ai')
+
+    expect(response?.status).toBe(302)
+    await expect(counted).resolves.toBeDefined()
+  })
+
+  it('still redirects when GoatCounter rejects the count', async () => {
+    goatCounter(() => new Response('invalid token', { status: 401 }))
     const { response, counted } = scan('/ai')
 
     expect(response?.status).toBe(302)
@@ -75,11 +99,12 @@ describe('short links', () => {
   })
 
   it('still redirects, without counting, when the token is missing', async () => {
+    const received = goatCounter()
     const { response, counted } = scan('/ai', {})
     await counted
 
     expect(response?.status).toBe(302)
-    expect(fetchMock).not.toHaveBeenCalled()
+    expect(received).toHaveLength(0)
   })
 
   it('passes through paths that are not short links', () => {

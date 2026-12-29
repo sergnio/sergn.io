@@ -6,6 +6,8 @@ export default defineConfig({
     // Unit tests render against the committed fixtures, so image URLs resolve
     // without reaching for the real project's env vars.
     env: { VITE_CONTENT_SOURCE: 'fixtures' },
+    // Starts the MSW server that answers outbound requests. See src/test/msw.ts.
+    setupFiles: ['src/test/setup.ts'],
     include: [
       'src/**/*.test.ts',
       'src/**/*.test.tsx',

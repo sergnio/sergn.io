@@ -38,6 +38,7 @@ Tests MUST use the first query in this list that can identify the element:
 - Tests MUST assert what is visible, announced, or served: text, accessible names, link targets, list positions, focus, the URL, and machine-read output.
 - Tests MUST NOT reach into the DOM with `querySelector`, `evaluate`, or `getComputedStyle` to check something a query or web-first assertion (`toHaveText`, `toHaveAccessibleName`, `toBeVisible`) can check.
 - Tests MUST NOT mock this repo's own modules or the router. Render inside a real router and mock only true boundaries: outbound requests, the clock, and third-party resources.
+- Unit and integration tests MUST answer outbound HTTP with an [MSW](https://mswjs.io/) handler on the shared server in `src/test/msw.ts`, not by stubbing `fetch`. Declare it in the test with `server.use(http.post(url, resolver))` and assert the request the service received, as `netlify/edge-functions/short-links/short-links.test.ts` does.
 - Tests MUST NOT assert the text of a query or other source code. Run it, as `src/lib/sanity/queries.test.ts` does with `groq-js`, and assert the result.
 - Integration tests MUST render with React Testing Library and query the result with `screen` queries, scoped with `within` where needed, not regex over `renderToStaticMarkup` output.
 - Tests MUST work with DOM nodes, never component instances. They MUST NOT read or set a component's props, state, refs, or hook internals.
@@ -86,7 +87,7 @@ We follow the [Testing Trophy](https://kentcdodds.com/blog/the-testing-trophy-an
 ## IX. Deterministic and quiet
 
 - Tests MUST NOT use fixed sleeps (`waitForTimeout`). Use web-first assertions or `expect.poll`.
-- Tests MUST NOT depend on live external services. Requests to the local fixture server are expected.
+- Tests MUST NOT depend on live external services. Requests to the local fixture server are expected. In Vitest, a request no MSW handler answers fails the test that sent it. MSW cannot see `@sanity/client`, which sends through its own copy of `undici` in Node, so code that reads Sanity is tested on the fixtures (`VITE_CONTENT_SOURCE=fixtures`).
 - Third-party resources MUST be stubbed, including scripts (as `e2e/tracker-stub.ts` does) and remote images.
 - A flaky test is a failing test. Fix it or file it the day it is seen; never retry it into passing.
 
@@ -105,4 +106,4 @@ Run both before opening a PR and report the results in it.
 - Amend it by PR. Bump the version: major for a removed or reversed rule, minor for a new rule, patch for wording.
 - Reviews check new and changed tests against these principles.
 
-**Version** 1.0.0 | **Ratified** 2026-11-14
+**Version** 1.1.0 | **Ratified** 2026-11-14
