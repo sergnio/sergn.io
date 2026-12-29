@@ -1073,12 +1073,17 @@ for (const facts of pageFacts) {
     )
   }
   if (review && dishCollections.has(segments[0])) {
+    const { itemReviewed } = review
+    const dish = visible.querySelector('h1')?.textContent.trim()
+    const restaurant = itemReviewed?.offers?.offeredBy?.name
+    const expectedName = restaurant ? `${dish} at ${restaurant}` : dish
     if (
-      review.itemReviewed?.['@type'] !== 'MenuItem' ||
-      !review.itemReviewed.name
+      itemReviewed?.['@type'] !== 'MenuItem' ||
+      !dish ||
+      itemReviewed.name !== expectedName
     ) {
       throw new Error(
-        `Prerendered ${facts.page} must assign its Review rating to a named dish.`,
+        `Prerendered ${facts.page} must assign its Review rating to the dish in its heading, "${expectedName}", not "${itemReviewed?.name}".`,
       )
     }
   }
