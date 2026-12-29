@@ -4,6 +4,7 @@ import { gzipSync } from 'node:zlib'
 import { assertRatingMatchesGrade } from './review-rating.mjs'
 import { visibleDates } from './visible-dates.mjs'
 import { visibleGrade, visiblePage } from './visible-grade.mjs'
+import { visibleRanking } from './visible-ranking.mjs'
 
 const outputDirectory = path.join(process.cwd(), 'dist', 'client')
 const contentSource = process.env.VITE_CONTENT_SOURCE ?? 'sanity'
@@ -1172,44 +1173,13 @@ for (const { loc, lastmods } of sitemapEntries) {
 for (const collection of collections.filter((name) => name !== 'blog')) {
   const page = `${collection}/index.html`
   const html = await readFile(path.join(outputDirectory, page), 'utf8')
-  const body = html.split('<body')[1] ?? ''
   const itemList = jsonLdBlocks(html, page).find(
     (block) => block['@type'] === 'ItemList',
   )
 
-  // Wings rank across tier sections, so each row states its own position;
-  // every other ranking is one ordered list.
-  const rows =
-    collection === 'wings'
-      ? [
-          ...body.matchAll(
-            /<li\b[^>]*\saria-posinset="(\d+)"[^>]*>([\s\S]*?)<\/li>/g,
-          ),
-        ]
-          .map((match) => ({ position: Number(match[1]), html: match[2] }))
-          .sort((a, b) => a.position - b.position)
-      : [
-          ...(
-            body.match(
-              /<ol\b[^>]*aria-label="[^"]*, ranked best to worst"[^>]*>([\s\S]*?)<\/ol>/,
-            )?.[1] ?? ''
-          ).matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g),
-        ].map((match, index) => ({ position: index + 1, html: match[1] }))
-
-  const shown = rows.map((row, index) => {
-    if (row.position !== index + 1) {
-      throw new Error(
-        `The ${page} ranking skips from #${index} to #${row.position}.`,
-      )
-    }
-    const href = row.html.match(
-      new RegExp(`href="(/${collection}/[^"?#]+)"`),
-    )?.[1]
-    if (!href) {
-      throw new Error(`The ${page} ranking's #${row.position} links nowhere.`)
-    }
-    return `https://sergn.io${decodeURIComponent(href)}`
-  })
+  const shown = visibleRanking(visiblePage(html), collection, page).map(
+    (href) => `https://sergn.io${href}`,
+  )
   const marked = (itemList?.itemListElement ?? []).map((item, index) => {
     if (item.position !== index + 1) {
       throw new Error(
