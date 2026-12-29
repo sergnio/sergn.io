@@ -4,6 +4,13 @@ const scalePattern =
   /^Grades, best to worst: ([^.]+)\.(?: The crown marks the one (\S+) picked as the best in its category\.)?$/
 const labelPattern = /^Grade (\S+?)(, the crown pick)?$/
 
+/** A prerendered page without the parts marked hidden from every reader. */
+export function visiblePage(html) {
+  const { document } = new JSDOM(html).window
+  document.querySelectorAll('[hidden]').forEach((element) => element.remove())
+  return document
+}
+
 function printedScale(document) {
   for (const paragraph of document.querySelectorAll('p')) {
     const scale = paragraph.textContent.trim().match(scalePattern)
@@ -27,8 +34,7 @@ function gradesReadFrom(mark, crownedGrade) {
 }
 
 /** The grade and scale a detail page shows, or no grade when it shows none. */
-export function visibleGrade(html, page) {
-  const { document } = new JSDOM(html).window
+export function visibleGrade(document, page) {
   const marks = [...document.querySelectorAll('data[value]')]
   if (marks.length > 1) {
     throw new Error(
