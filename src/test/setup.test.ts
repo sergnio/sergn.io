@@ -1,6 +1,8 @@
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
+import { http } from 'msw'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { server } from './msw'
 
 describe('a request no handler answers', () => {
   const reachedNetwork: string[] = []
@@ -22,11 +24,23 @@ describe('a request no handler answers', () => {
     expect(reachedNetwork).toEqual([])
   })
 
+  function liveUrl() {
+    const { port } = liveService.address() as AddressInfo
+    return `http://127.0.0.1:${port}/unanswered`
+  }
+
   it.fails(
     'fails its test even when the code catches the refusal',
     async () => {
-      const { port } = liveService.address() as AddressInfo
-      await fetch(`http://127.0.0.1:${port}/unanswered`).catch(() => {})
+      await fetch(liveUrl()).catch(() => {})
+    },
+  )
+
+  it.fails(
+    'fails its test when a matching handler returns nothing',
+    async () => {
+      server.use(http.get(liveUrl(), () => undefined))
+      await fetch(liveUrl()).catch(() => {})
     },
   )
 })
