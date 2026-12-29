@@ -2,7 +2,7 @@ import { access, readdir, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { assertRatingMatchesGrade } from './review-rating.mjs'
-import { visibleGrade } from './visible-grade.mjs'
+import { visibleGrade, visiblePage } from './visible-grade.mjs'
 
 const outputDirectory = path.join(process.cwd(), 'dist', 'client')
 const contentSource = process.env.VITE_CONTENT_SOURCE ?? 'sanity'
@@ -1046,18 +1046,18 @@ for (const facts of pageFacts) {
   if (segments.length !== 3 || !collections.includes(segments[0])) continue
 
   const html = await readFile(path.join(outputDirectory, facts.page), 'utf8')
-  const body = html.split('<body')[1] ?? ''
+  const visible = visiblePage(html)
   const blocks = jsonLdBlocks(html, facts.page)
   const review = blocks.find((block) => block['@type'] === 'Review')
   const article = blocks.find((block) => block['@type'] === 'Article')
   const dated = review ?? article
   const visibleDates = new Set(
-    [...body.matchAll(/<time\b[^>]*\sdatetime="([^"]+)"/gi)].map(
-      (match) => match[1],
+    [...visible.querySelectorAll('time[datetime]')].map(
+      (time) => time.dateTime,
     ),
   )
 
-  const { grade: shownGrade, ladder } = visibleGrade(html, facts.page)
+  const { grade: shownGrade, ladder } = visibleGrade(visible, facts.page)
 
   if (review && !shownGrade) {
     throw new Error(

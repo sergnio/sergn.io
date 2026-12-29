@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { visibleGrade } from './visible-grade.mjs'
+import { visibleGrade, visiblePage } from './visible-grade.mjs'
 
 const ladder = ['S+', 'S', 'A+', 'A', 'F']
 const scale = `<p>Grades, best to worst: ${ladder.join(', ')}.</p>`
@@ -8,7 +8,7 @@ const crownedScale = (grade) =>
 const stamp = (label, content) =>
   `<div role="img" aria-label="${label}"><data value="A+">${content}</data></div>${scale}`
 
-const read = (html) => visibleGrade(html, 'coffee/x/index.html')
+const read = (html) => visibleGrade(visiblePage(html), 'coffee/x/index.html')
 
 describe('the grade a page shows', () => {
   it.each([
@@ -48,6 +48,31 @@ describe('the grade a page shows', () => {
 
   it('reads no grade from a page that shows none', () => {
     expect(read('<p>Not graded yet.</p>').grade).toBeUndefined()
+  })
+
+  it.each([
+    ['itself hidden', `<data value="S" hidden>S</data>${scale}`],
+    [
+      'in a hidden section',
+      `<div hidden><data value="S">S</data></div>${scale}`,
+    ],
+  ])('reads no grade from a mark %s', (_, html) => {
+    expect(read(html)).toEqual({ grade: undefined, ladder })
+  })
+
+  it('rejects a mark whose letter is hidden', () => {
+    expect(() =>
+      read(`<data value="S"><b hidden>S</b></data>${scale}`),
+    ).toThrow(/shows a reader no grade/)
+  })
+
+  it('reports no scale when the scale is hidden', () => {
+    const hiddenScale = scale.replace('<p>', '<p hidden>')
+
+    expect(read(`<data value="S">S</data>${hiddenScale}`)).toEqual({
+      grade: 'S',
+      ladder: undefined,
+    })
   })
 
   it('finds the scale by its text, whatever its styling', () => {
