@@ -21,7 +21,9 @@ test.describe('primary navigation', () => {
         sections.getByRole('link', { name, exact: true }),
       ).toHaveCount(1)
     }
-    await expect(sections.getByRole('link', { name: 'Blog' })).toHaveCount(0)
+    await expect(
+      sections.getByRole('link', { name: 'Random thoughts' }),
+    ).toHaveCount(0)
 
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
@@ -127,7 +129,7 @@ test.describe('primary navigation', () => {
       { label: 'N/A Beers', path: '/na-beers', heading: 'N/A Beers' },
       { label: 'Reubens', path: '/reubens', heading: 'Reubens' },
       { label: 'Maple Syrup', path: '/syrup', heading: 'Maple syrup' },
-      { label: 'Blog', path: '/blog', heading: 'Blog' },
+      { label: 'Random thoughts', path: '/blog', heading: 'Random thoughts' },
     ]) {
       await nav.getByRole('link', { name: label }).click()
       await expect(page).toHaveURL(new RegExp(`${path}/?$`))
@@ -136,6 +138,8 @@ test.describe('primary navigation', () => {
       ).toBeVisible()
       await page.goto('/')
     }
+    // The blog was renamed to Random thoughts (#80); its old label is gone.
+    await expect(nav.getByRole('link', { name: 'Blog' })).toHaveCount(0)
   })
 
   test('the current section is marked as active in the nav', async ({
@@ -252,12 +256,12 @@ test.describe('mobile navigation menu', () => {
     await page.getByRole('button', { name: 'Menu' }).click()
     await page
       .getByRole('navigation', { name: 'Primary navigation' })
-      .getByRole('link', { name: 'Blog', exact: true })
+      .getByRole('link', { name: 'Random thoughts', exact: true })
       .click()
 
     await expect(page).toHaveURL(/\/blog\/?$/)
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Blog' }),
+      page.getByRole('heading', { level: 1, name: 'Random thoughts' }),
     ).toBeVisible()
     await expect(page.getByRole('button', { name: 'Menu' })).toHaveAttribute(
       'aria-expanded',
@@ -359,7 +363,7 @@ test.describe('crawler files', () => {
     expect(response.status()).toBe(200)
     const body = await response.text()
     expect(body).toContain('<rss version="2.0"')
-    expect(body).toContain('<title>sergn.io blog</title>')
+    expect(body).toContain('<title>sergn.io random thoughts</title>')
     expect(body).toContain('<link>https://sergn.io/blog</link>')
     expect(body).toContain(
       '<atom:link href="https://sergn.io/feed.xml" rel="self"',

@@ -7,7 +7,7 @@ const navigation = [
   { to: '/na-beers', label: 'N/A Beers' },
   { to: '/reubens', label: 'Reubens' },
   { to: '/syrup', label: 'Maple Syrup' },
-  { to: '/blog', label: 'Blog' },
+  { to: '/blog', label: 'Random thoughts' },
 ] as const
 
 export function SiteHeader() {

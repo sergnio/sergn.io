@@ -71,7 +71,7 @@ test.describe('Brand typefaces', () => {
     page,
   }) => {
     await page.goto('/blog/')
-    const posts = page.getByRole('list', { name: 'Blog' })
+    const posts = page.getByRole('list', { name: 'Random thoughts' })
 
     const excerpt = posts.getByText(
       'A few repeatable choices that make weekday coffee feel considered.',
@@ -87,7 +87,9 @@ test.describe('Brand typefaces', () => {
     const headline = page.getByRole('heading', { level: 1 })
     await expect(headline).toHaveCSS('font-weight', '650')
     expect(await familyOf(headline)).toBe('Newsreader')
-    expect(await familyOf(page.getByText('From the blog'))).toBe('DM Mono')
+    expect(
+      await familyOf(page.getByRole('main').getByText('Random thoughts')),
+    ).toBe('DM Mono')
   })
 })
 
@@ -97,10 +99,10 @@ test.describe('Brand contrast', () => {
   }) => {
     await page.goto('/blog/')
     const label = page
-      .getByRole('list', { name: 'Blog' })
+      .getByRole('list', { name: 'Random thoughts' })
       .getByRole('listitem')
       .filter({ hasText: 'A table for two' })
-      .getByText('From the blog')
+      .getByText('Random thoughts')
       .first() // the fill's label; the post's own eyebrow repeats the words below it
 
     const [text] = luminances(await style(label, 'color'))

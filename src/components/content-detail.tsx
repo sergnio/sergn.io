@@ -47,7 +47,7 @@ function detailLabel(document: DetailDocument) {
     case 'syrupReview':
       return 'Maple syrup review'
     case 'post':
-      return 'From the blog'
+      return 'Random thoughts'
   }
 }
 

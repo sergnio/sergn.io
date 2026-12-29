@@ -157,7 +157,7 @@ export function contentHead(document: ContentDocument, path: string) {
 }
 
 export const collectionTitles: Record<CollectionName, string> = {
-  blog: 'Blog',
+  blog: 'Random thoughts',
   coffee: 'Coffee',
   'na-beers': 'N/A Beers',
   reubens: 'Reubens',
