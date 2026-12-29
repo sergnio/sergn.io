@@ -63,6 +63,7 @@ export const WingDetail = ({
             rank={rank}
             wing={wing}
           />
+          {isGrade(wing.grade) ? <GradeScale /> : null}
           {wing.notes?.length ? (
             <section aria-labelledby="notes-title" className="wing-hero__notes">
               <h2 className="visually-hidden" id="notes-title">
@@ -77,7 +78,6 @@ export const WingDetail = ({
               wing holds its spot on the list.
             </p>
           ) : null}
-          {isGrade(wing.grade) ? <GradeScale /> : null}
         </div>
       </article>
 
