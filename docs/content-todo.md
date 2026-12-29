@@ -46,8 +46,11 @@ and address. Every published grade order matches the ranking, as
 - [ ] Wings: add photos to the 7 entries listed below. #54 asks for a hero image on every entry.
 - [ ] Once the new entries are in, do one ranking pass per collection, as #54 suggests, rather than one per
       upload.
-- Already done: the three upload skills #54 asked for exist in `.agents/skills/`, and every published entry
-  has a rank.
+- [ ] After publishing, confirm a new build deployed (the site is prerendered, so publishing alone changes
+      nothing), then check the live site: the new entries show up and no review index still renders its empty
+      state.
+- Already done: the three upload skills #54 asked for exist in `.agents/skills/`, and all 24 published
+  reviews have a rank.
 
 ## Issue #39: pending wing reviews
 
