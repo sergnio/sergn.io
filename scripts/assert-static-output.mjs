@@ -1035,11 +1035,8 @@ for (const item of feedItems) {
   }
 }
 
-// Answer engines quote a review's grade and its date, and Google uses a
-// rating only when it is visible on the page (docs/aeo.md, C4, C6, C8). So
-// every detail page's structured data is checked against what the page
-// prints: a Review exactly when a grade is shown, stars that follow the grade
-// ladder the page prints beside it, and dates a reader can see.
+// Each detail page's structured data must match the grade and dates it prints
+// (docs/aeo.md, C4, C6, C8).
 const ownContentDates = new Map()
 const starsByShownGrade = new Map()
 let printedLadder
@@ -1156,9 +1153,8 @@ for (const facts of pageFacts) {
   }
 }
 
-// One function converts grades to stars, so a better grade on the printed
-// ladder must never earn fewer stars, and the ends of the ladder must be the
-// ends of the advertised range.
+// Stars must fall as the printed ladder falls, and its ends must be the ends of
+// the advertised range.
 if (printedLadder) {
   const rated = printedLadder.filter((grade) => starsByShownGrade.has(grade))
   rated.forEach((grade, index) => {
@@ -1186,10 +1182,8 @@ if (printedLadder) {
   }
 }
 
-// A sitemap <lastmod> is only worth sending if it moves when the page does
-// (docs/aeo.md, C8), so it must be the content date, never the build day: a
-// detail page's own Review or Article date, a listing page's newest linked
-// entry, and nothing at all for a page whose content carries no date.
+// A <lastmod> must be the page's content date, never the build day
+// (docs/aeo.md, C8).
 const sitemapEntries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(
   (match) => ({
     loc: match[1].match(/<loc>([^<]+)<\/loc>/)?.[1],

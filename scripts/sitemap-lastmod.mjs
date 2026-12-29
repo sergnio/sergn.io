@@ -1,10 +1,5 @@
-// What each sitemap <lastmod> should say, worked out from the prerendered
-// pages. TanStack Start stamps every URL with the build day, which changes on
-// every deploy whether or not the page did, and Google uses <lastmod> only
-// when it is consistently accurate. So the date comes from the content
-// instead: a detail page's own Review or Article date, and a listing page's
-// newest entry. A page with no content date gets no <lastmod> at all, which is
-// honest, rather than a build day, which is not.
+// Works out each sitemap <lastmod> from the prerendered pages
+// (docs/aeo.md, C8).
 
 const detailPath = /^\/[^/]+\/[^/]+$/
 const datedTypes = new Set(['Review', 'Article'])
@@ -18,10 +13,7 @@ export function jsonLdBlocks(html) {
   ].map((match) => JSON.parse(match[1]))
 }
 
-/**
- * A date as the sitemap writes it: the calendar day, in UTC, which is the
- * zone the pages format their visible dates in.
- */
+/** The calendar day in UTC, the zone the pages format visible dates in. */
 export function sitemapDate(value) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) {
@@ -45,12 +37,7 @@ function linkedPaths(html) {
   )
 }
 
-/**
- * Maps each page path to the day it last changed, or to undefined when the
- * content does not say. A detail page answers for itself. Any other page is a
- * listing, so it changed when the newest detail page it links to did; the home
- * page links only to the collections, so it carries no date of its own.
- */
+/** A detail page has its own date; a listing has its newest linked entry's. */
 export function sitemapLastmods(pages) {
   const ownDates = new Map(
     pages
@@ -70,11 +57,7 @@ export function sitemapLastmods(pages) {
   )
 }
 
-/**
- * Rewrites a sitemap's <lastmod> lines from the map above, leaving every other
- * byte alone. Each <url> loses whatever <lastmod> it had and gains one only if
- * its page has a content date.
- */
+/** Replaces every <lastmod>, omitting it where a page has no content date. */
 export function withLastmods(sitemap, lastmodByPath, host) {
   return sitemap.replace(/<url>[\s\S]*?<\/url>/g, (entry) => {
     const loc = entry.match(/<loc>([^<]+)<\/loc>/)?.[1]

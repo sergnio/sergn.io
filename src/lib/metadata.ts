@@ -317,16 +317,7 @@ const reviewedItem = (document: RatedDocument) => {
   }
 }
 
-/**
- * Search engines want a number on a 1-5 scale and the site grades in letters,
- * so each grade gets a star value here. The values are not evenly spaced: the
- * S and A tiers sit close together near the top and the letters below B- drop
- * faster, so only the order is meaningful. That order is the grade ladder in
- * `content-types.ts`, and the build checks the published values against the
- * ladder each detail page prints. This mapping exists for crawlers alone: it
- * is never stored and never rendered, because the grade, not a score derived
- * from it, is what Sergio actually decided.
- */
+/** For crawlers only, never rendered. Only the order is meaningful. */
 const starsByGrade: Record<Grade, number> = {
   'S+': 5,
   S: 4.8,
@@ -342,19 +333,7 @@ const starsByGrade: Record<Grade, number> = {
   F: 1,
 }
 
-/**
- * Reviews are the bulk of the site. A grade is what makes a document a
- * review, so an entry without one is left unmarked rather than published with
- * a missing reviewRating.
- *
- * Both dates are the one the page shows beside the review (`shownDate`), so
- * the markup never claims a date a reader cannot see. dateModified equals
- * datePublished on purpose: nothing in the dataset records a re-review yet,
- * and `_updatedAt` moves on a typo fix or a reorder, which would claim a
- * fresher verdict than the page holds. When a re-review date exists (docs/aeo.md,
- * Q8), it belongs here and nowhere else. The sitemap's <lastmod> is read back
- * out of this block, so it moves only when this date does.
- */
+/** Both dates are the visible one until re-reviews are recorded (docs/aeo.md, Q8). */
 export const reviewJsonLd = (document: ContentDocument, path: string) => {
   if (!isRated(document) || !isGrade(document.grade)) return undefined
 

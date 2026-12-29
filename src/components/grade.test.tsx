@@ -19,10 +19,7 @@ function renderDetail(collection: CollectionName, slug: string) {
   render(<ContentDetail document={document} />)
 }
 
-/**
- * A letter means nothing to someone who cannot see where it falls, so a
- * graded review prints the whole ladder beside its grade (docs/aeo.md, C6).
- */
+/** A graded review prints the ladder beside its grade (docs/aeo.md, C6). */
 describe('the grade scale on a review', () => {
   it('prints the ladder under a graded review', () => {
     renderDetail('coffee', 'colombia-perky')
