@@ -2,6 +2,7 @@ import { access, readdir, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { assertRatingMatchesGrade } from './review-rating.mjs'
+import { visibleDates } from './visible-dates.mjs'
 import { visibleGrade, visiblePage } from './visible-grade.mjs'
 
 const outputDirectory = path.join(process.cwd(), 'dist', 'client')
@@ -1051,11 +1052,7 @@ for (const facts of pageFacts) {
   const review = blocks.find((block) => block['@type'] === 'Review')
   const article = blocks.find((block) => block['@type'] === 'Article')
   const dated = review ?? article
-  const visibleDates = new Set(
-    [...visible.querySelectorAll('time[datetime]')].map(
-      (time) => time.dateTime,
-    ),
-  )
+  const shownDates = visibleDates(visible, facts.page)
 
   const { grade: shownGrade, ladder } = visibleGrade(visible, facts.page)
 
@@ -1120,7 +1117,7 @@ for (const facts of pageFacts) {
       ? [review.datePublished, review.dateModified]
       : [article.datePublished]
     for (const date of mustBeVisible) {
-      if (!visibleDates.has(date)) {
+      if (!shownDates.has(date)) {
         throw new Error(
           `Prerendered ${facts.page} dates its ${dated['@type']} ${date}, which no visible <time> on the page shows.`,
         )
