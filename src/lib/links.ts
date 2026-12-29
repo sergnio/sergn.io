@@ -16,7 +16,7 @@ const siteOrigin = 'https://sergn.io'
 /** Everything a browser navigates to rather than executes. */
 const supportedProtocols = new Set(['http:', 'https:', 'mailto:', 'tel:'])
 
-export function classifyLinkHref(value: unknown): ClassifiedLink {
+export const classifyLinkHref = (value: unknown): ClassifiedLink => {
   if (typeof value !== 'string' || value.trim() === '') {
     return { kind: 'unsafe', reason: 'has no URL' }
   }

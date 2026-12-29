@@ -13,7 +13,7 @@ export const collectionPathsByType = {
  * the URL it lives at now. A previous slug that is live again is skipped, so
  * the page wins; one claimed by two documents fails the build.
  */
-export function redirectRules(documents) {
+export const redirectRules = (documents) => {
   const pathOf = (document, slug) =>
     `/${collectionPathsByType[document._type]}/${slug}`
   const livePaths = new Set(

@@ -13,7 +13,7 @@ declare global {
  * landing page would otherwise go unrecorded. This reports those, and skips
  * the first render so the landing page is not counted twice.
  */
-export function Analytics() {
+export const Analytics = () => {
   const location = useRouterState({ select: (state) => state.location })
   const countedInitial = useRef(false)
 

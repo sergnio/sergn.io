@@ -14,7 +14,7 @@ import { BackToListLink, openedFromList } from './back-to-list-link'
 
 afterEach(cleanup)
 
-async function renderAt(path: string) {
+const renderAt = async (path: string) => {
   const rootRoute = createRootRoute()
   const routeTree = rootRoute.addChildren([
     createRoute({

@@ -55,10 +55,10 @@ export const location = defineType({
   },
 })
 
-async function warnOnNameAndCityTwin(
+const warnOnNameAndCityTwin = async (
   name: unknown,
   context: ValidationContext,
-) {
+) => {
   const document = context.document as
     { _id: string; city?: string } | undefined
   if (typeof name !== 'string' || !name.trim() || !document?.city?.trim()) {

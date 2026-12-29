@@ -37,8 +37,8 @@ const recommendationStatuses = ['recommended', 'notRecommended']
 /** Slugs become URL path segments, so anything else breaks the URL graph. */
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-function readPath(document: unknown, path: string): unknown {
-  return path
+const readPath = (document: unknown, path: string): unknown =>
+  path
     .split('.')
     .reduce<unknown>(
       (value, key) =>
@@ -47,21 +47,19 @@ function readPath(document: unknown, path: string): unknown {
           : undefined,
       document,
     )
-}
 
-function isMissing(value: unknown) {
+const isMissing = (value: unknown) => {
   if (value === undefined || value === null) return true
   if (typeof value === 'string') return value.trim() === ''
   if (Array.isArray(value)) return value.length === 0
   return false
 }
 
-function isImageLike(value: Record<string, unknown>) {
-  return value._type === 'imageWithAlt' || 'asset' in value
-}
+const isImageLike = (value: Record<string, unknown>) =>
+  value._type === 'imageWithAlt' || 'asset' in value
 
 /** Every image the site renders gets an alt attribute from this field. */
-function collectImagesMissingAlt(value: unknown, path: string): string[] {
+const collectImagesMissingAlt = (value: unknown, path: string): string[] => {
   if (Array.isArray(value)) {
     return value.flatMap((entry, index) =>
       collectImagesMissingAlt(entry, `${path}[${index}]`),
@@ -88,7 +86,7 @@ function collectImagesMissingAlt(value: unknown, path: string): string[] {
  * of publishing a broken or executable one - which is worse to debug than a
  * failed build that names the document.
  */
-function collectBadLinks(value: unknown, path: string): string[] {
+const collectBadLinks = (value: unknown, path: string): string[] => {
   if (Array.isArray(value)) {
     return value.flatMap((entry, index) =>
       collectBadLinks(entry, `${path}[${index}]`),
@@ -110,14 +108,14 @@ function collectBadLinks(value: unknown, path: string): string[] {
   return [`at "${path}" that ${destination.reason}`, ...nested]
 }
 
-function describe(collection: CollectionName, document: unknown) {
+const describe = (collection: CollectionName, document: unknown) => {
   const record = (document ?? {}) as Record<string, unknown>
   const slug = typeof record.slug === 'string' ? record.slug : '(no slug)'
   const id = typeof record._id === 'string' ? record._id : '(no _id)'
   return `${collection} document "${slug}" (${id})`
 }
 
-function violationsFor(collection: CollectionName, document: unknown) {
+const violationsFor = (collection: CollectionName, document: unknown) => {
   if (!document || typeof document !== 'object') {
     return [`${collection} returned a ${typeof document} instead of a document`]
   }
@@ -172,7 +170,7 @@ function violationsFor(collection: CollectionName, document: unknown) {
 const requiredOfLocations = ['name', 'city', 'address']
 
 /** Every wing, recommended or not, is reviewed somewhere that exists. */
-function locationViolations(document: unknown, subject: string) {
+const locationViolations = (document: unknown, subject: string) => {
   const location = readPath(document, 'location')
   const ref = readPath(location, '_ref')
   if (isMissing(ref)) {
@@ -199,7 +197,7 @@ function locationViolations(document: unknown, subject: string) {
  * The wings page lists a wing by its role, so a wing without one would drop
  * off the list silently. A main-list wing also sits under its grade letter.
  */
-function mainListRoleViolations(document: unknown, subject: string) {
+const mainListRoleViolations = (document: unknown, subject: string) => {
   const role = readPath(document, 'mainListRole')
   if (isMissing(role)) {
     return [
@@ -219,7 +217,7 @@ function mainListRoleViolations(document: unknown, subject: string) {
   return []
 }
 
-function isOnMainList(document: unknown) {
+const isOnMainList = (document: unknown) => {
   const role = readPath(document, 'mainListRole')
   return (
     readPath(document, 'recommendationStatus') !== 'notRecommended' &&
@@ -235,10 +233,10 @@ const tierLetters = [...new Set(grades.map((grade) => grade.charAt(0)))]
  * list best first, the tier letter may only stay the same or step down.
  * Order within a letter is the Studio's to set.
  */
-function wingTierOrderViolations(
+const wingTierOrderViolations = (
   collection: CollectionName,
   documents: unknown[],
-) {
+) => {
   if (collection !== 'wings') return []
 
   const letters = documents
@@ -264,7 +262,7 @@ function wingTierOrderViolations(
  * on anything but an S+ contradicts what the crown means. Both are cheaper to
  * catch here, naming the document, than to find as a blank row on the page.
  */
-function gradeViolations(document: unknown, subject: string) {
+const gradeViolations = (document: unknown, subject: string) => {
   const grade = readPath(document, 'grade')
   const violations: string[] = []
 
@@ -288,11 +286,11 @@ function gradeViolations(document: unknown, subject: string) {
  * rank has no correct position to render at - it would silently land wherever
  * the sort happened to drop it and quietly misstate the ranking.
  */
-function rankViolations(
+const rankViolations = (
   collection: CollectionName,
   document: unknown,
   subject: string,
-) {
+) => {
   if (
     !isRankedCollection(collection) ||
     readPath(document, 'recommendationStatus') === 'notRecommended'
@@ -306,10 +304,10 @@ function rankViolations(
 }
 
 /** Two documents sharing a rank leave their order down to the sort's whim. */
-function duplicateRankViolations(
+const duplicateRankViolations = (
   collection: CollectionName,
   documents: unknown[],
-) {
+) => {
   if (!isRankedCollection(collection)) return []
 
   const seen = new Set<string>()
@@ -332,10 +330,10 @@ function duplicateRankViolations(
     })
 }
 
-function duplicateSlugViolations(
+const duplicateSlugViolations = (
   collection: CollectionName,
   documents: unknown[],
-) {
+) => {
   const seen = new Set<string>()
 
   return documents.flatMap((document) => {
@@ -356,10 +354,10 @@ function duplicateSlugViolations(
  * edits can both pass. This is the check that cannot race: the whole
  * collection is in hand, so a second crown fails the build.
  */
-function duplicateCrownViolations(
+const duplicateCrownViolations = (
   collection: CollectionName,
   documents: unknown[],
-) {
+) => {
   const crowned = documents
     .filter((document) => readPath(document, 'isCrowned') === true)
     .map((document) => {
@@ -374,7 +372,7 @@ function duplicateCrownViolations(
   ]
 }
 
-function fail(violations: string[]): never {
+const fail = (violations: string[]): never => {
   const message = `Content contract violated:\n${violations.map((violation) => `  - ${violation}`).join('\n')}`
 
   // The prerenderer fetches each page over HTTP and reports only "Internal
@@ -385,10 +383,10 @@ function fail(violations: string[]): never {
   throw new Error(message)
 }
 
-export function assertValidCollection<T>(
+export const assertValidCollection = <T>(
   collection: CollectionName,
   documents: T[],
-): T[] {
+): T[] => {
   if (!Array.isArray(documents)) {
     fail([`${collection} returned ${typeof documents} instead of a list`])
   }
@@ -406,10 +404,10 @@ export function assertValidCollection<T>(
   return documents
 }
 
-export function assertValidDocument<T>(
+export const assertValidDocument = <T>(
   collection: CollectionName,
   document: T,
-): T {
+): T => {
   if (document === undefined || document === null) return document
 
   const violations = violationsFor(collection, document)

@@ -25,46 +25,42 @@ const optionalFieldset = [
   },
 ]
 
-function commonFields(type: string) {
-  return [
-    defineField({
-      name: 'heroImage',
-      title: 'Hero image',
-      type: 'imageWithAlt',
-      group: 'photo',
-      validation: (Rule) =>
-        Rule.custom(requiredForRecommendations('Add a hero image.')),
-    }),
-    defineField({
-      name: 'grade',
-      title: 'Grade',
-      type: 'grade',
-      group: 'tasting',
-    }),
-    crownField(),
-    defineField({
-      name: 'notes',
-      title: 'Review notes',
-      type: 'blockContent',
-      group: 'tasting',
-      validation: (Rule) =>
-        Rule.custom(
-          requiredForNonRecommendations(
-            'Say why you would not recommend this.',
-          ),
-        ),
-    }),
-    defineField({
-      name: 'publishedAt',
-      title: 'Published at',
-      type: 'datetime',
-      group: 'optional',
-      fieldset: 'optionalDetails',
-    }),
-    recommendationStatusField(),
-    orderRankField(type),
-  ]
-}
+const commonFields = (type: string) => [
+  defineField({
+    name: 'heroImage',
+    title: 'Hero image',
+    type: 'imageWithAlt',
+    group: 'photo',
+    validation: (Rule) =>
+      Rule.custom(requiredForRecommendations('Add a hero image.')),
+  }),
+  defineField({
+    name: 'grade',
+    title: 'Grade',
+    type: 'grade',
+    group: 'tasting',
+  }),
+  crownField(),
+  defineField({
+    name: 'notes',
+    title: 'Review notes',
+    type: 'blockContent',
+    group: 'tasting',
+    validation: (Rule) =>
+      Rule.custom(
+        requiredForNonRecommendations('Say why you would not recommend this.'),
+      ),
+  }),
+  defineField({
+    name: 'publishedAt',
+    title: 'Published at',
+    type: 'datetime',
+    group: 'optional',
+    fieldset: 'optionalDetails',
+  }),
+  recommendationStatusField(),
+  orderRankField(type),
+]
 
 export const wingReview = defineType({
   name: 'wingReview',

@@ -26,11 +26,11 @@ type RankedEntryProps = {
  * technology has to hear one sequence, so both render as items of the same
  * <ol> and the layout alone tells them apart.
  */
-export function RankedCollection({
+export const RankedCollection = ({
   collection,
   documents,
   title,
-}: RankedCollectionProps) {
+}: RankedCollectionProps) => {
   // Only a podium card paints an image, so the LCP candidate is the topmost
   // one of those that has one - never a row further down the page.
   const priorityIndex = documents
@@ -73,7 +73,7 @@ export function RankedCollection({
   )
 }
 
-function RankedRow({ collection, document, rank }: RankedEntryProps) {
+const RankedRow = ({ collection, document, rank }: RankedEntryProps) => {
   const date = cardDate(document)
   const grade = cardGrade(document)
   const summary = cardSummary(document)

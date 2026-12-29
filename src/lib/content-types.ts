@@ -24,11 +24,10 @@ export const rankedCollections = [
 
 export type RankedCollection = (typeof rankedCollections)[number]
 
-export function isRankedCollection(
+export const isRankedCollection = (
   collection: CollectionName,
-): collection is RankedCollection {
-  return (rankedCollections as readonly CollectionName[]).includes(collection)
-}
+): collection is RankedCollection =>
+  (rankedCollections as readonly CollectionName[]).includes(collection)
 
 export type SanityImage = {
   alt: string
@@ -88,9 +87,8 @@ export type Grade = (typeof grades)[number]
  * renderer wearing the Grade type. Anything off the list is treated as no
  * grade at all rather than printed as one.
  */
-export function isGrade(value: unknown): value is Grade {
-  return grades.includes(value as Grade)
-}
+export const isGrade = (value: unknown): value is Grade =>
+  grades.includes(value as Grade)
 
 /**
  * Omitted legacy values are recommended. A non-recommendation is a record of

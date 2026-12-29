@@ -5,7 +5,7 @@ import { contentDescription, reviewJsonLd } from './metadata'
 
 const wing = getFixtureCollection('wings')[0]
 
-function ratingFor(grade?: string) {
+const ratingFor = (grade?: string) => {
   const json = reviewJsonLd({ ...wing, grade } as typeof wing, '/wings/x')
   return json ? JSON.parse(json).reviewRating : undefined
 }

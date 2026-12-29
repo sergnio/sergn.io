@@ -22,7 +22,7 @@ const lists = [
 ]
 
 /** Scrolls to the end of the list and returns where the item settles on screen. */
-async function scrollToEnd(page: Page, item: Locator) {
+const scrollToEnd = async (page: Page, item: Locator) => {
   await page.mouse.move(100, 400)
   await page.mouse.wheel(0, 5000)
   await expect.poll(() => scrollTop(page)).toBeGreaterThan(0)

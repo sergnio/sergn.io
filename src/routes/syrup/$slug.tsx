@@ -5,6 +5,8 @@ import { detailHead } from '#/lib/metadata'
 import { heroPhoto } from '#/lib/page-photos'
 import { photosDecoded } from '#/lib/photo-preload'
 
+const SyrupDetail = () => <ContentDetail document={Route.useLoaderData()} />
+
 export const Route = createFileRoute('/syrup/$slug')({
   loader: async ({ location, params, preload }) => {
     const document = await getDocument({
@@ -17,7 +19,3 @@ export const Route = createFileRoute('/syrup/$slug')({
   head: ({ loaderData }) => (loaderData ? detailHead('syrup', loaderData) : {}),
   component: SyrupDetail,
 })
-
-function SyrupDetail() {
-  return <ContentDetail document={Route.useLoaderData()} />
-}

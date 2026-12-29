@@ -11,11 +11,11 @@ type CollectionPageProps = {
   title: string
 }
 
-export function CollectionPage({
+export const CollectionPage = ({
   collection,
   documents,
   title,
-}: CollectionPageProps) {
+}: CollectionPageProps) => {
   const ranked = isRankedCollection(collection)
   const { recommended, notRecommended } = splitByRecommendation(
     collection,

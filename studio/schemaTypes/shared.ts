@@ -3,14 +3,11 @@ import type { ValidationContext } from 'sanity'
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-export function isNotRecommended(context: ValidationContext) {
-  return (
-    (context.document as { recommendationStatus?: string } | undefined)
-      ?.recommendationStatus === 'notRecommended'
-  )
-}
+export const isNotRecommended = (context: ValidationContext) =>
+  (context.document as { recommendationStatus?: string } | undefined)
+    ?.recommendationStatus === 'notRecommended'
 
-function isBlank(value: unknown) {
+const isBlank = (value: unknown) => {
   if (value === undefined || value === null) return true
   if (typeof value === 'string') return value.trim() === ''
   if (Array.isArray(value)) return value.length === 0
@@ -22,18 +19,16 @@ function isBlank(value: unknown) {
  * non-recommendation owes only a title, a slug and the notes saying why, and
  * the fields stay in the schema so a fuller record is still possible.
  */
-export function requiredForRecommendations(message: string) {
-  return (value: unknown, context: ValidationContext) =>
+export const requiredForRecommendations =
+  (message: string) => (value: unknown, context: ValidationContext) =>
     isNotRecommended(context) || !isBlank(value) ? true : message
-}
 
-export function requiredForNonRecommendations(message: string) {
-  return (value: unknown, context: ValidationContext) =>
+export const requiredForNonRecommendations =
+  (message: string) => (value: unknown, context: ValidationContext) =>
     isNotRecommended(context) && isBlank(value) ? message : true
-}
 
-function slugField(source: string) {
-  return defineField({
+const slugField = (source: string) =>
+  defineField({
     name: 'slug',
     title: 'URL slug',
     type: 'slug',
@@ -69,10 +64,9 @@ function slugField(source: string) {
           : 'This slug is already used, now or before, by another document of this type.'
       }),
   })
-}
 
-function previousSlugsField() {
-  return defineField({
+const previousSlugsField = () =>
+  defineField({
     name: 'previousSlugs',
     title: 'Previous URL slugs',
     description:
@@ -83,28 +77,25 @@ function previousSlugsField() {
     hidden: ({ value }) => !(value as string[] | undefined)?.length,
     validation: (Rule) => Rule.unique(),
   })
-}
 
-export function slugFields({
+export const slugFields = ({
   source = 'title',
   ...placement
 }: {
   source?: string
   group?: string
   fieldset?: string
-}) {
-  return [
-    defineField({ ...slugField(source), ...placement }),
-    defineField({ ...previousSlugsField(), ...placement }),
-  ]
-}
+}) => [
+  defineField({ ...slugField(source), ...placement }),
+  defineField({ ...previousSlugsField(), ...placement }),
+]
 
 /** The previous slugs a document should carry once `nextSlug` is published. */
-export function withPreviousSlug(
+export const withPreviousSlug = (
   previousSlugs: string[] | undefined,
   publishedSlug: string | undefined,
   nextSlug: string | undefined,
-) {
+) => {
   const kept = (previousSlugs ?? []).filter((slug) => slug !== nextSlug)
   if (
     !publishedSlug ||
@@ -116,8 +107,8 @@ export function withPreviousSlug(
   return [...kept, publishedSlug]
 }
 
-export function recommendationStatusField() {
-  return defineField({
+export const recommendationStatusField = () =>
+  defineField({
     name: 'recommendationStatus',
     title: 'Recommendation status',
     type: 'string',
@@ -131,7 +122,6 @@ export function recommendationStatusField() {
       ],
     },
   })
-}
 
 export const imageWithAlt = defineType({
   name: 'imageWithAlt',
@@ -261,7 +251,7 @@ export const grade = defineType({
  * How a grade reads in a Studio list row. Only an S+ wears the crown, so a
  * draft mid-edit never previews as a winner validation would reject.
  */
-export function formatGradeBadge(value?: string, isCrowned?: boolean) {
+export const formatGradeBadge = (value?: string, isCrowned?: boolean) => {
   if (isCrowned && value === 'S+') return '👑'
   return value
 }
@@ -271,8 +261,8 @@ export function formatGradeBadge(value?: string, isCrowned?: boolean) {
  * its own: only an S+ can wear it, so the crown picks a winner among the
  * best rather than inventing a grade nothing else can reach.
  */
-export function crownField() {
-  return defineField({
+export const crownField = () =>
+  defineField({
     name: 'isCrowned',
     title: 'King of the category',
     type: 'boolean',
@@ -306,7 +296,6 @@ export function crownField() {
           : `"${rivals[0]}" already wears this category's crown. Take it off that one first.`
       }),
   })
-}
 
 export const blockContent = defineType({
   name: 'blockContent',

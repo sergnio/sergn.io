@@ -4,7 +4,7 @@ import { expect, test } from './tracker-stub'
 // Typeface and color are the requirement here (docs/brand.md), so reading computed style is allowed.
 const firstFamily = /^"?(?<family>[^",]+)/
 
-async function familyOf(locator: Locator) {
+const familyOf = async (locator: Locator) => {
   const fontFamily = await locator.evaluate(
     (element) => getComputedStyle(element).fontFamily,
   )
@@ -12,8 +12,8 @@ async function familyOf(locator: Locator) {
 }
 
 /** WCAG relative luminance of every `rgb()` or `color(srgb)` in a computed style value. */
-function luminances(cssValue: string) {
-  return [
+const luminances = (cssValue: string) =>
+  [
     ...cssValue.matchAll(
       /rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)|color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)/g,
     ),
@@ -32,18 +32,15 @@ function luminances(cssValue: string) {
       alpha: alpha8 ?? alpha,
     }
   })
-}
 
-function contrast(a: number, b: number) {
-  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
-}
+const contrast = (a: number, b: number) =>
+  (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
 
-async function style(locator: Locator, property: string) {
-  return locator.evaluate(
+const style = async (locator: Locator, property: string) =>
+  locator.evaluate(
     (element, name) => getComputedStyle(element).getPropertyValue(name),
     property,
   )
-}
 
 test.describe('Brand typefaces', () => {
   test('a ranked card names its maker in the sans, not the reading serif', async ({

@@ -30,7 +30,7 @@ const markupFor = (collection: CollectionName, documents: ContentDocument[]) =>
   )
 
 /** The markup of one list, so a title can be placed in the right section. */
-function listMarkup(markup: string, label: string) {
+const listMarkup = (markup: string, label: string) => {
   const start = markup.indexOf(`aria-label="${label}"`)
   expect(start).toBeGreaterThan(-1)
   const end = markup.indexOf('</ol>', start)

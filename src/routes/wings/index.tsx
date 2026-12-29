@@ -5,6 +5,8 @@ import { firstScreenListPhotos } from '#/lib/page-photos'
 import { photosDecoded } from '#/lib/photo-preload'
 import { collectionScripts, collectionTitles, pageHead } from '#/lib/metadata'
 
+const WingsIndex = () => <WingsPage wings={Route.useLoaderData()} />
+
 export const Route = createFileRoute('/wings/')({
   loader: async ({ location, preload }) => {
     const documents = await getCollection({ data: { collection: 'wings' } })
@@ -25,7 +27,3 @@ export const Route = createFileRoute('/wings/')({
   }),
   component: WingsIndex,
 })
-
-function WingsIndex() {
-  return <WingsPage wings={Route.useLoaderData()} />
-}

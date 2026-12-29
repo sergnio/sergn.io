@@ -5,7 +5,7 @@ import { expect, test } from './tracker-stub'
  * The "3 of 4" a screen reader says on a list item. ARIA snapshots leave out
  * list positions, so read aria-posinset/setsize and fall back to DOM order.
  */
-async function announcedPositions(list: Locator) {
+const announcedPositions = async (list: Locator) => {
   const items = await list.getByRole('listitem').all()
   return Promise.all(
     items.map(async (item, index) => {

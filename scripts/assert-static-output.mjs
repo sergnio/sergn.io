@@ -6,7 +6,7 @@ const outputDirectory = path.join(process.cwd(), 'dist', 'client')
 const contentSource = process.env.VITE_CONTENT_SOURCE ?? 'sanity'
 const collections = ['coffee', 'wings', 'na-beers', 'reubens', 'syrup', 'blog']
 
-async function requireFile(relativePath) {
+const requireFile = async (relativePath) => {
   try {
     await access(path.join(outputDirectory, relativePath))
   } catch {
@@ -14,7 +14,7 @@ async function requireFile(relativePath) {
   }
 }
 
-async function detailLinks(collection) {
+const detailLinks = async (collection) => {
   const indexPath = path.join(outputDirectory, collection, 'index.html')
   const html = await readFile(indexPath, 'utf8')
   const matcher = new RegExp(`href="/${collection}/([^"/?#]+)"`, 'g')
@@ -104,7 +104,7 @@ const pngSignature = Buffer.from([
 // Reads the dimensions out of a PNG's IHDR chunk, which always starts at byte
 // 8, so an image regenerated at the wrong size fails the build rather than
 // shipping cropped or blurry.
-async function pngDimensions(relativePath) {
+const pngDimensions = async (relativePath) => {
   await requireFile(relativePath)
   const png = await readFile(path.join(outputDirectory, relativePath))
   if (!png.subarray(0, 8).equals(pngSignature)) {
@@ -113,7 +113,7 @@ async function pngDimensions(relativePath) {
   return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) }
 }
 
-async function requirePngSize(relativePath, width, height, reason) {
+const requirePngSize = async (relativePath, width, height, reason) => {
   const actual = await pngDimensions(relativePath)
   if (actual.width !== width || actual.height !== height) {
     throw new Error(
@@ -193,7 +193,7 @@ if (!/<h1[^>]*>/.test(home)) {
 // a page outline that skips a level (h1 -> h3) misleads anyone navigating by
 // heading, and a <time> without a datetime attribute is not machine readable
 // by assistive tech or crawlers, since the visible text is a localised string.
-async function prerenderedPages(directory = outputDirectory) {
+const prerenderedPages = async (directory = outputDirectory) => {
   const entries = await readdir(directory, { withFileTypes: true })
   const pages = []
   for (const entry of entries) {
@@ -689,7 +689,7 @@ for (const pagePath of await prerenderedPages()) {
 const initialPayloadBudgetBytes = 140 * 1024
 
 const gzippedAssetSize = new Map()
-async function gzippedSize(reference, page) {
+const gzippedSize = async (reference, page) => {
   if (!gzippedAssetSize.has(reference)) {
     let contents
     try {
@@ -871,8 +871,8 @@ if (contentSource === 'sanity') {
 // A JSON-LD block that throws on parse, or a breadcrumb whose last item is not
 // the page it sits on, is silently ignored by crawlers and shows up nowhere in
 // the rendered page, so nothing but a build check catches it.
-function jsonLdBlocks(html, page) {
-  return [
+const jsonLdBlocks = (html, page) =>
+  [
     ...html.matchAll(
       /<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g,
     ),
@@ -885,9 +885,8 @@ function jsonLdBlocks(html, page) {
       )
     }
   })
-}
 
-function breadcrumbTrail(blocks, page) {
+const breadcrumbTrail = (blocks, page) => {
   const breadcrumb = blocks.find((block) => block['@type'] === 'BreadcrumbList')
   if (!breadcrumb) {
     throw new Error(`Prerendered ${page} is missing BreadcrumbList JSON-LD.`)

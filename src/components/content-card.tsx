@@ -26,13 +26,13 @@ const labels: Record<CollectionName, string> = {
   blog: 'Random thoughts',
 }
 
-export function ContentCard({
+export const ContentCard = ({
   collection,
   document,
   headingLevel = 3,
   priority = false,
   rank,
-}: ContentCardProps) {
+}: ContentCardProps) => {
   const Heading = `h${headingLevel}` as const
   const date = cardDate(document)
   const grade = cardGrade(document)

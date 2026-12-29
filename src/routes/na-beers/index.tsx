@@ -5,6 +5,14 @@ import { firstScreenListPhotos } from '#/lib/page-photos'
 import { photosDecoded } from '#/lib/photo-preload'
 import { collectionScripts, collectionTitles, pageHead } from '#/lib/metadata'
 
+const NaBeersIndex = () => (
+  <CollectionPage
+    collection="na-beers"
+    documents={Route.useLoaderData()}
+    title="N/A Beers"
+  />
+)
+
 export const Route = createFileRoute('/na-beers/')({
   loader: async ({ location, preload }) => {
     const documents = await getCollection({ data: { collection: 'na-beers' } })
@@ -25,13 +33,3 @@ export const Route = createFileRoute('/na-beers/')({
   }),
   component: NaBeersIndex,
 })
-
-function NaBeersIndex() {
-  return (
-    <CollectionPage
-      collection="na-beers"
-      documents={Route.useLoaderData()}
-      title="N/A Beers"
-    />
-  )
-}

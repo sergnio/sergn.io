@@ -5,6 +5,14 @@ import { firstScreenListPhotos } from '#/lib/page-photos'
 import { photosDecoded } from '#/lib/photo-preload'
 import { collectionScripts, collectionTitles, pageHead } from '#/lib/metadata'
 
+const SyrupIndex = () => (
+  <CollectionPage
+    collection="syrup"
+    documents={Route.useLoaderData()}
+    title="Maple syrup"
+  />
+)
+
 export const Route = createFileRoute('/syrup/')({
   loader: async ({ location, preload }) => {
     const documents = await getCollection({ data: { collection: 'syrup' } })
@@ -26,13 +34,3 @@ export const Route = createFileRoute('/syrup/')({
   }),
   component: SyrupIndex,
 })
-
-function SyrupIndex() {
-  return (
-    <CollectionPage
-      collection="syrup"
-      documents={Route.useLoaderData()}
-      title="Maple syrup"
-    />
-  )
-}

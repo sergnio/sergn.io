@@ -26,7 +26,7 @@ vi.stubGlobal(
 
 afterEach(cleanup)
 
-async function renderWingsPage(wings: WingReview[]) {
+const renderWingsPage = async (wings: WingReview[]) => {
   const rootRoute = createRootRoute()
   const routeTree = rootRoute.addChildren([
     createRoute({

@@ -1,14 +1,14 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './tracker-stub'
 
-async function jsonLdBlocks(page: Page) {
+const jsonLdBlocks = async (page: Page) => {
   const blocks = await page
     .locator('script[type="application/ld+json"]')
     .allTextContents()
   return blocks.map((block) => JSON.parse(block))
 }
 
-async function articleJsonLd(page: Page) {
+const articleJsonLd = async (page: Page) => {
   const blocks = await jsonLdBlocks(page)
   return blocks.find((block) => block['@type'] === 'Article')
 }

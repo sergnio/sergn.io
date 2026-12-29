@@ -24,7 +24,7 @@ type BrewRecipeValue = {
   notes?: string
 }
 
-export function validateBrewRecipe(value: BrewRecipeValue | undefined) {
+export const validateBrewRecipe = (value: BrewRecipeValue | undefined) => {
   if (!value?.method) return 'Choose a brew method.'
   if (value.method === 'Other' && !value.methodOther?.trim()) {
     return 'Describe the other brew method.'
@@ -80,11 +80,8 @@ const drinksWithoutMilk = new Set<string | undefined>([
   'Americano',
 ])
 
-function isMilkDrink(recipe: unknown) {
-  return !drinksWithoutMilk.has(
-    (recipe as { drink?: string } | undefined)?.drink,
-  )
-}
+const isMilkDrink = (recipe: unknown) =>
+  !drinksWithoutMilk.has((recipe as { drink?: string } | undefined)?.drink)
 
 const grinder = defineType({
   name: 'grinder',

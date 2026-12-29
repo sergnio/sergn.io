@@ -4,7 +4,7 @@ import { getSanityBuildConfig, usesFixtureContent } from './client'
 
 export const imageWidths = [400, 800, 1200] as const
 
-export function imageUrl(image: SanityImage | undefined, width: number) {
+export const imageUrl = (image: SanityImage | undefined, width: number) => {
   if (!image?.asset) return undefined
 
   if (usesFixtureContent() && image.asset.url) {
@@ -21,7 +21,7 @@ export function imageUrl(image: SanityImage | undefined, width: number) {
   return builder.image(image).width(width).fit('max').auto('format').url()
 }
 
-export function imageSrcSet(image: SanityImage | undefined) {
+export const imageSrcSet = (image: SanityImage | undefined) => {
   if (!image) return undefined
 
   return imageWidths
@@ -33,6 +33,5 @@ export function imageSrcSet(image: SanityImage | undefined) {
     .join(', ')
 }
 
-export function imageDimensions(image: SanityImage | undefined) {
-  return image?.asset?.metadata?.dimensions
-}
+export const imageDimensions = (image: SanityImage | undefined) =>
+  image?.asset?.metadata?.dimensions

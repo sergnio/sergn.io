@@ -10,7 +10,7 @@ const navigation = [
   { to: '/blog', label: 'Random thoughts' },
 ] as const
 
-export function SiteHeader() {
+export const SiteHeader = () => {
   const [open, setOpen] = useState(false)
   const menuId = useId()
   const location = useLocation()
@@ -20,7 +20,7 @@ export function SiteHeader() {
   }, [location.pathname])
 
   useEffect(() => {
-    function closeOnEscape(event: KeyboardEvent) {
+    const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false)
     }
 

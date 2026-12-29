@@ -1,7 +1,7 @@
 import type { Locator } from '@playwright/test'
 import { expect, test } from './tracker-stub'
 
-async function bounds(locator: Locator) {
+const bounds = async (locator: Locator) => {
   await expect(locator).toBeVisible()
   return locator.evaluate((element) => {
     const { top, right, bottom, left, width } = element.getBoundingClientRect()

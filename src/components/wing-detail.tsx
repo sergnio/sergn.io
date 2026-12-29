@@ -15,7 +15,12 @@ import { WingCrown } from './wing-crown'
 const footnoteId = 'wing-footnote'
 
 /** One wing, per the agreed mockup for #96 (wing-combined.html). */
-export function WingDetail({ wing, rank, listLength, siblings }: WingPageData) {
+export const WingDetail = ({
+  wing,
+  rank,
+  listLength,
+  siblings,
+}: WingPageData) => {
   const place = wing.location
   const name = wingName(wing) || wing.title
   const isAsterisked = wing.mainListRole === 'bestNonBuffalo' && rank
@@ -85,7 +90,7 @@ export function WingDetail({ wing, rank, listLength, siblings }: WingPageData) {
   )
 }
 
-function WingFacts({
+const WingFacts = ({
   wing,
   rank,
   listLength,
@@ -95,7 +100,7 @@ function WingFacts({
   rank?: number
   listLength: number
   isAsterisked: boolean
-}) {
+}) => {
   const grade = isGrade(wing.grade) ? wing.grade : undefined
   const visitCount = wing.location.visitCount
   const hasStats = Boolean(visitCount || rank)
@@ -143,7 +148,7 @@ function WingFacts({
   )
 }
 
-function WingSibling({ wing, rank }: WingStanding) {
+const WingSibling = ({ wing, rank }: WingStanding) => {
   const grade = isGrade(wing.grade) ? wing.grade : undefined
   const thumbnail = imageUrl(wing.heroImage, wingThumbnailWidth)
 
@@ -184,7 +189,13 @@ function WingSibling({ wing, rank }: WingStanding) {
 }
 
 /** Links the street address to a map search; a place without one shows only its city. */
-function PlaceAddress({ address, city }: { address?: string; city: string }) {
+const PlaceAddress = ({
+  address,
+  city,
+}: {
+  address?: string
+  city: string
+}) => {
   if (!address) return <>{city}</>
   const query = `${address}, ${city}`
   return (
@@ -200,7 +211,7 @@ function PlaceAddress({ address, city }: { address?: string; city: string }) {
   )
 }
 
-function siblingTag(wing: WingReview, rank?: number) {
+const siblingTag = (wing: WingReview, rank?: number) => {
   if (rank) return `#${rank} on the list`
   if (wing.recommendationStatus === 'notRecommended') return 'Not recommended'
   return 'Not buffalo'

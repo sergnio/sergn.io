@@ -18,7 +18,7 @@ import { WingCrown } from './wing-crown'
 
 const footnoteId = 'footnote-non-buffalo'
 
-export function WingsPage({ wings }: { wings: WingReview[] }) {
+export const WingsPage = ({ wings }: { wings: WingReview[] }) => {
   const entries = mainList(wings)
   const tiersRef = useStuckTierHeads()
   const nonBuffalo = entries.filter(
@@ -129,7 +129,7 @@ export function WingsPage({ wings }: { wings: WingReview[] }) {
   )
 }
 
-function WingTop({
+const WingTop = ({
   entry: { wing, rank },
   listLength,
   priority,
@@ -137,67 +137,63 @@ function WingTop({
   entry: MainListEntry
   listLength: number
   priority: boolean
-}) {
-  return (
-    <li
-      {...rankPosition(rank, listLength)}
-      className={rank === 1 ? 'wing-top wing-top--first' : 'wing-top'}
-    >
-      <article>
-        {wing.heroImage?.asset ? (
-          <ContentImage
-            image={wing.heroImage}
-            priority={priority}
-            sizes={photoSizes.wingTop(rank)}
-          />
-        ) : (
-          <NoPhoto decorative />
-        )}
-        <div className="wing-top__body">
-          <span aria-hidden="true" className="wing-top__rank">
-            {rank === 1 ? <WingCrown /> : rank}
-          </span>
-          <WingGrade className="wing-top__grade" wing={wing} />
-          <h3>
-            <WingLink wing={wing} />
-          </h3>
-          <WingType className="wing-top__wing" wing={wing} />
-          <p className="wing-top__meta">
-            {formatVisits(wing.location.visitCount)} ·{' '}
-            <time dateTime={wing.visitedAt}>{formatDate(wing.visitedAt)}</time>
-          </p>
-        </div>
-      </article>
-    </li>
-  )
-}
+}) => (
+  <li
+    {...rankPosition(rank, listLength)}
+    className={rank === 1 ? 'wing-top wing-top--first' : 'wing-top'}
+  >
+    <article>
+      {wing.heroImage?.asset ? (
+        <ContentImage
+          image={wing.heroImage}
+          priority={priority}
+          sizes={photoSizes.wingTop(rank)}
+        />
+      ) : (
+        <NoPhoto decorative />
+      )}
+      <div className="wing-top__body">
+        <span aria-hidden="true" className="wing-top__rank">
+          {rank === 1 ? <WingCrown /> : rank}
+        </span>
+        <WingGrade className="wing-top__grade" wing={wing} />
+        <h3>
+          <WingLink wing={wing} />
+        </h3>
+        <WingType className="wing-top__wing" wing={wing} />
+        <p className="wing-top__meta">
+          {formatVisits(wing.location.visitCount)} ·{' '}
+          <time dateTime={wing.visitedAt}>{formatDate(wing.visitedAt)}</time>
+        </p>
+      </div>
+    </article>
+  </li>
+)
 
-function WingLine({
+const WingLine = ({
   entry: { wing, rank },
   listLength,
 }: {
   entry: MainListEntry
   listLength: number
-}) {
-  return (
-    <li {...rankPosition(rank, listLength)} className="wing-line">
-      <span aria-hidden="true" className="wing-line__rank">
-        {rank}
-      </span>
-      <div className="wing-line__name">
-        <h3>
-          <WingLink wing={wing} />
-        </h3>
-        <WingType className="wing-line__wing" wing={wing} />
-      </div>
-      <span className="wing-line__leader" />
-      <WingGrade className="wing-line__grade" wing={wing} />
-    </li>
-  )
-}
+}) => (
+  <li {...rankPosition(rank, listLength)} className="wing-line">
+    <span aria-hidden="true" className="wing-line__rank">
+      {rank}
+    </span>
+    <div className="wing-line__name">
+      <h3>
+        <WingLink wing={wing} />
+      </h3>
+      <WingType className="wing-line__wing" wing={wing} />
+    </div>
+    <span className="wing-line__leader" />
+    <WingGrade className="wing-line__grade" wing={wing} />
+  </li>
+)
 
 /** Marks a tier head pinned to the top, so it frosts only over the rows. */
-function useStuckTierHeads() {
+const useStuckTierHeads = () => {
   const tiersRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -226,60 +222,55 @@ function useStuckTierHeads() {
 }
 
 /** Screen readers count items per <ol> and ignore start, so state the rank. */
-function rankPosition(rank: number, listLength: number) {
-  return { 'aria-posinset': rank, 'aria-setsize': listLength }
-}
+const rankPosition = (rank: number, listLength: number) => ({
+  'aria-posinset': rank,
+  'aria-setsize': listLength,
+})
 
-function WingLink({ wing }: { wing: WingReview }) {
-  return (
-    <Link
-      className="wing-stretch"
-      params={{ slug: wing.slug }}
-      state={openedFromList('wings')}
-      to="/wings/$slug"
-    >
-      {wing.location.name}
-    </Link>
-  )
-}
+const WingLink = ({ wing }: { wing: WingReview }) => (
+  <Link
+    className="wing-stretch"
+    params={{ slug: wing.slug }}
+    state={openedFromList('wings')}
+    to="/wings/$slug"
+  >
+    {wing.location.name}
+  </Link>
+)
 
-function WingType({
+const WingType = ({
   className,
   wing,
 }: {
   className: string
   wing: WingReview
-}) {
-  return (
-    <p className={className}>
-      {wingName(wing)}
-      {wing.mainListRole === 'bestNonBuffalo' ? (
-        <a
-          aria-label="Not buffalo, see footnote"
-          className="wing-asterisk"
-          href={`#${footnoteId}`}
-        >
-          *
-        </a>
-      ) : null}
-    </p>
-  )
-}
+}) => (
+  <p className={className}>
+    {wingName(wing)}
+    {wing.mainListRole === 'bestNonBuffalo' ? (
+      <a
+        aria-label="Not buffalo, see footnote"
+        className="wing-asterisk"
+        href={`#${footnoteId}`}
+      >
+        *
+      </a>
+    ) : null}
+  </p>
+)
 
-function WingGrade({
+const WingGrade = ({
   className,
   wing,
 }: {
   className: string
   wing: WingReview
-}) {
-  return (
-    <span className={className}>
-      <span className="visually-hidden">{`Grade: ${wing.grade}`}</span>
-      <span aria-hidden="true">
-        {tierLetter(wing)}
-        <span className="wing-grade__mod">{wing.grade?.slice(1)}</span>
-      </span>
+}) => (
+  <span className={className}>
+    <span className="visually-hidden">{`Grade: ${wing.grade}`}</span>
+    <span aria-hidden="true">
+      {tierLetter(wing)}
+      <span className="wing-grade__mod">{wing.grade?.slice(1)}</span>
     </span>
-  )
-}
+  </span>
+)

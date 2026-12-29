@@ -22,24 +22,24 @@ export const wingThumbnailWidth = 200
 
 export type PagePhoto = { src: string; srcSet?: string; sizes?: string }
 
-function responsivePhoto(
+const responsivePhoto = (
   image: SanityImage | undefined,
   sizes: string,
-): PagePhoto | undefined {
+): PagePhoto | undefined => {
   const src = imageUrl(image, 800)
   return src ? { src, srcSet: imageSrcSet(image), sizes } : undefined
 }
 
-function thumbnailPhoto(image: SanityImage | undefined) {
+const thumbnailPhoto = (image: SanityImage | undefined) => {
   const src = imageUrl(image, wingThumbnailWidth)
   return src ? { src } : undefined
 }
 
 /** The photos a collection's list page shows, top of the page first. */
-export function listPhotos(
+export const listPhotos = (
   collection: CollectionName,
   documents: ContentDocument[],
-): (PagePhoto | undefined)[] {
+): (PagePhoto | undefined)[] => {
   if (collection === 'wings') {
     return mainList(documents as WingReview[])
       .filter(({ rank }) => rank <= podiumSize)
@@ -54,25 +54,22 @@ export function listPhotos(
 }
 
 /** The list photos a phone shows before any scrolling. */
-export function firstScreenListPhotos(
+export const firstScreenListPhotos = (
   collection: CollectionName,
   documents: ContentDocument[],
-) {
-  return listPhotos(collection, documents).slice(0, 3)
-}
+) => listPhotos(collection, documents).slice(0, 3)
 
 /** The large photo a detail page opens on. */
-export function heroPhoto(document: ContentDocument) {
-  return document._type === 'wingReview'
+export const heroPhoto = (document: ContentDocument) =>
+  document._type === 'wingReview'
     ? responsivePhoto(document.heroImage, photoSizes.wingHero)
     : responsivePhoto(cardImage(document), photoSizes.detailHero)
-}
 
 /** The photos at the top of each of a collection's detail pages. */
-export function detailPhotos(
+export const detailPhotos = (
   collection: CollectionName,
   documents: ContentDocument[],
-): (PagePhoto | undefined)[] {
+): (PagePhoto | undefined)[] => {
   if (collection === 'wings') {
     const wings = documents as WingReview[]
     return wings.flatMap((wing) => [

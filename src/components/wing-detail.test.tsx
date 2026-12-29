@@ -18,7 +18,7 @@ const wings = getFixtureCollection('wings')
 
 afterEach(cleanup)
 
-async function renderWing(slug: string, collection: WingReview[] = wings) {
+const renderWing = async (slug: string, collection: WingReview[] = wings) => {
   const page = wingPageData(collection, slug)
   if (!page) throw new Error(`No wing fixture for ${slug}`)
 
@@ -43,9 +43,8 @@ async function renderWing(slug: string, collection: WingReview[] = wings) {
   await screen.findByRole('heading', { level: 1 })
 }
 
-function withSwap(slug: string, swap: (wing: WingReview) => WingReview) {
-  return wings.map((wing) => (wing.slug === slug ? swap(wing) : wing))
-}
+const withSwap = (slug: string, swap: (wing: WingReview) => WingReview) =>
+  wings.map((wing) => (wing.slug === slug ? swap(wing) : wing))
 
 describe('the wing page', () => {
   it('names the wing under a Wings / place breadcrumb', async () => {

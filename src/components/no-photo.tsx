@@ -1,12 +1,12 @@
 /** The "No photo yet" drumette from the design's placeholder-spec.md. */
 // `decorative` hides it where the card around it already names the wing.
-export function NoPhoto({
+export const NoPhoto = ({
   className,
   decorative = false,
 }: {
   className?: string
   decorative?: boolean
-}) {
+}) => {
   const a11y = decorative
     ? { 'aria-hidden': true }
     : { 'aria-label': 'No photo yet', role: 'img' }

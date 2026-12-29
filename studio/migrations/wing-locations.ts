@@ -64,21 +64,19 @@ const client = getCliClient({ apiVersion: '2025-05-01' }).withConfig({
   perspective: 'raw',
 })
 
-function slugify(name: string) {
-  return name
+const slugify = (name: string) =>
+  name
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/['’]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
-}
 
-function present(value: string | undefined | null) {
-  return value?.trim() ? value.trim() : undefined
-}
+const present = (value: string | undefined | null) =>
+  value?.trim() ? value.trim() : undefined
 
-async function link() {
+const link = async () => {
   const wings = await client.fetch<OldWing[]>(
     '*[_type == "wingReview" && !(_id in path("versions.**"))] | order(_id) {_id, _rev, title, venue, visitCount, location}',
   )
@@ -165,7 +163,7 @@ async function link() {
   return { transaction, problems, changes: locations.length }
 }
 
-async function unsetWingVenue() {
+const unsetWingVenue = async () => {
   const wings = await client.fetch<OldWing[]>(
     '*[_type == "wingReview" && !(_id in path("versions.**"))] | order(_id) {_id, _rev, title, venue, visitCount, location}',
   )
