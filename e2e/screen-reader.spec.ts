@@ -116,7 +116,7 @@ test.describe('what screen readers announce', () => {
       )
 
       expect(text).toContain('A+')
-      expect(text).not.toMatch(/Grade: ([A-FS][+-]?)\1/)
+      expect(text).not.toMatch(/Grade:? ([A-FS][+-]?)\1/)
     })
 
     test('the non-buffalo asterisk is a labelled link to its footnote', async ({
