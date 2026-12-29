@@ -55,6 +55,79 @@ describe('grades as search-engine stars', () => {
   })
 })
 
+describe('the dish a review rates', () => {
+  const reuben = getFixtureCollection('reubens')[0]
+  const cornerBar = {
+    ...wing,
+    title: 'The Corner Bar Buffalo',
+    location: {
+      ...wing.location,
+      name: 'The Corner Bar',
+      city: 'Columbus',
+      url: 'https://cornerbar.example.com',
+    },
+  }
+
+  function reviewedDish(document: ContentDocument) {
+    const json = reviewJsonLd({ ...document, grade: 'A' } as typeof wing, '/x')
+    if (!json) throw new Error('expected a Review')
+    return JSON.parse(json).itemReviewed
+  }
+
+  it('names the wing flavor and says which restaurant in which city serves it', () => {
+    expect(reviewedDish(cornerBar)).toEqual({
+      '@type': 'MenuItem',
+      name: 'Buffalo at The Corner Bar',
+      offers: {
+        '@type': 'Offer',
+        offeredBy: {
+          '@type': 'Restaurant',
+          name: 'The Corner Bar',
+          address: { '@type': 'PostalAddress', addressLocality: 'Columbus' },
+          sameAs: 'https://cornerbar.example.com',
+        },
+      },
+    })
+  })
+
+  it('falls back to the title for a wing with no flavor of its own', () => {
+    const unnamed = { ...cornerBar, title: 'The Corner Bar', order: undefined }
+
+    expect(reviewedDish(unnamed).name).toBe('The Corner Bar at The Corner Bar')
+  })
+
+  it('names a reuben and its restaurant without inventing a city or link', () => {
+    const document = {
+      ...reuben,
+      title: 'Classic Reuben',
+      restaurant: 'Fifth Street Deli',
+      location: undefined,
+    }
+
+    expect(reviewedDish(document)).toEqual({
+      '@type': 'MenuItem',
+      name: 'Classic Reuben at Fifth Street Deli',
+      offers: {
+        '@type': 'Offer',
+        offeredBy: { '@type': 'Restaurant', name: 'Fifth Street Deli' },
+      },
+    })
+  })
+
+  it('names only the sandwich when a reuben has no restaurant', () => {
+    const document = {
+      ...reuben,
+      title: 'Classic Reuben',
+      restaurant: undefined,
+    }
+
+    expect(reviewedDish(document)).toEqual({
+      '@type': 'MenuItem',
+      name: 'Classic Reuben',
+    })
+  })
+})
+
 describe('link previews', () => {
   it('describes a syrup by what is in the bottle, not by its letter', () => {
     const syrup = getFixtureCollection('syrup')[0]
