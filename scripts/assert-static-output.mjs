@@ -1,6 +1,7 @@
 import { access, readdir, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { gzipSync } from 'node:zlib'
+import { assertRatingMatchesGrade } from './review-rating.mjs'
 import { visibleGrade } from './visible-grade.mjs'
 
 const outputDirectory = path.join(process.cwd(), 'dist', 'client')
@@ -1038,9 +1039,7 @@ for (const item of feedItems) {
 // Each detail page's structured data must match the grade and dates it prints
 // (docs/aeo.md, C4, C6, C8).
 const ownContentDates = new Map()
-const starsByShownGrade = new Map()
 let printedLadder
-let ratingBounds
 
 for (const facts of pageFacts) {
   const segments = facts.page.split('/')
@@ -1089,30 +1088,12 @@ for (const facts of pageFacts) {
       )
     }
 
-    const { ratingValue, bestRating, worstRating } = review.reviewRating ?? {}
-    const bounds = `${bestRating}/${worstRating}`
-    if (ratingBounds && ratingBounds !== bounds) {
-      throw new Error(
-        `Prerendered ${facts.page} rates on a ${bounds} scale, but other reviews use ${ratingBounds}.`,
-      )
-    }
-    ratingBounds = bounds
-    if (
-      typeof ratingValue !== 'number' ||
-      ratingValue > bestRating ||
-      ratingValue < worstRating
-    ) {
-      throw new Error(
-        `Prerendered ${facts.page} rates grade ${shownGrade} as ${ratingValue}, outside ${worstRating}-${bestRating}.`,
-      )
-    }
-    const earlier = starsByShownGrade.get(shownGrade)
-    if (earlier && earlier.value !== ratingValue) {
-      throw new Error(
-        `Grade ${shownGrade} is ${ratingValue} stars on ${facts.page} but ${earlier.value} on ${earlier.page}; one grade must always mean one rating.`,
-      )
-    }
-    starsByShownGrade.set(shownGrade, { value: ratingValue, page: facts.page })
+    assertRatingMatchesGrade({
+      rating: review.reviewRating,
+      grade: shownGrade,
+      ladder,
+      page: facts.page,
+    })
   }
 
   if (dated?.datePublished) {
@@ -1150,35 +1131,6 @@ for (const facts of pageFacts) {
     throw new Error(
       `Prerendered ${facts.page} has a dateModified with no datePublished.`,
     )
-  }
-}
-
-// Stars must fall as the printed ladder falls, and its ends must be the ends of
-// the advertised range.
-if (printedLadder) {
-  const rated = printedLadder.filter((grade) => starsByShownGrade.has(grade))
-  rated.forEach((grade, index) => {
-    const next = rated[index + 1]
-    if (
-      next &&
-      starsByShownGrade.get(grade).value <= starsByShownGrade.get(next).value
-    ) {
-      throw new Error(
-        `Grade ${grade} is printed above ${next} but earns ${starsByShownGrade.get(grade).value} stars to its ${starsByShownGrade.get(next).value}.`,
-      )
-    }
-  })
-  const [best, worst] = ratingBounds.split('/').map(Number)
-  for (const [grade, bound] of [
-    [printedLadder[0], best],
-    [printedLadder.at(-1), worst],
-  ]) {
-    const stars = starsByShownGrade.get(grade)
-    if (stars && stars.value !== bound) {
-      throw new Error(
-        `Grade ${grade} ends the printed scale but is ${stars.value} stars on ${stars.page}, not ${bound}.`,
-      )
-    }
   }
 }
 
