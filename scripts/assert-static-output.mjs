@@ -21,13 +21,18 @@ const requireFile = async (relativePath) => {
   }
 }
 
+// Pages that sit beside a collection's entries but are not one of them, so an
+// index linking only to these still counts as linking to no detail route.
+// wingRulesSlug in src/lib/wings.ts names the wings one.
+const pagesBesideEntries = { wings: ['how-we-rank'] }
+
 const detailLinks = async (collection) => {
   const indexPath = path.join(outputDirectory, collection, 'index.html')
   const html = await readFile(indexPath, 'utf8')
   const matcher = new RegExp(`href="/${collection}/([^"/?#]+)"`, 'g')
-  return [...html.matchAll(matcher)].map((match) =>
-    decodeURIComponent(match[1]),
-  )
+  return [...html.matchAll(matcher)]
+    .map((match) => decodeURIComponent(match[1]))
+    .filter((slug) => !pagesBesideEntries[collection]?.includes(slug))
 }
 
 await Promise.all([
