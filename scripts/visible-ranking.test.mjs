@@ -6,11 +6,13 @@ const read = (html, collection) =>
   visibleRanking(visiblePage(html), collection, `${collection}/index.html`)
 
 const coffee = (slug, attributes = '') =>
-  `<li ${attributes}><a href="/coffee/${slug}">${slug}</a></li>`
+  `<li ${attributes}><h3><a href="/coffee/${slug}">${slug}</a></h3></li>`
+const podiumCard = ({ image, title }) =>
+  `<li><a aria-hidden="true" href="${image}"></a><h2><a href="${title}">Title</a></h2></li>`
 const coffees = (...rows) =>
   `<ol aria-label="Coffee, ranked best to worst">${rows.join('')}</ol>`
 const wing = (position, slug, attributes = '') =>
-  `<li aria-posinset="${position}" ${attributes}><a href="/wings/${slug}">${slug}</a></li>`
+  `<li aria-posinset="${position}" ${attributes}><h3><a href="/wings/${slug}">${slug}</a></h3></li>`
 
 describe('the ranking a page shows', () => {
   it('reads an ordered list from the top', () => {
@@ -44,9 +46,36 @@ describe('the ranking a page shows', () => {
     expect(() => read(html, 'wings')).toThrow(/skips from #0 to #2/)
   })
 
-  it('rejects a row whose only link is hidden', () => {
-    const html = coffees('<li><a href="/coffee/best" hidden>best</a></li>')
+  it('reads a card whose image and title open the same entry', () => {
+    const card = podiumCard({ image: '/coffee/best', title: '/coffee/best' })
 
-    expect(() => read(html, 'coffee')).toThrow(/#1 links nowhere/)
+    expect(read(coffees(card), 'coffee')).toEqual(['/coffee/best'])
+  })
+
+  it.each([
+    ['another entry', '/coffee/next'],
+    ['another collection', '/wings/best'],
+  ])('rejects a card whose title opens %s than its image', (_, title) => {
+    const card = podiumCard({ image: '/coffee/best', title })
+
+    expect(() => read(coffees(card), 'coffee')).toThrow(
+      `title opens ${title}, but another link in its row opens /coffee/best`,
+    )
+  })
+
+  it('rejects a card only its image links from', () => {
+    const html = coffees(
+      '<li><a aria-hidden="true" href="/coffee/best"></a><h2>Best</h2></li>',
+    )
+
+    expect(() => read(html, 'coffee')).toThrow(/#1 title links nowhere/)
+  })
+
+  it('rejects a row whose only link is hidden', () => {
+    const html = coffees(
+      '<li><h3><a href="/coffee/best" hidden>best</a></h3></li>',
+    )
+
+    expect(() => read(html, 'coffee')).toThrow(/#1 title links nowhere/)
   })
 })
