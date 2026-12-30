@@ -100,7 +100,7 @@ const facts = (document: DetailDocument): Fact[] => {
     const { other, ...namedDetails } = document.orderDetails ?? {}
 
     return [
-      { label: 'Restaurant', value: document.restaurant },
+      { label: 'Restaurant', value: restaurantValue(document) },
       { label: 'Where', value: placeValue(document.location) },
       { label: 'Visits', value: formatVisits(document.visitCount) },
       ...Object.entries(namedDetails).map(([label, value]) => ({
@@ -161,6 +161,10 @@ const gradeFact = (document: GradedDocument): Fact => ({
     </GradeValue>
   ) : undefined,
 })
+
+/** Marked so the build can check the Review names the same restaurant. */
+const restaurantValue = ({ restaurant }: ReubenReview) =>
+  restaurant?.trim() ? <span data-restaurant="">{restaurant}</span> : undefined
 
 /** A place, linked to whatever the Studio recorded as its site. */
 const placeValue = (location: ReubenReview['location']) => {
