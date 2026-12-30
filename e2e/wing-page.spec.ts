@@ -85,3 +85,23 @@ test('the address opens OpenStreetMap directions in a new tab, cut off from the 
   // No locator can see window.opener, the point of rel="noopener".
   expect(await tab.evaluate(() => window.opener)).toBeNull()
 })
+
+test('a reader opens how wings are ranked from under the list and comes back', async ({
+  page,
+}) => {
+  await page.goto('/wings')
+  await page.getByRole('link', { name: 'How wings are ranked' }).click()
+
+  await expect(page).toHaveURL(/\/wings\/how-we-rank$/)
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'How wings are ranked' }),
+  ).toBeVisible()
+
+  await page
+    .getByRole('navigation', { name: 'Breadcrumb' })
+    .getByRole('link', { name: 'Wings' })
+    .click()
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Wings' }),
+  ).toBeVisible()
+})

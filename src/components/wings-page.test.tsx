@@ -217,4 +217,31 @@ describe('the wings page', () => {
       screen.queryByRole('link', { name: 'Not buffalo, see footnote' }),
     ).toBeNull()
   })
+
+  describe('the link to how wings are ranked', () => {
+    const rulesLink = () =>
+      screen.getByRole('link', { name: 'How wings are ranked' })
+
+    it('opens the rules page from under the list', async () => {
+      await renderWings()
+
+      expect(rulesLink().getAttribute('href')).toBe('/wings/how-we-rank')
+    })
+
+    it('stays out of every tier, so it is never read as a ranked wing', async () => {
+      await renderWings()
+
+      for (const tier of tiers()) {
+        expect(
+          within(tier).queryByRole('link', { name: 'How wings are ranked' }),
+        ).toBeNull()
+      }
+    })
+
+    it('is there before any wing is published', async () => {
+      await renderWings([])
+
+      expect(rulesLink().getAttribute('href')).toBe('/wings/how-we-rank')
+    })
+  })
 })

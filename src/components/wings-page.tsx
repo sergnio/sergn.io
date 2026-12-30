@@ -9,6 +9,7 @@ import {
   podiumSize,
   tierLetter,
   wingName,
+  wingRulesPath,
   wingTiers,
 } from '#/lib/wings'
 import { openedFromList } from './back-to-list-link'
@@ -130,6 +131,10 @@ export const WingsPage = ({ wings }: { wings: WingReview[] }) => {
           </span>
         </p>
       ))}
+
+      <p className="wings-rules-link">
+        <Link to={wingRulesPath}>How wings are ranked</Link>
+      </p>
     </div>
   )
 }
