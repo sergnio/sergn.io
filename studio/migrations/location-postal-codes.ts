@@ -53,6 +53,15 @@ const { sets, problems } = planPostalCodes(
   ),
 )
 
+// A version staged in a Content Release would publish over the filled-in
+// values later, so wait until no release holds a location.
+const staged = await client.fetch<string[]>(
+  '*[_type == "location" && _id in path("versions.**")]._id',
+)
+for (const id of staged) {
+  problems.push(`${id} is staged in a release - publish or discard it first`)
+}
+
 console.log(`${locations.length} locations, ${sets.length} to fill in.\n`)
 const transaction = client.transaction()
 for (const { _id, _rev, set } of sets) {
