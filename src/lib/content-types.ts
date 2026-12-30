@@ -242,6 +242,9 @@ export type Location = {
   name: string
   city: string
   address: string
+  /** Null until every location has one (#89); the address reads without it. */
+  state?: string | null
+  zip?: string | null
   url?: string
   visitCount?: number | null
 }

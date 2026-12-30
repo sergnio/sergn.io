@@ -208,9 +208,42 @@ describe('publishing wings and their locations', () => {
     },
   )
 
-  it('asks a location for its name, slug, city and address', async () => {
+  it('asks a location for its name, slug, street, city, state and ZIP', async () => {
     expect(await errorsFor({ _type: 'location' })).toEqual(
-      expect.arrayContaining(['name', 'slug', 'city', 'address']),
+      expect.arrayContaining([
+        'name',
+        'slug',
+        'address',
+        'city',
+        'state',
+        'zip',
+      ]),
     )
+  })
+
+  const steveOs = {
+    _type: 'location',
+    name: "Steve O's",
+    slug: { _type: 'slug', current: 'steve-os' },
+    address: '4900 W Broadway Ave',
+    city: 'Crystal',
+    state: 'MN',
+    zip: '55429',
+  }
+
+  it.each([
+    ['a five-digit ZIP', {}],
+    ['a ZIP+4', { zip: '55429-1234' }],
+  ])('publishes a location with %s', async (_, change) => {
+    expect(await errorsFor({ ...steveOs, ...change })).toEqual([])
+  })
+
+  it.each([
+    ['a state spelled out', { state: 'Minnesota' }, 'state'],
+    ['a lowercase state', { state: 'mn' }, 'state'],
+    ['a short ZIP', { zip: '5542' }, 'zip'],
+    ['a ZIP with letters', { zip: 'MN 55429' }, 'zip'],
+  ])('blocks a location with %s', async (_, change, field) => {
+    expect(await errorsFor({ ...steveOs, ...change })).toEqual([field])
   })
 })
