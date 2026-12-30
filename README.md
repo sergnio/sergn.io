@@ -272,7 +272,7 @@ resize text), so the axe pass was green on pages that failed them.
   than page zoom and is what the rem-based type scale has to survive.
 
 The reflow and resize checks measure rendered boxes, and move to visual
-snapshots once #35 adds snapshot baselines (#139). Every check was
+snapshots once #35 adds snapshot baselines (#147). Every check was
 negative-tested against a deliberately broken page.
 
 ### Fonts

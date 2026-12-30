@@ -159,7 +159,7 @@ test.describe('screen-reader semantics', () => {
  * WCAG 2.2 success criteria axe has no concept of: reflow and text resizing.
  * The axe pass above is green on pages that fail both, so these check the
  * rendered geometry instead. TESTING.md section VII wants visual snapshots
- * for them; they move once #35 lands snapshot baselines (#139).
+ * for them; they move once #35 lands snapshot baselines (#147).
  */
 test.describe('WCAG 2.2 geometry', () => {
   /**
