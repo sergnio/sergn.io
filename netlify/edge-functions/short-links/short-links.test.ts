@@ -7,9 +7,9 @@ import type { EdgeContext } from './short-links'
 const GOATCOUNTER_COUNT_API = 'https://sergnio.goatcounter.com/api/v0/count'
 
 /** Answers GoatCounter's count API and keeps every request it receives. */
-function goatCounter(
+const goatCounter = (
   response: () => Response = () => new Response(null, { status: 202 }),
-) {
+) => {
   const received: Request[] = []
   server.use(
     http.post(GOATCOUNTER_COUNT_API, ({ request }) => {

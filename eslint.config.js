@@ -46,4 +46,23 @@ export default [
       'testing-library/no-node-access': 'error',
     },
   },
+  {
+    rules: {
+      'arrow-body-style': ['error', 'as-needed'],
+      // Report-only: converting a declaration can move its first use ahead of its definition.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'FunctionDeclaration',
+          message:
+            'Use `const name = () => ...`. If anything uses it before this line runs, move it up first.',
+        },
+        {
+          selector:
+            ':not(MethodDefinition, Property[method=true], Property[kind="get"], Property[kind="set"]) > FunctionExpression',
+          message: 'Use an arrow function.',
+        },
+      ],
+    },
+  },
 ]
