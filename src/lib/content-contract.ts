@@ -6,6 +6,7 @@ import {
   mainListRoles,
 } from './content-types'
 import { classifyLinkHref } from './links'
+import { wingRulesSlug } from './wings'
 
 /**
  * The shape the site renders with. `content-types.ts` declares these fields
@@ -146,6 +147,12 @@ const violationsFor = (collection: CollectionName, document: unknown) => {
   if (typeof slug === 'string' && slug !== '' && !slugPattern.test(slug)) {
     violations.push(
       `${subject} has a slug that is not URL safe: "${slug}" (expected lowercase words separated by single hyphens)`,
+    )
+  }
+
+  if (collection === 'wings' && slug === wingRulesSlug) {
+    violations.push(
+      `${subject} has the slug "${slug}", which /wings/${slug} already uses for how wings are ranked - pick another`,
     )
   }
 

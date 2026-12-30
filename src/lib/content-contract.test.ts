@@ -357,6 +357,17 @@ describe('content contract', () => {
       },
     )
 
+    it('rejects a wing slug the ranking rules page already uses', () => {
+      expect(() =>
+        assertValidCollection('wings', [{ ...wing, slug: 'how-we-rank' }]),
+      ).toThrow(/already uses for how wings are ranked/)
+      expect(() =>
+        assertValidCollection('coffee', [
+          { ...validCoffee, slug: 'how-we-rank' },
+        ]),
+      ).not.toThrow()
+    })
+
     it('rejects a role off the list', () => {
       expect(() =>
         assertValidCollection('wings', [{ ...wing, mainListRole: 'maybe' }]),
