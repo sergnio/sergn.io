@@ -3,6 +3,7 @@ import {
   formatBrewSettings,
   formatCupContents,
   formatGrade,
+  formatSpokenGrade,
   formatGrinder,
   formatMoney,
   formatPackageSize,
@@ -81,5 +82,14 @@ describe('grades', () => {
 
   it('prints nothing for a value that is not a grade', () => {
     expect(formatGrade('Amber, Rich Taste' as never)).toBeUndefined()
+  })
+
+  it('reads the crown aloud as the S+ it stands for', () => {
+    expect(formatSpokenGrade('S+', true)).toBe('S+, the crown pick')
+  })
+
+  it('reads an uncrowned grade as its letter', () => {
+    expect(formatSpokenGrade('S+')).toBe('S+')
+    expect(formatSpokenGrade(undefined)).toBeUndefined()
   })
 })

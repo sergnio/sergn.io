@@ -34,6 +34,13 @@ export const formatGrade = (grade?: Grade, isCrowned?: boolean) => {
   return isGrade(grade) ? grade : undefined
 }
 
+/** The grade in words, since a screen reader says only "crown" for the emoji. */
+export const formatSpokenGrade = (grade?: Grade, isCrowned?: boolean) => {
+  if (isCrowned)
+    return isGrade(grade) ? `${grade}, the crown pick` : 'The crown pick'
+  return formatGrade(grade)
+}
+
 export const formatDate = (date?: string) => {
   if (!date) return undefined
 

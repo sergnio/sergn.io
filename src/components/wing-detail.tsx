@@ -167,7 +167,8 @@ const WingSibling = ({ wing, rank }: WingStanding) => {
           width={60}
         />
       ) : (
-        <NoPhoto className="wing-ph--thumb" />
+        // Silent like the alt="" photo above: the sibling's heading names it.
+        <NoPhoto className="wing-ph--thumb" decorative />
       )}
       <div>
         <h3>

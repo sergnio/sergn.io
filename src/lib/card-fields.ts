@@ -39,8 +39,9 @@ export const cardDate = (document: ContentDocument) => {
   return document.publishedAt
 }
 
+/** The grade a card prints, for `<GradeText>`, or nothing to print. */
 export const cardGrade = (document: ContentDocument) => {
-  if ('grade' in document)
-    return formatGrade(document.grade, document.isCrowned)
-  return undefined
+  if (!('grade' in document)) return undefined
+  const { grade, isCrowned } = document
+  return formatGrade(grade, isCrowned) ? { grade, isCrowned } : undefined
 }
