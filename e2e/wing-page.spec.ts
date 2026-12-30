@@ -54,7 +54,8 @@ test('the grade scale is announced right after the grade facts, before the notes
       - text: Last visit
       - time: Mar 3, 2025
     - paragraph: /Grades, best to worst/
-    - paragraph: /Plain and dependable/
+    - region "Notes":
+      - paragraph: /Plain and dependable/
   `)
 })
 
