@@ -213,16 +213,16 @@ where a crown or stamp stands in for it.
 The build parses every JSON-LD block in the prerendered output and fails on a
 block that does not parse, a missing `@context`, or a breadcrumb that skips its
 collection index or does not end at the page it sits on. It also checks the
-markup against what each page shows: a detail page ships a `Review` exactly
-when it shows a grade, the letter, crown or stamp a reader gets matches the
-`<data>` value, its rating is exactly that grade's stars in
-`src/lib/grade-stars.json`, stars fall as the printed ladder falls and its ends
-meet `bestRating` and `worstRating`, nothing it matches is `hidden`, a review's
-dates match a visible `<time>`, every such date prints the day its `datetime`
-names, `dateModified` is never before `datePublished`, and each ranking's
-`ItemList` names the same entries in the same order as the numbered list a
-reader sees. The reasoning behind these checks, and what is still undecided, is
-in [docs/aeo.md](docs/aeo.md).
+markup against what each page shows: a detail page ships a `Review` exactly when
+it shows a grade, the letter, crown or stamp a reader gets matches the `<data>`
+value, its rating is exactly that grade's stars in `src/lib/grade-stars.json`,
+stars fall as the printed ladder falls and its ends meet `bestRating` and
+`worstRating`, nothing it matches is `hidden`, a review's dates match a visible
+`<time>` and are never left out when one is shown, every such date prints the
+day its `datetime` names, `dateModified` is never before `datePublished`, and
+each ranking's `ItemList` names the same entries in the same order as the
+numbered list a reader sees. The reasoning behind these checks, and what is
+still undecided, is in [docs/aeo.md](docs/aeo.md).
 
 The build also enforces an initial-payload budget. For every prerendered page it
 gzips each local stylesheet and module script the document head loads up front
