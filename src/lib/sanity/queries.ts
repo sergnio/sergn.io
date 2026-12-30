@@ -102,7 +102,7 @@ const projections: Record<CollectionName, string> = {
   }`,
   wings: `{
     ${reviewFields},
-    location { _ref, ...@-> { _id, name, city, address, url, visitCount } },
+    location { _ref, ...@-> { _id, name, city, address, state, zip, url, visitCount } },
     mainListRole,
     visitedAt,
     order,

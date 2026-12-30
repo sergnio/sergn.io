@@ -59,7 +59,7 @@ test('the grade scale is announced right after the grade facts, before the notes
   `)
 })
 
-test('the address opens an OpenStreetMap search in a new tab, cut off from the site', async ({
+test('the address opens OpenStreetMap directions in a new tab, cut off from the site', async ({
   page,
 }) => {
   // Stubbed so the test never reaches the live map site.
@@ -74,12 +74,12 @@ test('the address opens an OpenStreetMap search in a new tab, cut off from the s
     page.context().waitForEvent('page'),
     page
       .getByRole('link', {
-        name: '7 Corner Street, Columbus (opens a map in a new tab)',
+        name: '7 Corner Street, Columbus, OH 43215 (opens directions in a new tab)',
       })
       .click(),
   ])
   await expect(tab).toHaveURL(
-    'https://www.openstreetmap.org/search?query=7%20Corner%20Street%2C%20Columbus',
+    'https://www.openstreetmap.org/directions?to=7%20Corner%20Street%2C%20Columbus%2C%20OH%2043215',
   )
   await expect(page).toHaveURL(/\/wings\/corner-bar-buffalo\/?$/)
   // No locator can see window.opener, the point of rel="noopener".

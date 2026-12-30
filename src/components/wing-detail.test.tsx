@@ -85,17 +85,17 @@ describe('the wing page', () => {
     expect(screen.queryByRole('link', { name: 'The Corner Bar' })).toBeNull()
   })
 
-  it('opens the address as an OpenStreetMap search in a new tab', async () => {
+  it('opens OpenStreetMap directions to the full address in a new tab', async () => {
     await renderWing('corner-bar-buffalo')
-    const map = screen.getByRole('link', {
-      name: '7 Corner Street, Columbus (opens a map in a new tab)',
+    const directions = screen.getByRole('link', {
+      name: '7 Corner Street, Columbus, OH 43215 (opens directions in a new tab)',
     })
 
-    expect(map.getAttribute('href')).toBe(
-      'https://www.openstreetmap.org/search?query=7%20Corner%20Street%2C%20Columbus',
+    expect(directions.getAttribute('href')).toBe(
+      'https://www.openstreetmap.org/directions?to=7%20Corner%20Street%2C%20Columbus%2C%20OH%2043215',
     )
-    expect(map.getAttribute('target')).toBe('_blank')
-    expect(map.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(directions.getAttribute('target')).toBe('_blank')
+    expect(directions.getAttribute('rel')).toBe('noopener noreferrer')
   })
 
   it('stamps the letter grade beside visits, rank, and the last visit', async () => {
@@ -282,8 +282,30 @@ describe('the best non-buffalo wing', () => {
   })
 })
 
+describe('a place with no state or ZIP recorded yet', () => {
+  it('still gives directions to its street and city', async () => {
+    await renderWing(
+      'corner-bar-buffalo',
+      withSwap('corner-bar-buffalo', (wing) => ({
+        ...wing,
+        location: { ...wing.location, state: undefined, zip: undefined },
+      })),
+    )
+
+    expect(
+      screen
+        .getByRole('link', {
+          name: '7 Corner Street, Columbus (opens directions in a new tab)',
+        })
+        .getAttribute('href'),
+    ).toBe(
+      'https://www.openstreetmap.org/directions?to=7%20Corner%20Street%2C%20Columbus',
+    )
+  })
+})
+
 describe('a place with no street address', () => {
-  it('names its city without a map link', async () => {
+  it('names its city without a directions link', async () => {
     await renderWing(
       'corner-bar-buffalo',
       withSwap('corner-bar-buffalo', (wing) => ({
@@ -293,7 +315,7 @@ describe('a place with no street address', () => {
     )
 
     expect(screen.getByText(/, Columbus$/)).toBeTruthy()
-    expect(screen.queryByRole('link', { name: /opens a map/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: /opens directions/ })).toBeNull()
   })
 })
 

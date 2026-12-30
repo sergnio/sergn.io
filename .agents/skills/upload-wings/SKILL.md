@@ -52,11 +52,11 @@ Substitute the actual search terms, constructing queries safely instead of inter
 Search existing locations by name and city before creating one, with the same authenticated raw query:
 
 ```sh
-npx --no sanity documents query '*[_type == "location" && (name match "*Northbound*" || slug.current match "*northbound*")]{_id, name, "slug": slug.current, city, address, url, visitCount}' --api-version 2021-06-07 --project-id 0vbjaawm --dataset production
+npx --no sanity documents query '*[_type == "location" && (name match "*Northbound*" || slug.current match "*northbound*")]{_id, name, "slug": slug.current, address, city, state, zip, url, visitCount}' --api-version 2021-06-07 --project-id 0vbjaawm --dataset production
 ```
 
-- One match at the same place: use its published `_id`. Confirm with Sergio only when two branches could both fit.
-- No match: ask for the city and street address if the notes do not give them; never guess an address. Create a new published location (`_type: "location"`, `_id` of `location-<slug>`, `name`, `slug: { _type: "slug", current: "..." }`, `city`, `address`, plus a supplied `url` or `visitCount`) with `npx --no sanity documents create`, after checking the slug is unused by any location. A wing cannot be published until the location it points at is published.
+- One match at the same place: use its published `_id`. Confirm with Sergio only when two branches could both fit. If it has no `state` or `zip`, mention it so Sergio can fill them in; the directions link reads only street and city until then.
+- No match: ask for the street address, city, state, and ZIP code if the notes do not give them; never guess an address. Create a new published location (`_type: "location"`, `_id` of `location-<slug>`, `name`, `slug: { _type: "slug", current: "..." }`, `address`, `city`, `state` as a two-letter code like `"MN"`, `zip` as five digits or ZIP+4, plus a supplied `url` or `visitCount`) with `npx --no sanity documents create`, after checking the slug is unused by any location. A wing cannot be published until the location it points at is published.
 - Never create a second location with the same name and city as an existing one; that is the same place, or a branch Sergio has to name.
 
 ### 3. Upload the photo

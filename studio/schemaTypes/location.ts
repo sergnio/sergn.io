@@ -24,16 +24,42 @@ export const location = defineType({
     }),
     ...slugFields({ source: 'name' }),
     defineField({
+      name: 'address',
+      title: 'Street address',
+      description:
+        'Street and number, as OpenStreetMap writes it. A suite or unit after a comma shows on the page but is left out of the directions link.',
+      type: 'string',
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
       name: 'city',
       title: 'City',
       type: 'string',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
-      name: 'address',
-      title: 'Address',
+      name: 'state',
+      title: 'State',
+      description: 'Two-letter postal code, like MN.',
       type: 'string',
-      validation: (Rule) => Rule.required(),
+      initialValue: 'MN',
+      validation: (Rule) => [
+        Rule.required(),
+        Rule.regex(/^[A-Z]{2}$/, { name: 'two-letter state code' }).error(
+          'Use the two-letter postal code, like MN.',
+        ),
+      ],
+    }),
+    defineField({
+      name: 'zip',
+      title: 'ZIP code',
+      type: 'string',
+      validation: (Rule) => [
+        Rule.required(),
+        Rule.regex(/^\d{5}(-\d{4})?$/, { name: 'ZIP code' }).error(
+          'Use five digits, like 55429, or ZIP+4, like 55429-1234.',
+        ),
+      ],
     }),
     defineField({ name: 'url', title: 'Website', type: 'url' }),
     defineField({ name: 'point', title: 'Map point', type: 'geopoint' }),
@@ -47,10 +73,18 @@ export const location = defineType({
     }),
   ],
   preview: {
-    select: { title: 'name', city: 'city', address: 'address' },
-    prepare: ({ title, city, address }) => ({
+    select: {
+      title: 'name',
+      address: 'address',
+      city: 'city',
+      state: 'state',
+      zip: 'zip',
+    },
+    prepare: ({ title, address, city, state, zip }) => ({
       title,
-      subtitle: [address, city].filter(Boolean).join(', '),
+      subtitle: [address, city, [state, zip].filter(Boolean).join(' ')]
+        .filter(Boolean)
+        .join(', '),
     }),
   },
 })
