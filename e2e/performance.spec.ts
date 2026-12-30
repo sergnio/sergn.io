@@ -1,4 +1,5 @@
 import { expect, test } from './tracker-stub'
+import { headTag } from './head'
 
 test.describe('Performance', () => {
   test('the font stylesheet is requested without waiting for the app CSS', async ({
@@ -45,17 +46,20 @@ test.describe('Performance', () => {
       await page.goto(path)
 
       await expect(
-        page.locator('link[rel="stylesheet"][href^="/assets/fonts-"]'),
+        headTag(page, 'link', {
+          rel: 'stylesheet',
+          href: { startsWith: '/assets/fonts-' },
+        }),
       ).toHaveCount(1)
       await expect(
-        page.locator('link[rel="preload"][as="font"]'),
+        headTag(page, 'link', { rel: 'preload', as: 'font' }),
       ).not.toHaveCount(0)
       await expect(
-        page.locator('link[href*="fonts.googleapis.com"]'),
+        headTag(page, 'link', { href: { contains: 'fonts.googleapis.com' } }),
       ).toHaveCount(0)
-      await expect(page.locator('link[href*="fonts.gstatic.com"]')).toHaveCount(
-        0,
-      )
+      await expect(
+        headTag(page, 'link', { href: { contains: 'fonts.gstatic.com' } }),
+      ).toHaveCount(0)
     }
 
     expect(
@@ -71,11 +75,12 @@ test.describe('Performance', () => {
   }) => {
     await page.goto('/')
 
-    const hrefs = await page
-      .locator('link[rel="preload"][as="font"]')
-      .evaluateAll((links) =>
-        links.map((link) => (link as HTMLLinkElement).getAttribute('href')!),
-      )
+    const hrefs = await headTag(page, 'link', {
+      rel: 'preload',
+      as: 'font',
+    }).evaluateAll((links) =>
+      links.map((link) => (link as HTMLLinkElement).getAttribute('href')!),
+    )
     expect(hrefs.length).toBeGreaterThan(0)
 
     for (const href of hrefs) {
@@ -97,7 +102,9 @@ test.describe('Performance', () => {
 
   test('the detail hero loads eagerly at high priority', async ({ page }) => {
     await page.goto('/coffee/colombia-perky')
-    const hero = page.locator('.detail-hero__image img')
+    const hero = page
+      .getByRole('figure')
+      .getByRole('img', { name: 'A cup of dark coffee beside a coffee brewer' })
     await expect(hero).toHaveAttribute('loading', 'eager')
     await expect(hero).toHaveAttribute('fetchpriority', 'high')
     await expect(hero).toHaveAttribute('decoding', 'async')
@@ -111,9 +118,13 @@ test.describe('Performance', () => {
     page,
   }) => {
     await page.goto('/coffee')
-    const images = page.locator('.content-card img')
+    // Card photos sit in a link hidden from screen readers.
+    const images = page
+      .getByRole('main')
+      .getByRole('img', { includeHidden: true })
     const count = await images.count()
-    test.skip(count === 0, 'The dataset has no coffee card with an image.')
+    // The fixtures give several coffee cards a photo; this needs two or more.
+    expect(count).toBeGreaterThan(1)
 
     await expect(images.first()).toHaveAttribute('loading', 'eager')
     await expect(images.first()).toHaveAttribute('fetchpriority', 'high')
@@ -145,9 +156,8 @@ test.describe('Performance', () => {
       }).observe({ buffered: true, type: 'largest-contentful-paint' })
     })
 
+    // The fixtures give the #1 wing a photo, which is the one prioritised.
     await page.goto('/wings')
-    const hasCardImage = (await page.locator('.wing-top img').count()) > 0
-    test.skip(!hasCardImage, 'The dataset has no top wing with an image.')
 
     await expect
       .poll(async () =>
@@ -156,12 +166,16 @@ test.describe('Performance', () => {
             .__lcpElement
           if (!element) return null
           return {
+            alt: element.getAttribute('alt'),
             fetchpriority: element.getAttribute('fetchpriority'),
             loading: element.getAttribute('loading'),
-            tag: element.tagName,
           }
         }),
       )
-      .toEqual({ fetchpriority: 'high', loading: 'eager', tag: 'IMG' })
+      .toEqual({
+        alt: 'A plate of sauced chicken wings',
+        fetchpriority: 'high',
+        loading: 'eager',
+      })
   })
 })

@@ -1,45 +1,45 @@
-import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+// @vitest-environment jsdom
+import { cleanup, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it } from 'vitest'
 import type { CollectionName, ContentDocument } from '#/lib/content-types'
 import { rankedCollections } from '#/lib/content-types'
 import { getFixtureCollection } from '#/lib/fixtures'
+import { renderPage } from '#/test/render'
+import { CollectionPage } from './collection-page'
 
-// The page is rendered outside a router, and a card's link target is the
-// router's business rather than this page's.
-vi.mock('@tanstack/react-router', () => ({
-  Link: ({
-    children,
-    params,
-    to,
-  }: {
-    children: React.ReactNode
-    params: { slug: string }
-    to: string
-  }) => <a href={to.replace('$slug', params.slug)}>{children}</a>,
-}))
+afterEach(cleanup)
 
-const { CollectionPage } = await import('./collection-page')
-
-const markupFor = (collection: CollectionName, documents: ContentDocument[]) =>
-  renderToStaticMarkup(
+const renderCollection = (
+  collection: CollectionName,
+  documents: ContentDocument[] = getFixtureCollection(collection),
+) =>
+  renderPage(
     <CollectionPage
       collection={collection}
       documents={documents}
       title={collection}
     />,
+    `/${collection}`,
   )
 
-/** The markup of one list, so a title can be placed in the right section. */
-const listMarkup = (markup: string, label: string) => {
-  const start = markup.indexOf(`aria-label="${label}"`)
-  expect(start).toBeGreaterThan(-1)
-  const end = markup.indexOf('</ol>', start)
-  const ulEnd = markup.indexOf('</ul>', start)
-  return markup.slice(
-    start,
-    end === -1 ? ulEnd : Math.min(end, ulEnd === -1 ? end : ulEnd),
-  )
-}
+const ranking = (collection: CollectionName) =>
+  screen.getByRole('list', { name: `${collection}, ranked best to worst` })
+
+const rejects = (collection: CollectionName) =>
+  screen.getByRole('list', { name: `${collection}, not recommended` })
+
+/** The entry titles in a list, in the order a reader meets them. */
+const titlesIn = (list: HTMLElement) =>
+  within(list)
+    .getAllByRole('heading')
+    .map((heading) => heading.textContent)
+
+/**
+ * Card photos sit inside a link hidden from screen readers (the title link
+ * already names the entry), so they are looked up with `hidden: true`.
+ */
+const photosIn = (element: HTMLElement) =>
+  within(element).queryAllByRole('img', { hidden: true })
 
 const isNotRecommended = (document: ContentDocument) =>
   document.recommendationStatus === 'notRecommended'
@@ -47,7 +47,7 @@ const isNotRecommended = (document: ContentDocument) =>
 describe('a ranked collection page', () => {
   it.each(rankedCollections)(
     'keeps %s non-recommendations out of the ranking and under their own heading',
-    (collection) => {
+    async (collection) => {
       const documents = getFixtureCollection(collection)
       const notRecommended = documents.filter(isNotRecommended)
       const recommended = documents.filter(
@@ -57,26 +57,22 @@ describe('a ranked collection page', () => {
       expect(notRecommended.length).toBeGreaterThan(0)
       expect(recommended.length).toBeGreaterThan(0)
 
-      const markup = markupFor(collection, documents)
-      const ranking = listMarkup(markup, `${collection}, ranked best to worst`)
-      const rejects = listMarkup(markup, `${collection}, not recommended`)
+      await renderCollection(collection, documents)
 
-      for (const document of notRecommended) {
-        expect(ranking).not.toContain(document.title)
-        expect(rejects).toContain(document.title)
-      }
-      for (const document of recommended) {
-        expect(ranking).toContain(document.title)
-        expect(rejects).not.toContain(document.title)
-      }
+      expect(titlesIn(ranking(collection))).toEqual(
+        recommended.map((document) => document.title),
+      )
+      expect(titlesIn(rejects(collection))).toEqual(
+        notRecommended.map((document) => document.title),
+      )
     },
   )
 
   it.each(['wings', 'reubens'] as const)(
     'shows how often each %s restaurant was visited, one when unrecorded',
-    (collection) => {
+    async (collection) => {
       const documents = getFixtureCollection(collection)
-      const markup = markupFor(collection, documents)
+      await renderCollection(collection, documents)
 
       for (const document of documents) {
         const visitCount =
@@ -84,43 +80,46 @@ describe('a ranked collection page', () => {
             ? document.location.visitCount
             : document.visitCount
         const visits = visitCount ? `${visitCount} visits` : '1 visit'
-        const entry = markup.slice(markup.indexOf(document.title))
-        expect(entry.slice(0, entry.indexOf('</article>'))).toContain(visits)
+        const entry = screen.getByRole('article', { name: document.title })
+
+        expect(
+          within(entry).getByText(new RegExp(`(^| )${visits}$`)),
+        ).toBeTruthy()
       }
     },
   )
 
-  it('labels every non-recommendation on its card, not just in the heading', () => {
+  it('labels every non-recommendation on its card, not just in the heading', async () => {
     const documents = getFixtureCollection('wings')
-    const markup = markupFor('wings', documents)
-    const rejects = listMarkup(markup, 'wings, not recommended')
+    await renderCollection('wings', documents)
 
-    expect(markup).toContain('Not recommended</h2>')
-    expect(rejects.match(/Not recommended<\/p>/g)?.length).toBe(
-      documents.filter(isNotRecommended).length,
-    )
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Not recommended' }),
+    ).toBeTruthy()
+    expect(
+      within(rejects('wings')).getAllByText('Not recommended'),
+    ).toHaveLength(documents.filter(isNotRecommended).length)
   })
 
-  it('numbers the ranking from one, so a non-recommendation never takes a place', () => {
+  it('numbers the ranking from one, so a non-recommendation never takes a place', async () => {
     const documents = getFixtureCollection('syrup')
-    const ranking = listMarkup(
-      markupFor('syrup', documents),
-      'syrup, ranked best to worst',
-    )
-    const ranks = [...ranking.matchAll(/#(\d+)/g)].map(([, rank]) =>
-      Number(rank),
-    )
+    await renderCollection('syrup', documents)
 
-    expect(ranks).toEqual(
+    expect(
+      within(ranking('syrup'))
+        .getAllByText(/^#\d+$/)
+        .map((badge) => badge.textContent),
+    ).toEqual(
       documents
         .filter((document) => !isNotRecommended(document))
-        .map((_, index) => index + 1),
+        .map((_, index) => `#${index + 1}`),
     )
+    expect(within(rejects('syrup')).queryByText(/^#\d+$/)).toBeNull()
   })
 
   // A non-recommendation often has no photo, so its card gets the labelled
   // placeholder every imageless card gets rather than a hole in the grid.
-  it('gives a photoless non-recommendation a labelled placeholder', () => {
+  it('gives a photoless non-recommendation a labelled placeholder', async () => {
     const documents = getFixtureCollection('syrup')
     const sparse = documents.find(
       (document) => document.slug === 'airport-gift-shop-syrup',
@@ -129,89 +128,153 @@ describe('a ranked collection page', () => {
     expect(sparse.recommendationStatus).toBe('notRecommended')
     expect('heroImage' in sparse && sparse.heroImage).toBeFalsy()
 
-    const rejects = listMarkup(
-      markupFor('syrup', documents),
-      'syrup, not recommended',
-    )
-    const card = rejects
-      .split('<li>')
-      .find((entry) => entry.includes(sparse.title))
-    if (!card) throw new Error('No card for the sparse syrup fixture')
+    await renderCollection('syrup', documents)
+    const card = within(rejects('syrup')).getByRole('article', {
+      name: sparse.title,
+    })
 
-    expect(card).toContain('content-card__placeholder')
-    expect(card).toContain('Maple Syrup')
-    expect(card).not.toContain('<img')
+    expect(within(card).getByText('Maple Syrup')).toBeTruthy()
+    expect(photosIn(card)).toEqual([])
   })
 
-  it('prioritises the first non-recommendation photo when it is the only section', () => {
-    const documents = getFixtureCollection('syrup').filter(isNotRecommended)
-    const rejects = listMarkup(
-      markupFor('syrup', documents),
-      'syrup, not recommended',
+  it('shows a card photo with its alt text and no placeholder', async () => {
+    await renderCollection('coffee')
+    const card = screen.getByRole('article', { name: 'Colombia Perky' })
+    const [photo] = photosIn(card)
+
+    expect(photo.getAttribute('alt')).toBe(
+      'A cup of dark coffee beside a coffee brewer',
+    )
+    expect(photo.getAttribute('src')).toMatch(
+      /images\.unsplash\.com\/photo-1495474472287-4d71bcdd2085/,
+    )
+    // The placeholder names the collection, as the eyebrow above the title
+    // does, so the name shows exactly once on a card with a photo.
+    expect(within(card).getAllByText('Coffee')).toHaveLength(1)
+  })
+
+  it('shows the roaster and published date on a coffee card', async () => {
+    await renderCollection('coffee')
+    const card = screen.getByRole('article', { name: 'Colombia Perky' })
+
+    expect(within(card).getByText('Avo Coffee Roasters')).toBeTruthy()
+    expect(within(card).getByText('Jan 10, 2025')).toBeTruthy()
+  })
+
+  it('falls back to the origin on a coffee card whose roaster is unset', async () => {
+    await renderCollection('coffee')
+    const card = screen.getByRole('article', { name: 'Ethiopia Direct Trade' })
+
+    expect(within(card).getByText('Ethiopia')).toBeTruthy()
+  })
+
+  it('prioritises the first non-recommendation photo when it is the only section', async () => {
+    await renderCollection(
+      'syrup',
+      getFixtureCollection('syrup').filter(isNotRecommended),
+    )
+    const prioritised = photosIn(rejects('syrup')).filter(
+      (photo) => photo.getAttribute('fetchpriority') === 'high',
     )
 
-    expect(rejects.match(/fetchPriority="high"/g)).toHaveLength(1)
-    expect(rejects).toContain('loading="eager"')
+    expect(prioritised).toHaveLength(1)
+    expect(prioritised[0].getAttribute('loading')).toBe('eager')
   })
 
   // A photoless podium leaves the first non-recommendation photo as the page's
   // largest image, so the priority has to follow the image rather than the
   // section that happens to be on top.
-  it('hands the priority down to a non-recommendation when no podium card has a photo', () => {
+  it('hands the priority down to a non-recommendation when no podium card has a photo', async () => {
     const documents = getFixtureCollection('syrup').map((document) =>
       isNotRecommended(document)
         ? document
         : { ...document, heroImage: undefined },
     )
-    const markup = markupFor('syrup', documents)
-    const rejects = listMarkup(markup, 'syrup, not recommended')
+    await renderCollection('syrup', documents)
+    const prioritised = (list: HTMLElement) =>
+      photosIn(list).filter(
+        (photo) => photo.getAttribute('fetchpriority') === 'high',
+      )
 
-    expect(listMarkup(markup, 'syrup, ranked best to worst')).not.toContain(
-      'fetchPriority="high"',
+    expect(prioritised(ranking('syrup'))).toEqual([])
+    expect(prioritised(rejects('syrup'))).toHaveLength(1)
+    expect(prioritised(rejects('syrup'))[0].getAttribute('loading')).toBe(
+      'eager',
     )
-    expect(rejects.match(/fetchPriority="high"/g)).toHaveLength(1)
-    expect(rejects).toContain('loading="eager"')
   })
 
-  it('drops a section entirely rather than printing an empty heading', () => {
-    const documents = getFixtureCollection('wings').filter(
-      (document) => !isNotRecommended(document),
+  it('drops a section entirely rather than printing an empty heading', async () => {
+    await renderCollection(
+      'wings',
+      getFixtureCollection('wings').filter(
+        (document) => !isNotRecommended(document),
+      ),
     )
-    const markup = markupFor('wings', documents)
 
-    expect(markup).toContain('Recommended</h2>')
-    expect(markup).not.toContain('Not recommended')
-    expect(markup).not.toContain('not recommended"')
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Recommended' }),
+    ).toBeTruthy()
+    expect(screen.queryByText('Not recommended')).toBeNull()
+    expect(
+      screen.queryByRole('list', { name: 'wings, not recommended' }),
+    ).toBeNull()
   })
 
   // Card and row titles sit under the section h2 they are listed beneath, so
   // the page outline never jumps a level.
-  it('heads every entry one level below its section', () => {
-    const markup = markupFor('coffee', getFixtureCollection('coffee'))
+  it('heads every entry one level below its section', async () => {
+    const documents = getFixtureCollection('coffee')
+    await renderCollection('coffee', documents)
 
-    expect(markup.match(/<h2/g)).toHaveLength(2)
-    for (const title of getFixtureCollection('coffee').map(
-      (document) => document.title,
-    )) {
-      expect(markup).toMatch(
-        new RegExp(
-          `<h3[^>]*>.{0,80}${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
-          's',
-        ),
-      )
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(2)
+    for (const { title } of documents) {
+      expect(
+        screen.getByRole('heading', { level: 3, name: title }),
+      ).toBeTruthy()
     }
   })
 })
 
 describe('an unranked collection page', () => {
-  it('lists the blog as one grid with no recommendation sections', () => {
+  it('lists the blog as one grid with no recommendation sections', async () => {
     const documents = getFixtureCollection('blog')
-    const markup = markupFor('blog', documents)
+    await renderCollection('blog', documents)
 
-    expect(markup).not.toContain('Not recommended')
-    expect(markup).not.toContain('ranked best to worst')
-    for (const document of documents) {
-      expect(markup).toContain(document.title)
-    }
+    expect(screen.queryByText('Not recommended')).toBeNull()
+    expect(
+      screen.queryByRole('list', { name: /ranked best to worst/ }),
+    ).toBeNull()
+    expect(titlesIn(screen.getByRole('list', { name: 'blog' }))).toEqual(
+      documents.map((document) => document.title),
+    )
+  })
+
+  it('prints no rank on a blog card', async () => {
+    await renderCollection('blog')
+
+    expect(screen.queryByText(/^#\d+$/)).toBeNull()
+  })
+
+  it('shows the excerpt and published date on a blog card', async () => {
+    await renderCollection('blog')
+    const card = screen.getByRole('article', {
+      name: 'Small rituals, better cups',
+    })
+
+    expect(
+      within(card).getByText(
+        'A few repeatable choices that make weekday coffee feel considered.',
+      ),
+    ).toBeTruthy()
+    expect(within(card).getByText('Mar 21, 2025')).toBeTruthy()
+  })
+
+  it('shows a placeholder in place of a missing cover image', async () => {
+    await renderCollection('blog')
+    const card = screen.getByRole('article', { name: 'A table for two' })
+
+    // The eyebrow reads "Random thoughts" too; the placeholder is the second.
+    expect(within(card).getAllByText('Random thoughts')).toHaveLength(2)
+    expect(photosIn(card)).toEqual([])
   })
 })

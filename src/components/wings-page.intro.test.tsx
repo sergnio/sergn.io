@@ -1,15 +1,9 @@
 // @vitest-environment jsdom
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRoute,
-  createRouter,
-  RouterProvider,
-} from '@tanstack/react-router'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { WingReview } from '#/lib/content-types'
 import { getFixtureCollection } from '#/lib/fixtures'
+import { renderPage } from '#/test/render'
 import { WingsPage } from './wings-page'
 
 const questLine =
@@ -26,22 +20,8 @@ vi.stubGlobal(
 
 afterEach(cleanup)
 
-const renderWingsPage = async (wings: WingReview[]) => {
-  const rootRoute = createRootRoute()
-  const routeTree = rootRoute.addChildren([
-    createRoute({
-      getParentRoute: () => rootRoute,
-      path: '/wings',
-      component: () => <WingsPage wings={wings} />,
-    }),
-  ])
-  const router = createRouter({
-    routeTree,
-    history: createMemoryHistory({ initialEntries: ['/wings'] }),
-  })
-  render(<RouterProvider router={router} />)
-  await screen.findByRole('heading', { level: 1, name: 'Wings' })
-}
+const renderWingsPage = (wings: WingReview[]) =>
+  renderPage(<WingsPage wings={wings} />, '/wings')
 
 describe('the wings page intro', () => {
   it('tells the quest under the Wings heading', async () => {

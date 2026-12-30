@@ -53,6 +53,8 @@
     "@vitejs/plugin-react": "6.1.1",
     "axe-core": "4.13.0",
     "eslint": "10.10.0",
+    "eslint-plugin-playwright": "2.12.3",
+    "eslint-plugin-testing-library": "7.16.3",
     "groq-js": "^2.0.0",
     "jsdom": "29.1.1",
     "msw": "3.0.13",

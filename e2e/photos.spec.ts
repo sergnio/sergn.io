@@ -239,7 +239,9 @@ test.describe('a photo on a fresh visit', () => {
     await page.goto('/wings', { waitUntil: 'domcontentloaded' })
 
     // The placeholder is the requirement itself, so the test reads the style.
-    const frame = topPhoto(page).locator('..')
+    const frame = page
+      .getByRole('article', { name: 'Neighborhood Tavern' })
+      .getByTestId('photo-frame')
     const blur = await frame.evaluate((element) => {
       const style = getComputedStyle(element, '::before')
       return { image: style.backgroundImage, filter: style.filter }

@@ -12,15 +12,6 @@ const lists = [
 
 test.use({ viewport: { width: 390, height: 844 } })
 
-test.beforeEach(async ({ page }) => {
-  await page.route('https://images.unsplash.com/**', (route) =>
-    route.fulfill({
-      path: 'public/icon-192.png',
-      headers: { 'cache-control': 'public, max-age=31536000' },
-    }),
-  )
-})
-
 // Card photos sit in a link hidden from screen readers.
 const listPhotos = (page: Page) =>
   page.getByRole('main').getByRole('img', { includeHidden: true })

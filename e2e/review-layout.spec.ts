@@ -1,4 +1,4 @@
-import type { Locator } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { expect, test } from './tracker-stub'
 
 const bounds = async (locator: Locator) => {
@@ -8,6 +8,12 @@ const bounds = async (locator: Locator) => {
     return { top, right, bottom, left, width }
   })
 }
+
+/**
+ * The review's opening lines (label, title, and date). Nothing a person reads
+ * names them as one block, so a test id finds the reading column they fill.
+ */
+const reviewHeading = (page: Page) => bounds(page.getByTestId('detail-opening'))
 
 const reviews = [
   '/coffee/colombia-perky',
@@ -25,12 +31,13 @@ for (const path of reviews) {
       await page.goto(path)
       await page.evaluate(() => document.fonts.ready)
 
-      const heading = await bounds(page.locator('.detail-hero__copy'))
-      const image = await bounds(page.locator('.detail-hero__image'))
-      const notes = await bounds(page.locator('.detail-hero__notes'))
-      const facts = await bounds(page.locator('.facts'))
+      const heading = await reviewHeading(page)
+      const image = await bounds(page.getByRole('figure'))
+      const notes = await bounds(page.getByRole('region', { name: 'Notes' }))
+      const facts = await bounds(page.getByRole('region', { name: 'Details' }))
+      // The title's size is the requirement itself, so it is read directly.
       const titleSize = await page
-        .locator('h1')
+        .getByRole('heading', { level: 1 })
         .evaluate((element) => parseFloat(getComputedStyle(element).fontSize))
 
       expect(titleSize).toBeLessThanOrEqual(48)
@@ -60,10 +67,10 @@ test('a review without a hero keeps a single reading column above the facts', as
   await page.goto('/coffee/ethiopia-direct-trade')
   await page.evaluate(() => document.fonts.ready)
 
-  await expect(page.locator('.detail-hero__image')).toHaveCount(0)
-  const heading = await bounds(page.locator('.detail-hero__copy'))
-  const notes = await bounds(page.locator('.detail-hero__notes'))
-  const facts = await bounds(page.locator('.facts'))
+  await expect(page.getByRole('figure')).toHaveCount(0)
+  const heading = await reviewHeading(page)
+  const notes = await bounds(page.getByRole('region', { name: 'Notes' }))
+  const facts = await bounds(page.getByRole('region', { name: 'Details' }))
 
   expect(notes.top).toBeGreaterThan(heading.bottom)
   expect(notes.left).toBe(heading.left)
@@ -71,6 +78,12 @@ test('a review without a hero keeps a single reading column above the facts', as
   expect(notes.width).toBeLessThanOrEqual(768)
   expect(facts.top).toBeGreaterThan(notes.bottom)
 })
+
+/** The wing page's own photo, as opposed to the ones inside its notes. */
+const heroPhoto = (page: Page) =>
+  page.getByRole('figure').filter({
+    has: page.getByRole('img', { name: 'A plate of sauced chicken wings' }),
+  })
 
 test('a wing page puts its photo beside the text on desktop and above the name on mobile', async ({
   page,
@@ -80,9 +93,11 @@ test('a wing page puts its photo beside the text on desktop and above the name o
     await page.goto('/wings/neighborhood-buffalo')
     await page.evaluate(() => document.fonts.ready)
 
-    const crumbs = await bounds(page.locator('.wing-crumbs'))
-    const title = await bounds(page.locator('h1'))
-    const photo = await bounds(page.locator('.wing-hero__photo'))
+    const crumbs = await bounds(
+      page.getByRole('navigation', { name: 'Breadcrumb' }),
+    )
+    const title = await bounds(page.getByRole('heading', { level: 1 }))
+    const photo = await bounds(heroPhoto(page))
 
     if (width >= 896) {
       expect(photo.top).toBe(title.top)
@@ -102,9 +117,10 @@ test('embedded review images stay inside the wing text column', async ({
     await page.goto('/wings/neighborhood-buffalo')
     await page.evaluate(() => document.fonts.ready)
 
-    const notes = await bounds(page.locator('.wing-hero__notes'))
-    const photo = await bounds(page.locator('.wing-hero__photo'))
-    const figures = page.locator('.wing-hero__notes figure')
+    const notesRegion = page.getByRole('region', { name: 'Notes' })
+    const notes = await bounds(notesRegion)
+    const photo = await bounds(heroPhoto(page))
+    const figures = notesRegion.getByRole('figure')
     expect(await figures.count()).toBeGreaterThan(0)
     for (const figure of await figures.all()) {
       const image = await bounds(figure)
@@ -120,7 +136,7 @@ test('a wing page shows the whole photo, never cropped', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/wings/neighborhood-buffalo')
 
-  const image = page.locator('.wing-hero__photo img')
+  const image = heroPhoto(page).getByRole('img')
   await expect(image).toHaveJSProperty('complete', true)
   const ratios = await image.evaluate((element: HTMLImageElement) => ({
     shown: element.clientWidth / element.clientHeight,

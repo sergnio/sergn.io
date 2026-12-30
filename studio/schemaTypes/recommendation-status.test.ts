@@ -1,4 +1,5 @@
 import { validateDocument } from '@sanity/validation'
+import { evaluate, parse } from 'groq-js'
 import { getFallbackLocaleSource } from '@sanity/validation/_internal'
 import type { SanityDocument } from 'sanity'
 import { createSchema } from 'sanity'
@@ -12,17 +13,24 @@ import { schemaTypes } from './index'
  */
 const schema = createSchema({ name: 'test', types: schemaTypes })
 
-// Slug uniqueness is the only rule that reaches the dataset; both the built-in
-// check and the schema's own duplicate count read as "nothing else holds it".
-const client = {
-  fetch: async (query: string) =>
-    query.trim().startsWith('count(') ? 0 : true,
-  getDataUrl: () => '',
-  observable: { fetch: () => undefined, request: () => undefined },
-  withConfig: () => client,
-} as never
+// Slug uniqueness is the only rule that reaches the dataset. The Studio's own
+// queries run for real, with groq-js, against the documents a test passes in;
+// by default no other document holds the slug.
+const clientFor = (dataset: unknown[]) => {
+  const client = {
+    fetch: async (query: string, params?: Record<string, unknown>) =>
+      (await evaluate(parse(query), { dataset, params })).get(),
+    getDataUrl: () => '',
+    observable: { fetch: () => undefined, request: () => undefined },
+    withConfig: () => client,
+  }
+  return client as never
+}
 
-const errorsFor = async (document: Record<string, unknown>) => {
+const errorsFor = async (
+  document: Record<string, unknown>,
+  dataset: unknown[] = [],
+) => {
   const markers = await validateDocument({
     document: {
       _id: 'drafts.test-document',
@@ -33,7 +41,7 @@ const errorsFor = async (document: Record<string, unknown>) => {
     } as SanityDocument,
     workspace: {
       schema,
-      getClient: () => client,
+      getClient: () => clientFor(dataset),
       i18n: getFallbackLocaleSource(),
     },
     getDocumentExists: async () => true,
@@ -74,6 +82,24 @@ const notes = [
 ]
 
 describe('publishing a non-recommendation', () => {
+  it('refuses a slug another published document already holds', async () => {
+    const draft = {
+      _type: 'coffee',
+      title: 'Not worth it',
+      slug: { _type: 'slug', current: 'not-worth-it' },
+      notes,
+      recommendationStatus: 'notRecommended',
+    }
+    const holder = {
+      _id: 'another-coffee',
+      _type: 'coffee',
+      slug: { _type: 'slug', current: 'not-worth-it' },
+    }
+
+    expect(await errorsFor(draft, [holder])).toContain('slug')
+    expect(await errorsFor(draft)).not.toContain('slug')
+  })
+
   it.each(reviewTypes)(
     'lets a %s publish with nothing but a title, slug and notes',
     async (_type) => {

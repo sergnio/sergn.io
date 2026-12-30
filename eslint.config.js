@@ -1,4 +1,6 @@
 import { tanstackConfig } from '@tanstack/eslint-config'
+import playwright from 'eslint-plugin-playwright'
+import testingLibrary from 'eslint-plugin-testing-library'
 
 export default [
   {
@@ -23,6 +25,25 @@ export default [
       '@typescript-eslint/array-type': 'off',
       '@typescript-eslint/require-await': 'off',
       'pnpm/json-enforce-catalog': 'off',
+    },
+  },
+  // Tests find elements the way a person does, never by class or structure
+  // (TESTING.md I and II).
+  {
+    files: ['e2e/**/*.ts'],
+    plugins: { playwright },
+    rules: {
+      // Machine-read <head> tags go through e2e/head.ts, the one exception.
+      // Its headTag takes a tag and attributes, never a selector.
+      'playwright/no-raw-locators': 'error',
+    },
+  },
+  {
+    files: ['src/**/*.test.tsx'],
+    plugins: { 'testing-library': testingLibrary },
+    rules: {
+      'testing-library/no-container': 'error',
+      'testing-library/no-node-access': 'error',
     },
   },
 ]

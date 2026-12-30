@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { useId } from 'react'
 import { cardDate, cardGrade, cardImage, cardSummary } from '#/lib/card-fields'
 import { podiumSize } from '#/lib/collection-sections'
 import type { CollectionName, ContentDocument } from '#/lib/content-types'
@@ -77,14 +78,15 @@ const RankedRow = ({ collection, document, rank }: RankedEntryProps) => {
   const date = cardDate(document)
   const grade = cardGrade(document)
   const summary = cardSummary(document)
+  const titleId = useId()
 
   return (
-    <article className="ranked-row">
+    <article aria-labelledby={titleId} className="ranked-row">
       <p aria-hidden="true" className="ranked-row__rank">
         #{rank}
       </p>
       <div className="ranked-row__body">
-        <h3>
+        <h3 id={titleId}>
           <Link params={{ slug: document.slug }} to={`/${collection}/$slug`}>
             {document.title}
           </Link>

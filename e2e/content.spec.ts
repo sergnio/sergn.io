@@ -1,10 +1,9 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './tracker-stub'
+import { headTag, jsonLd } from './head'
 
 const jsonLdBlocks = async (page: Page) => {
-  const blocks = await page
-    .locator('script[type="application/ld+json"]')
-    .allTextContents()
+  const blocks = await jsonLd(page).allTextContents()
   return blocks.map((block) => JSON.parse(block))
 }
 
@@ -49,29 +48,31 @@ test.describe('collection browsing flow', () => {
     ).toBeVisible()
 
     await expect(page).toHaveTitle('Colombia Perky | sergn.io')
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    await expect(headTag(page, 'link', { rel: 'canonical' })).toHaveAttribute(
       'href',
       'https://sergn.io/coffee/colombia-perky',
     )
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    await expect(
+      headTag(page, 'meta', { name: 'description' }),
+    ).toHaveAttribute(
       'content',
       'Avo Coffee Roasters · Colombia · Caramel, Citrus, Balanced',
     )
-    await expect(page.locator('meta[property="og:type"]')).toHaveAttribute(
-      'content',
-      'website',
-    )
+    await expect(
+      headTag(page, 'meta', { property: 'og:type' }),
+    ).toHaveAttribute('content', 'website')
     // A rated entry carries Review markup alongside the breadcrumb trail
     // every detail page gets.
-    await expect(
-      page.locator('script[type="application/ld+json"]'),
-    ).toHaveCount(2)
+    await expect(jsonLd(page)).toHaveCount(2)
 
-    const heroImage = page.locator('.detail-hero__image img')
-    await expect(heroImage).toHaveAttribute('loading', 'eager')
-    await expect(page.locator('.detail-hero__image figcaption')).toHaveText(
-      'Brewed fresh at the counter.',
-    )
+    const hero = page.getByRole('figure', {
+      name: 'Brewed fresh at the counter.',
+    })
+    await expect(
+      hero.getByRole('img', {
+        name: 'A cup of dark coffee beside a coffee brewer',
+      }),
+    ).toHaveAttribute('loading', 'eager')
   })
 
   test('wings index links into a detail page with the review', async ({
@@ -95,11 +96,10 @@ test.describe('collection browsing flow', () => {
       }),
     ).toBeVisible()
     await expect(page.getByRole('img', { name: 'Grade A+' })).toBeVisible()
-    await expect(page.locator('.wing-facts__stats')).toContainText('#1 of 4')
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
-      'content',
-      'Neighborhood Tavern - Buffalo',
-    )
+    await expect(page.getByText('#1 of 4')).toBeVisible()
+    await expect(
+      headTag(page, 'meta', { name: 'description' }),
+    ).toHaveAttribute('content', 'Neighborhood Tavern - Buffalo')
   })
 
   test('wings quest line sits under the heading and above the first tier', async ({
@@ -127,52 +127,6 @@ test.describe('collection browsing flow', () => {
     }
   })
 
-  test('coffee index card shows the roaster and published date', async ({
-    page,
-  }) => {
-    await page.goto('/coffee')
-
-    const card = page
-      .locator('.content-card')
-      .filter({ hasText: 'Colombia Perky' })
-
-    await expect(card.getByText('Avo Coffee Roasters')).toBeVisible()
-    await expect(card.locator('time')).toHaveText('Jan 10, 2025')
-  })
-
-  test('coffee index card falls back to origin when roaster is unset', async ({
-    page,
-  }) => {
-    await page.goto('/coffee')
-
-    const card = page
-      .locator('.content-card')
-      .filter({ hasText: 'Ethiopia Direct Trade' })
-
-    await expect(card.getByText('Ethiopia', { exact: true })).toBeVisible()
-  })
-
-  test('wings index card shows the place, wing, grade, and visited date', async ({
-    page,
-  }) => {
-    await page.goto('/wings')
-
-    const card = page
-      .locator('.wing-top')
-      .filter({ hasText: 'Neighborhood Tavern' })
-
-    await expect(card.locator('.wing-top__wing')).toHaveText('Buffalo')
-    await expect(card.locator('.wing-top__grade .visually-hidden')).toHaveText(
-      'Grade: A+',
-    )
-    await expect(card.locator('.wing-top__grade [aria-hidden]')).toHaveText(
-      'A+',
-    )
-    await expect(card.locator('.wing-top__meta')).toHaveText(
-      '1 visit · Feb 11, 2025',
-    )
-  })
-
   test('na-beers index links into a detail page with the notes', async ({
     page,
   }) => {
@@ -197,10 +151,9 @@ test.describe('collection browsing flow', () => {
     await expect(
       page.getByRole('definition').filter({ hasText: /^A$/ }),
     ).toBeVisible()
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
-      'content',
-      'Good Times Brewing · Lager',
-    )
+    await expect(
+      headTag(page, 'meta', { name: 'description' }),
+    ).toHaveAttribute('content', 'Good Times Brewing · Lager')
   })
 
   test('reubens index links into a detail page with the order details', async ({
@@ -227,10 +180,9 @@ test.describe('collection browsing flow', () => {
     await expect(
       page.getByRole('definition').filter({ hasText: /^S-$/ }),
     ).toBeVisible()
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
-      'content',
-      'The Rye House',
-    )
+    await expect(
+      headTag(page, 'meta', { name: 'description' }),
+    ).toHaveAttribute('content', 'The Rye House')
   })
 
   test('coffee detail page drops the roaster row and plain-texts bought-from when unset', async ({
@@ -253,59 +205,6 @@ test.describe('collection browsing flow', () => {
     ).toHaveCount(0)
   })
 
-  test('blog index card shows the excerpt and published date', async ({
-    page,
-  }) => {
-    await page.goto('/blog')
-
-    const card = page
-      .locator('.content-card')
-      .filter({ hasText: 'Small rituals, better cups' })
-
-    await expect(
-      card.getByText(
-        'A few repeatable choices that make weekday coffee feel considered.',
-      ),
-    ).toBeVisible()
-    await expect(card.locator('time')).toHaveText('Mar 21, 2025')
-  })
-
-  test('coffee index card renders the hero image with descriptive alt text', async ({
-    page,
-  }) => {
-    await page.goto('/coffee')
-
-    const card = page
-      .locator('.content-card')
-      .filter({ hasText: 'Colombia Perky' })
-
-    const image = card.locator('img')
-    await expect(image).toHaveAttribute(
-      'alt',
-      'A cup of dark coffee beside a coffee brewer',
-    )
-    await expect(image).toHaveAttribute(
-      'src',
-      /images\.unsplash\.com\/photo-1495474472287-4d71bcdd2085/,
-    )
-    await expect(card.locator('.content-card__placeholder')).toHaveCount(0)
-  })
-
-  test('blog index card shows a placeholder when a post has no cover image', async ({
-    page,
-  }) => {
-    await page.goto('/blog')
-
-    const card = page
-      .locator('.content-card')
-      .filter({ hasText: 'A table for two' })
-
-    await expect(card.locator('.content-card__placeholder')).toHaveText(
-      'Random thoughts',
-    )
-    await expect(card.locator('img')).toHaveCount(0)
-  })
-
   test('blog index links into a full post', async ({ page }) => {
     await page.goto('/blog')
 
@@ -326,61 +225,20 @@ test.describe('collection browsing flow', () => {
     await expect(tagList.getByText('recipes', { exact: true })).toBeVisible()
   })
 
-  test('blog post rich text renders heading, blockquote, bullet list, number list, code mark, and inline image', async ({
-    page,
-  }) => {
-    await page.goto('/blog/a-table-for-two')
-
-    await expect(
-      page.locator('.rich-text h2', { hasText: 'The setting' }),
-    ).toBeVisible()
-
-    await expect(
-      page.locator('blockquote', {
-        hasText: 'Good food does not need to be complicated.',
-      }),
-    ).toBeVisible()
-
-    const bulletList = page.locator('.rich-text ul')
-    await expect(bulletList.getByText('Order the rye')).toBeVisible()
-    await expect(
-      bulletList.getByText('Ask for the sauce on the side'),
-    ).toBeVisible()
-
-    const numberList = page.locator('.rich-text ol')
-    await expect(numberList.getByText('Arrive hungry')).toBeVisible()
-    await expect(numberList.getByText('Leave satisfied')).toBeVisible()
-
-    await expect(
-      page.locator('.rich-text code', { hasText: 'two' }),
-    ).toBeVisible()
-
-    const figure = page.locator('.rich-text figure.rich-text__image')
-    await expect(
-      figure.getByAltText('A rye sandwich cut in half on a wooden board'),
-    ).toBeVisible()
-    await expect(figure.locator('figcaption')).toHaveText(
-      'The rye, cut and ready.',
-    )
-  })
-
   test('blog post without a cover image falls back to the site preview image', async ({
     page,
   }) => {
     await page.goto('/blog/a-table-for-two')
 
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
-      'content',
-      'https://sergn.io/og-image.png',
-    )
-    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
-      'content',
-      'https://sergn.io/og-image.png',
-    )
-    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
-      'content',
-      'summary_large_image',
-    )
+    await expect(
+      headTag(page, 'meta', { property: 'og:image' }),
+    ).toHaveAttribute('content', 'https://sergn.io/og-image.png')
+    await expect(
+      headTag(page, 'meta', { name: 'twitter:image' }),
+    ).toHaveAttribute('content', 'https://sergn.io/og-image.png')
+    await expect(
+      headTag(page, 'meta', { name: 'twitter:card' }),
+    ).toHaveAttribute('content', 'summary_large_image')
 
     expect(await articleJsonLd(page)).not.toHaveProperty('image')
   })
@@ -430,22 +288,22 @@ test.describe('collection browsing flow', () => {
     await page.goto('/blog/small-rituals-better-cups')
 
     await expect(page).toHaveTitle('Small rituals, better cups | sergn.io')
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    await expect(headTag(page, 'link', { rel: 'canonical' })).toHaveAttribute(
       'href',
       'https://sergn.io/blog/small-rituals-better-cups',
     )
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    await expect(
+      headTag(page, 'meta', { name: 'description' }),
+    ).toHaveAttribute(
       'content',
       'A few repeatable choices that make weekday coffee feel considered.',
     )
-    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
-      'content',
-      'Small rituals, better cups',
-    )
-    await expect(page.locator('meta[property="og:type"]')).toHaveAttribute(
-      'content',
-      'article',
-    )
+    await expect(
+      headTag(page, 'meta', { property: 'og:title' }),
+    ).toHaveAttribute('content', 'Small rituals, better cups')
+    await expect(
+      headTag(page, 'meta', { property: 'og:type' }),
+    ).toHaveAttribute('content', 'article')
 
     const data = await articleJsonLd(page)
     expect(data['@type']).toBe('Article')
@@ -460,55 +318,56 @@ test.describe('collection browsing flow', () => {
   }) => {
     await page.goto('/coffee')
     await expect(page).toHaveTitle('Coffee | sergn.io')
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
-      'content',
-      'Coffee notes and practical brew recipes.',
-    )
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    await expect(
+      headTag(page, 'meta', { name: 'description' }),
+    ).toHaveAttribute('content', 'Coffee notes and practical brew recipes.')
+    await expect(headTag(page, 'link', { rel: 'canonical' })).toHaveAttribute(
       'href',
       'https://sergn.io/coffee',
     )
 
     await page.goto('/blog')
     await expect(page).toHaveTitle('Random thoughts | sergn.io')
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
-      'content',
-      'Longer notes from sergn.io.',
-    )
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    await expect(
+      headTag(page, 'meta', { name: 'description' }),
+    ).toHaveAttribute('content', 'Longer notes from sergn.io.')
+    await expect(headTag(page, 'link', { rel: 'canonical' })).toHaveAttribute(
       'href',
       'https://sergn.io/blog',
     )
 
     await page.goto('/wings')
     await expect(page).toHaveTitle('Wings | sergn.io')
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
-      'content',
-      'Wing reviews, flavor notes, and good plates.',
-    )
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    await expect(
+      headTag(page, 'meta', { name: 'description' }),
+    ).toHaveAttribute('content', 'Wing reviews, flavor notes, and good plates.')
+    await expect(headTag(page, 'link', { rel: 'canonical' })).toHaveAttribute(
       'href',
       'https://sergn.io/wings',
     )
 
     await page.goto('/na-beers')
     await expect(page).toHaveTitle('N/A Beers | sergn.io')
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    await expect(
+      headTag(page, 'meta', { name: 'description' }),
+    ).toHaveAttribute(
       'content',
       'N/A beer reviews for the beers worth drinking again.',
     )
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    await expect(headTag(page, 'link', { rel: 'canonical' })).toHaveAttribute(
       'href',
       'https://sergn.io/na-beers',
     )
 
     await page.goto('/reubens')
     await expect(page).toHaveTitle('Reubens | sergn.io')
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    await expect(
+      headTag(page, 'meta', { name: 'description' }),
+    ).toHaveAttribute(
       'content',
       'Reuben reviews with the sandwich details that matter.',
     )
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    await expect(headTag(page, 'link', { rel: 'canonical' })).toHaveAttribute(
       'href',
       'https://sergn.io/reubens',
     )
@@ -518,43 +377,39 @@ test.describe('collection browsing flow', () => {
     page,
   }) => {
     await page.goto('/')
-    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
-      'content',
-      'sergn.io',
-    )
     await expect(
-      page.locator('meta[property="og:description"]'),
+      headTag(page, 'meta', { property: 'og:title' }),
+    ).toHaveAttribute('content', 'sergn.io')
+    await expect(
+      headTag(page, 'meta', { property: 'og:description' }),
     ).toHaveAttribute(
       'content',
       'Coffee, wings, N/A beers, reubens, maple syrup, and notes from Sergio.',
     )
-    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+    await expect(headTag(page, 'meta', { property: 'og:url' })).toHaveAttribute(
       'content',
       'https://sergn.io/',
     )
-    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
-      'content',
-      'summary_large_image',
-    )
-    await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute(
-      'content',
-      'sergn.io',
-    )
+    await expect(
+      headTag(page, 'meta', { name: 'twitter:card' }),
+    ).toHaveAttribute('content', 'summary_large_image')
+    await expect(
+      headTag(page, 'meta', { name: 'twitter:title' }),
+    ).toHaveAttribute('content', 'sergn.io')
 
     await page.goto('/coffee')
-    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
-      'content',
-      'Coffee',
-    )
     await expect(
-      page.locator('meta[property="og:description"]'),
+      headTag(page, 'meta', { property: 'og:title' }),
+    ).toHaveAttribute('content', 'Coffee')
+    await expect(
+      headTag(page, 'meta', { property: 'og:description' }),
     ).toHaveAttribute('content', 'Coffee notes and practical brew recipes.')
-    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+    await expect(headTag(page, 'meta', { property: 'og:url' })).toHaveAttribute(
       'content',
       'https://sergn.io/coffee',
     )
     await expect(
-      page.locator('meta[name="twitter:description"]'),
+      headTag(page, 'meta', { name: 'twitter:description' }),
     ).toHaveAttribute('content', 'Coffee notes and practical brew recipes.')
   })
 
@@ -563,16 +418,14 @@ test.describe('collection browsing flow', () => {
   }) => {
     for (const path of ['/', '/coffee', '/syrup']) {
       await page.goto(path)
-      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
-        'content',
-        'https://sergn.io/og-image.png',
-      )
-      await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
-        'content',
-        'https://sergn.io/og-image.png',
-      )
       await expect(
-        page.locator('meta[property="og:image:alt"]'),
+        headTag(page, 'meta', { property: 'og:image' }),
+      ).toHaveAttribute('content', 'https://sergn.io/og-image.png')
+      await expect(
+        headTag(page, 'meta', { name: 'twitter:image' }),
+      ).toHaveAttribute('content', 'https://sergn.io/og-image.png')
+      await expect(
+        headTag(page, 'meta', { property: 'og:image:alt' }),
       ).not.toHaveAttribute('content', '')
     }
 
@@ -588,16 +441,15 @@ test.describe('collection browsing flow', () => {
     for (const path of ['/', '/coffee', '/coffee/colombia-perky']) {
       await page.goto(path)
       await expect(
-        page.locator('link[rel="apple-touch-icon"]'),
+        headTag(page, 'link', { rel: 'apple-touch-icon' }),
       ).toHaveAttribute('href', '/apple-touch-icon.png')
-      await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
+      await expect(headTag(page, 'link', { rel: 'manifest' })).toHaveAttribute(
         'href',
         '/site.webmanifest',
       )
-      await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
-        'content',
-        '#30272d',
-      )
+      await expect(
+        headTag(page, 'meta', { name: 'theme-color' }),
+      ).toHaveAttribute('content', '#30272d')
     }
   })
 
@@ -626,16 +478,15 @@ test.describe('collection browsing flow', () => {
     await page.goto('/coffee')
     await page.getByRole('link', { name: 'Colombia Perky' }).click()
 
-    const ogImage = page.locator('meta[property="og:image"]')
+    const ogImage = headTag(page, 'meta', { property: 'og:image' })
     await expect(ogImage).not.toHaveAttribute(
       'content',
       'https://sergn.io/og-image.png',
     )
     await expect(ogImage).toHaveAttribute('content', /^https:\/\//)
-    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
-      'content',
-      'summary_large_image',
-    )
+    await expect(
+      headTag(page, 'meta', { name: 'twitter:card' }),
+    ).toHaveAttribute('content', 'summary_large_image')
   })
 
   test('home page index reaches the full collection', async ({ page }) => {
@@ -667,7 +518,10 @@ test.describe('ranked collections', () => {
     'The Corner Bar',
     'Downtown Arena',
   ]
-  const wingEntries = '.wing-top, .wing-line'
+
+  /** Every ranked wing, podium cards and rows alike, in page order. */
+  const wingEntries = (page: Page) =>
+    page.getByRole('list', { name: /^Grade / }).getByRole('listitem')
 
   test('wings reads best to worst, top to bottom, on mobile and desktop', async ({
     page,
@@ -681,15 +535,17 @@ test.describe('ranked collections', () => {
       await page.setViewportSize(viewport)
       await page.goto('/wings')
 
-      const entries = page.locator(wingEntries)
+      const entries = wingEntries(page)
       await expect(entries).toHaveCount(rankedPlaces.length)
 
-      const tops = await entries.evaluateAll((items) =>
-        items.map((item) => item.getBoundingClientRect().top),
+      const tops = await Promise.all(
+        (await entries.all()).map(
+          async (entry) => (await entry.boundingBox())!.y,
+        ),
       )
       const headings = await entries
-        .locator('h3')
-        .evaluateAll((items) => items.map((item) => item.textContent.trim()))
+        .getByRole('heading', { level: 3 })
+        .allInnerTexts()
 
       const at = `at ${viewport.width}px`
       expect(headings, at).toEqual(rankedPlaces)
@@ -702,21 +558,6 @@ test.describe('ranked collections', () => {
         }
       }
     }
-  })
-
-  test('every entry shows its rank, numbered straight through the list', async ({
-    page,
-  }) => {
-    await page.goto('/wings')
-
-    await expect(page.locator('.wing-top--first .wing-crown')).toBeVisible()
-    const ranks = await page
-      .locator('.wing-top__rank, .wing-line__rank')
-      .allTextContents()
-
-    expect(ranks).toEqual(['', '2', '3', '4'])
-    await expect(page.locator('.wing-top')).toHaveCount(3)
-    await expect(page.locator('.wing-line')).toHaveCount(1)
   })
 
   test('the ranking a crawler reads matches the one on the page', async ({
@@ -742,6 +583,9 @@ test.describe('ranked collections', () => {
     expect(
       list.itemListElement.map((item: { position: number }) => item.position),
     ).toEqual([1, 2, 3, 4])
+    await expect(wingEntries(page).getByRole('heading')).toHaveText(
+      rankedPlaces,
+    )
   })
 
   test('every point on an entry, card or row, opens that entry', async ({
@@ -752,37 +596,48 @@ test.describe('ranked collections', () => {
     await page.setViewportSize({ width: 1280, height: 2000 })
     await page.goto('/wings')
 
-    const entries = page.locator(wingEntries)
-    const misses = await entries.evaluateAll((items) =>
-      items.flatMap((item) => {
-        const box = item.getBoundingClientRect()
-        const href = item.querySelector('h3 a')?.getAttribute('href')
-        const asterisk = item.querySelector('.wing-asterisk')
-        const fractions = [0.05, 0.25, 0.5, 0.75, 0.95]
-
-        return fractions.flatMap((x) =>
-          fractions
-            .map((y) => ({
-              x: box.left + box.width * x,
-              y: box.top + box.height * y,
-            }))
-            .filter((point) => {
-              const hit = document.elementFromPoint(point.x, point.y)
-              if (asterisk && hit === asterisk) return false
-              return hit?.closest('a')?.getAttribute('href') !== href
-            })
-            .map(
-              (point) =>
-                `${href} at ${Math.round(point.x)},${Math.round(point.y)}`,
-            ),
-        )
-      }),
-    )
+    const fractions = [0.05, 0.25, 0.5, 0.75, 0.95]
+    const misses: string[] = []
+    for (const entry of await wingEntries(page).all()) {
+      const href = await entry
+        .getByRole('heading')
+        .getByRole('link')
+        .getAttribute('href')
+      const box = (await entry.boundingBox())!
+      for (const x of fractions) {
+        for (const y of fractions) {
+          const point = {
+            x: box.x + box.width * x,
+            y: box.y + box.height * y,
+          }
+          // What a click there lands on is the requirement, and only the
+          // browser's hit test can say.
+          const target = await page.evaluate(
+            ({ x: left, y: top }) =>
+              document
+                .elementFromPoint(left, top)
+                ?.closest('a')
+                ?.getAttribute('href'),
+            point,
+          )
+          // The non-buffalo asterisk is its own link, to the footnote.
+          if (target === '#footnote-non-buffalo') continue
+          if (target !== href) {
+            misses.push(
+              `${href} at ${Math.round(point.x)},${Math.round(point.y)}`,
+            )
+          }
+        }
+      }
+    }
     expect(misses).toEqual([])
 
     // A row's grade is the furthest thing on it from the link text.
-    const row = page.locator('.wing-line').first()
-    const grade = (await row.locator('.wing-line__grade').boundingBox())!
+    const row = wingEntries(page).filter({
+      has: page.getByRole('heading', { name: 'Downtown Arena' }),
+    })
+    // The stretched title link covers it, so click the spot, not the element.
+    const grade = (await row.getByText('C', { exact: true }).boundingBox())!
     await page.mouse.click(
       grade.x + grade.width / 2,
       grade.y + grade.height / 2,
@@ -797,10 +652,25 @@ test.describe('ranked collections', () => {
 
     await page.getByRole('link', { name: 'Not buffalo, see footnote' }).click()
     await expect(page).toHaveURL(/#footnote-non-buffalo$/)
-    await expect(page.locator('#footnote-non-buffalo')).toContainText(
-      'Eastside Smokehouse had no buffalo on the menu',
-    )
+    await expect(
+      page.getByText(/Eastside Smokehouse had no buffalo on the menu/),
+    ).toBeInViewport()
   })
+
+  /**
+   * Scrolls the page so the top of the Grade A tier sits `offset` px above
+   * the viewport, and returns where its tier bar is drawn. Scroll restoration
+   * can reset the scroll once hydration lands, so callers poll this.
+   */
+  const scrollIntoFirstTier = (page: Page, offset: number) => async () => {
+    const tier = page.getByRole('region', { name: 'Grade A' })
+    const tierTop = (await tier.boundingBox())!.y
+    await page.evaluate(
+      (top) => window.scrollTo({ top, behavior: 'instant' }),
+      tierTop + (await page.evaluate(() => window.scrollY)) + offset,
+    )
+    return Math.round((await tier.getByTestId('tier-bar').boundingBox())!.y)
+  }
 
   test('the tier letter stays pinned while its wings scroll by', async ({
     page,
@@ -812,24 +682,11 @@ test.describe('ranked collections', () => {
       await page.setViewportSize(viewport)
       await page.goto('/wings')
 
-      // Scroll restoration can reset the scroll once hydration lands, so
-      // scroll again on every poll until the reading settles.
       const pinnedAt = viewport.width >= 1280 ? 24 : 0
       await expect
-        .poll(
-          () =>
-            page
-              .locator('.wing-tier')
-              .first()
-              .evaluate((tier) => {
-                const tierTop =
-                  tier.getBoundingClientRect().top + window.scrollY
-                window.scrollTo({ top: tierTop + 60, behavior: 'instant' })
-                const head = tier.querySelector('.wing-tier__head')!
-                return Math.round(head.getBoundingClientRect().top)
-              }),
-          { message: `at ${viewport.width}px` },
-        )
+        .poll(scrollIntoFirstTier(page, 60), {
+          message: `at ${viewport.width}px`,
+        })
         .toBe(pinnedAt)
     }
   })
@@ -839,34 +696,30 @@ test.describe('ranked collections', () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 500 })
     await page.goto('/wings')
-    const head = page.locator('.wing-tier__head').first()
+    // The bar's fill is the requirement itself, so it is read directly.
     const background = () =>
-      head.evaluate((element) => getComputedStyle(element).backgroundColor)
+      page
+        .getByRole('region', { name: 'Grade A' })
+        .getByTestId('tier-bar')
+        .evaluate((bar) => getComputedStyle(bar).backgroundColor)
 
     await expect.poll(background).toBe('rgba(0, 0, 0, 0)')
 
     await expect
-      .poll(() =>
-        head.evaluate((element) => {
-          const tier = element.closest('.wing-tier')!
-          const tierTop = tier.getBoundingClientRect().top + window.scrollY
-          window.scrollTo({ top: tierTop + 60, behavior: 'instant' })
-          return element.hasAttribute('data-stuck')
-        }),
-      )
-      .toBe(true)
-    await expect.poll(background).not.toBe('rgba(0, 0, 0, 0)')
+      .poll(async () => {
+        await scrollIntoFirstTier(page, 60)()
+        return background()
+      })
+      .not.toBe('rgba(0, 0, 0, 0)')
   })
 
-  test('the blog is not a ranking, so it ships no ItemList and no ranks', async ({
+  test('the blog is not a ranking, so it ships no ItemList', async ({
     page,
   }) => {
     await page.goto('/blog')
 
     const types = (await jsonLdBlocks(page)).map((block) => block['@type'])
     expect(types).not.toContain('ItemList')
-    await expect(page.locator('.ranked-list')).toHaveCount(0)
-    await expect(page.locator('.content-card__rank')).toHaveCount(0)
   })
 })
 

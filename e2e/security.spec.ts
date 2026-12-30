@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { expect, test } from '@playwright/test'
 import { awaitClientRouter } from './client-router'
+import { expect, test } from './tracker-stub'
 
 // The preview server does not apply netlify.toml, so the production policy is
 // read from it and injected here. That way this suite exercises the exact
@@ -31,24 +31,20 @@ test.describe('Content Security Policy', () => {
   for (const template of templates) {
     test(`${template} renders and hydrates under the production CSP`, async ({
       page,
+      baseURL,
     }) => {
       const csp = await productionCsp()
 
       await page.route('**/*', async (route) => {
-        // The tracker is served locally so the suite never makes a real
-        // request to GoatCounter: reaching a third party on every page made
-        // the networkidle wait below flaky. This is handled inside the
-        // catch-all rather than as its own page.route, because Playwright
-        // matches routes in reverse registration order - a separate stub is
-        // shadowed by this handler and silently never runs. The browser still
-        // evaluates script-src against the original URL, so the policy is
-        // exercised either way.
-        if (route.request().url() === 'https://gc.zgo.at/count.js') {
-          await route.fulfill({
-            status: 200,
-            contentType: 'text/javascript',
-            body: '',
-          })
+        // Only the site's own responses get the policy. The tracker and the
+        // fixture photos fall through to the shared stubs in tracker-stub.ts,
+        // so the suite never reaches GoatCounter or Unsplash. The browser
+        // still evaluates script-src and img-src against the original URLs,
+        // so the policy is exercised either way.
+        if (
+          new URL(route.request().url()).origin !== new URL(baseURL!).origin
+        ) {
+          await route.fallback()
           return
         }
 
@@ -77,7 +73,7 @@ test.describe('Content Security Policy', () => {
       })
 
       await page.goto(template)
-      await expect(page.locator('h1')).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
       // The mobile menu is client-side only, so a working toggle proves the
       // inline hydration script and the module bundle both executed. A policy
@@ -137,11 +133,8 @@ test.describe('Analytics', () => {
   }
 
   test('client-side navigation reports a pageview', async ({ page }) => {
-    // count.js is blocked so the test never sends real traffic to
-    // GoatCounter; the stub records what the site would have reported.
-    await page.route('https://gc.zgo.at/count.js', (route) =>
-      route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }),
-    )
+    // count.js is stubbed (tracker-stub.ts) so the test never sends real
+    // traffic to GoatCounter; this hook records what the site would report.
     await page.addInitScript(() => {
       const counted: string[] = []
       ;(window as unknown as { __counted: string[] }).__counted = counted
