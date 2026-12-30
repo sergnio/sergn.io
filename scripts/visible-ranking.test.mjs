@@ -13,6 +13,8 @@ const coffees = (...rows) =>
   `<ol aria-label="Coffee, ranked best to worst">${rows.join('')}</ol>`
 const wing = (position, slug, attributes = '') =>
   `<li aria-posinset="${position}" ${attributes}><h3><a href="/wings/${slug}">${slug}</a></h3></li>`
+const wingWithFootnote = (href) =>
+  `<li aria-posinset="1"><h3><a href="/wings/best">Best</a></h3><a aria-label="Not buffalo, see footnote" href="${href}">*</a></li>`
 
 describe('the ranking a page shows', () => {
   it('reads an ordered list from the top', () => {
@@ -60,6 +62,52 @@ describe('the ranking a page shows', () => {
 
     expect(() => read(coffees(card), 'coffee')).toThrow(
       `title opens ${title}, but another link in its row opens /coffee/best`,
+    )
+  })
+
+  it.each([
+    ['another collection', 'href="/wings/best"', '/wings/best'],
+    [
+      'another site',
+      'href="https://example.com/coffee/best"',
+      'https://example.com/coffee/best',
+    ],
+    ['the ranking itself', 'href="/coffee"', '/coffee'],
+    ['the top of the page', 'href="#"', '/coffee'],
+    ['a footnote', 'href="#footnote"', '/coffee'],
+    ['nowhere', '', 'nowhere'],
+  ])('rejects a card whose image opens %s', (_, href, opened) => {
+    const card = `<li><a aria-hidden="true" ${href}></a><h2><a href="/coffee/best">Best</a></h2></li>`
+    const html = `${coffees(card)}<p id="footnote">Note</p>`
+
+    expect(() => read(html, 'coffee')).toThrow(
+      `title opens /coffee/best, but another link in its row opens ${opened}.`,
+    )
+  })
+
+  it('rejects a title that opens the same path on another site', () => {
+    const card = podiumCard({
+      image: '/coffee/best',
+      title: 'https://example.com/coffee/best',
+    })
+
+    expect(() => read(coffees(card), 'coffee')).toThrow(
+      'title opens https://example.com/coffee/best',
+    )
+  })
+
+  it('allows a row to link to a footnote on the page', () => {
+    const html = `<ul>${wingWithFootnote('#footnote')}</ul><p id="footnote">Not buffalo</p>`
+
+    expect(read(html, 'wings')).toEqual(['/wings/best'])
+  })
+
+  it.each([
+    ['a missing footnote', '#footnote', '/wings'],
+    ['another page', '/coffee/best', '/coffee/best'],
+  ])('rejects a row whose footnote link opens %s', (_, href, opened) => {
+    expect(() => read(`<ul>${wingWithFootnote(href)}</ul>`, 'wings')).toThrow(
+      `title opens /wings/best, but another link in its row opens ${opened}.`,
     )
   })
 

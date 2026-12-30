@@ -15,8 +15,26 @@ function rankedRows(document, collection) {
   ].map((row, index) => ({ position: index + 1, row }))
 }
 
-const linkTarget = (link) =>
-  decodeURIComponent(link.getAttribute('href').split(/[?#]/)[0])
+const site = 'https://sergn.io'
+
+/** Where a link goes: a path on this site, or a full address elsewhere. */
+const linkTarget = (link, collection) => {
+  if (!link.hasAttribute('href')) return 'nowhere'
+  const { origin, pathname } = new URL(
+    link.getAttribute('href'),
+    `${site}/${collection}`,
+  )
+  return decodeURIComponent(origin === site ? pathname : origin + pathname)
+}
+
+const isFootnoteLink = (link, document) => {
+  const [, id] = link.getAttribute('href')?.match(/^#(.+)$/) ?? []
+  return (
+    id !== undefined &&
+    link.getAttribute('aria-hidden') !== 'true' &&
+    document.getElementById(id) !== null
+  )
+}
 
 /** The paths a collection's page ranks, best first, as a reader sees them. */
 export function visibleRanking(document, collection, page) {
@@ -32,11 +50,13 @@ export function visibleRanking(document, collection, page) {
     if (!title) {
       throw new Error(`The ${page} ranking's #${position} title links nowhere.`)
     }
-    const target = linkTarget(title)
-    for (const link of row.querySelectorAll(`a[href^="/${collection}/"]`)) {
-      if (linkTarget(link) !== target) {
+    const target = linkTarget(title, collection)
+    for (const link of row.querySelectorAll('a')) {
+      if (isFootnoteLink(link, document)) continue
+      const opened = linkTarget(link, collection)
+      if (opened !== target) {
         throw new Error(
-          `The ${page} ranking's #${position} title opens ${target}, but another link in its row opens ${linkTarget(link)}.`,
+          `The ${page} ranking's #${position} title opens ${target}, but another link in its row opens ${opened}.`,
         )
       }
     }
