@@ -28,6 +28,7 @@ export const headTag = (
   tag: 'link' | 'meta',
   attributes: Partial<Record<HeadAttribute, AttributeMatch>>,
 ) =>
+  // eslint-disable-next-line no-restricted-syntax -- Machine-read output (TESTING.md II), built from a tag and attributes only.
   page.locator(
     `head > ${tag}${Object.entries(attributes).map(attributeSelector).join('')}`,
   )
