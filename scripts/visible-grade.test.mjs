@@ -7,13 +7,15 @@ const crownedScale = (grade) =>
   `<p>Grades, best to worst: ${ladder.join(', ')}. The crown marks the one ${grade} picked as the best in its category.</p>`
 const stamp = (label, content) =>
   `<div role="img" aria-label="${label}"><data value="A+">${content}</data></div>${scale}`
+const crown = (spoken, printed = '👑') =>
+  `<data value="S+"><span aria-hidden="true">${printed}</span><span>${spoken}</span></data>`
 
 const read = (html) => visibleGrade(visiblePage(html), 'coffee/x/index.html')
 
 describe('the grade a page shows', () => {
   it.each([
     ['a letter', `<data value="S">S</data>${scale}`, 'S'],
-    ['a crown', `<data value="S+">👑</data>${crownedScale('S+')}`, 'S+'],
+    ['a crown', crown('S+, the crown pick') + crownedScale('S+'), 'S+'],
     ['a stamped letter', stamp('Grade A+', '<b>A+</b>'), 'A+'],
     ['a stamped crown', stamp('Grade A+, the crown pick', '<svg></svg>'), 'A+'],
   ])('reads %s', (_, html, grade) => {
@@ -24,9 +26,27 @@ describe('the grade a page shows', () => {
     ['a different letter', `<data value="S">F</data>${scale}`],
     [
       'a crown for another grade',
-      `<data value="S">👑</data>${crownedScale('S+')}`,
+      crown('S+, the crown pick') + crownedScale('S'),
     ],
-    ['a crown nothing explains', `<data value="S+">👑</data>${scale}`],
+    ['a crown nothing explains', crown('S+, the crown pick') + scale],
+    [
+      'a crown announced as another grade',
+      crown('S, the crown pick') + crownedScale('S+'),
+    ],
+    ['a crown announced as a plain letter', crown('S+') + crownedScale('S+')],
+    ['a crown with no words', crown('') + crownedScale('S+')],
+    [
+      'a crown announced as an emoji',
+      `<data value="S+">👑</data>${crownedScale('S+')}`,
+    ],
+    [
+      'a letter announced as the crown pick',
+      crown('S+, the crown pick', 'S+') + scale,
+    ],
+    [
+      'crown words with no crown',
+      `<data value="S+">S+, the crown pick</data>${crownedScale('S+')}`,
+    ],
     ['a blank mark', `<data value="S"></data>${scale}`],
     ['a stamp with another letter', stamp('Grade A+', '<b>F</b>')],
     ['a stamp announced as another grade', stamp('Grade F', '<b>A+</b>')],
@@ -35,6 +55,7 @@ describe('the grade a page shows', () => {
       stamp('Grade F, the crown pick', '<svg></svg>'),
     ],
     ['a crowned stamp with no crown', stamp('Grade A+, the crown pick', '')],
+    ['a stamp with no label', stamp('', '<b>A+</b>')],
     ['a stamp whose label names no grade', stamp('Wings', '<b>A+</b>')],
   ])('rejects %s', (_, html) => {
     expect(() => read(html)).toThrow(/marks its grade as .+ but shows a reader/)
