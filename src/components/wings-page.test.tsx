@@ -1,105 +1,211 @@
-import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+// @vitest-environment jsdom
+import { cleanup, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { WingReview } from '#/lib/content-types'
 import { getFixtureCollection } from '#/lib/fixtures'
+import { renderPage } from '#/test/render'
+import { WingsPage } from './wings-page'
 
-vi.mock('@tanstack/react-router', () => ({
-  Link: ({
-    children,
-    className,
-    params,
-    to,
-  }: {
-    children: React.ReactNode
-    className?: string
-    params: { slug: string }
-    to: string
-  }) => (
-    <a className={className} href={to.replace('$slug', params.slug)}>
-      {children}
-    </a>
-  ),
-}))
+// jsdom has no IntersectionObserver; the sticky tier heads need one to mount.
+vi.stubGlobal(
+  'IntersectionObserver',
+  class {
+    observe() {}
+    disconnect() {}
+  },
+)
 
-const { WingsPage } = await import('./wings-page')
+afterEach(cleanup)
 
 const wings = getFixtureCollection('wings')
-const markup = renderToStaticMarkup(<WingsPage wings={wings} />)
+
+const renderWings = (collection: WingReview[] = wings) =>
+  renderPage(<WingsPage wings={collection} />, '/wings')
+
+/** Each tier is a region headed by its grade, e.g. "Grade A". */
+const tiers = () => screen.getAllByRole('region', { name: /^Grade / })
+
+/** The tier lists, in page order. A tier can hold a podium list and a rows list. */
+const tierLists = () => screen.getAllByRole('list', { name: /^Grade / })
+
+/** Every ranked entry, podium cards and rows alike, in page order. */
+const entries = () =>
+  tierLists().flatMap((list) => within(list).getAllByRole('listitem'))
+
+const entryNamed = (place: string) => {
+  const entry = entries().find((item) =>
+    within(item).queryByRole('heading', { level: 3, name: place }),
+  )
+  if (!entry) throw new Error(`No wing entry for ${place}`)
+  return entry
+}
 
 describe('the wings page', () => {
-  it('heads each tier with its letter and wing count', () => {
-    const heads = [
-      ...markup.matchAll(
-        /id="tier-(\w)">.*?<\/h2><p class="wing-tier__count">([^<]+)</g,
+  it('heads each tier with its letter and wing count', async () => {
+    await renderWings()
+
+    expect(
+      tiers().map((tier) => [
+        within(tier).getByRole('heading', { level: 2 }).textContent,
+        within(tier).getByText(/^\d+ wings?$/).textContent,
+      ]),
+    ).toEqual([
+      ['Grade A', '2 wings'],
+      ['Grade B', '1 wing'],
+      ['Grade C', '1 wing'],
+    ])
+  })
+
+  it('gives the top three photo cards and a crown in place of the first rank', async () => {
+    await renderWings()
+    const cards = screen.getAllByRole('article')
+
+    expect(
+      cards.map(
+        (card) => within(card).getByRole('heading', { level: 3 }).textContent,
       ),
-    ].map(([, letter, count]) => `${letter} ${count}`)
-    expect(heads).toEqual(['a 2 wings', 'b 1 wing', 'c 1 wing'])
+    ).toEqual(['Neighborhood Tavern', 'Eastside Smokehouse', 'The Corner Bar'])
+    expect(within(cards[0]).getByTestId('wing-crown')).toBeTruthy()
+    expect(within(cards[0]).queryByText('1')).toBeNull()
+    expect(within(cards[1]).queryByTestId('wing-crown')).toBeNull()
+
+    const row = entryNamed('Downtown Arena')
+    expect(within(row).queryByRole('article')).toBeNull()
   })
 
-  it('gives the top three photo cards and a crown in place of the first rank', () => {
-    expect(markup.match(/class="wing-top[ "]/g)).toHaveLength(3)
-    expect(markup).toContain('class="wing-top wing-top--first"')
-    expect(markup).toContain('class="wing-crown"')
-    expect(markup).not.toMatch(/wing-top__rank">1</)
-    expect(markup.match(/class="wing-line"/g)).toHaveLength(1)
-  })
+  it('shows every rank but the first, numbered straight through the list', async () => {
+    await renderWings()
 
-  it('numbers each tier list from its first rank, podium cards included', () => {
-    const starts = [
-      ...markup.matchAll(
-        /<ol class="(wing-tops|wing-lines)"[^>]*start="(\d+)"/g,
+    expect(
+      entries().map(
+        (entry) => within(entry).queryByText(/^\d+$/)?.textContent ?? 'crown',
       ),
-    ].map(([, list, start]) => `${list} ${start}`)
-    expect(starts).toEqual(['wing-tops 1', 'wing-tops 3', 'wing-lines 4'])
+    ).toEqual(['crown', '2', '3', '4'])
   })
 
-  it('states each rank to screen readers, which ignore an ol start', () => {
-    const positions = [
-      ...markup.matchAll(/<li aria-posinset="(\d+)" aria-setsize="(\d+)"/g),
-    ].map(([, rank, size]) => `${rank}/${size}`)
-    expect(positions).toEqual(['1/4', '2/4', '3/4', '4/4'])
+  it('numbers each tier list from its first rank, podium cards included', async () => {
+    await renderWings()
+
+    expect(tierLists().map((list) => list.getAttribute('start'))).toEqual([
+      '1',
+      '3',
+      '4',
+    ])
   })
 
-  it('reads each grade as one phrase', () => {
-    const labels = [
-      ...markup.matchAll(/<span class="visually-hidden">(Grade: [^<]+)</g),
-    ].map(([, label]) => label)
-    expect(labels).toEqual(['Grade: A+', 'Grade: A', 'Grade: B', 'Grade: C'])
-  })
+  it('states each rank to screen readers, which ignore an ol start', async () => {
+    await renderWings()
 
-  it('keeps wings off the main list off the page', () => {
-    expect(markup).not.toContain('/wings/corner-bar-honey-hot')
-    expect(markup).not.toContain('/wings/gas-station-case-wings')
-  })
-
-  it('marks the best non-buffalo wing and explains it in a footnote', () => {
-    expect(markup.match(/class="wing-asterisk"/g)).toHaveLength(1)
-    expect(markup).toContain('href="#footnote-non-buffalo"')
-    expect(markup).toContain(
-      'Eastside Smokehouse had no buffalo on the menu, so its best wing holds the spot.',
-    )
-  })
-
-  it('leads each entry with the place and puts the wing type under it', () => {
-    expect(markup).toMatch(
-      /Neighborhood Tavern<\/a><\/h3><p class="wing-top__wing">Buffalo<\/p>/,
-    )
-  })
-
-  it('sets every grade modifier in its own slot, even when there is none', () => {
-    const grades = [
-      ...markup.matchAll(
-        /aria-hidden="true">(\w)<span class="wing-grade__mod">([+-]?)<\/span>/g,
+    expect(
+      entries().map(
+        (entry) =>
+          `${entry.getAttribute('aria-posinset')}/${entry.getAttribute('aria-setsize')}`,
       ),
-    ].map(([, letter, modifier]) => letter + modifier)
-    expect(grades).toEqual(['A+', 'A', 'B', 'C'])
+    ).toEqual(['1/4', '2/4', '3/4', '4/4'])
   })
 
-  it('prints no footnote when every wing is buffalo', () => {
-    const buffalo = wings.filter(
-      (wing) => wing.mainListRole !== 'bestNonBuffalo',
+  it('reads each grade as one phrase', async () => {
+    await renderWings()
+
+    expect(
+      screen.getAllByText(/^Grade: /).map((label) => label.textContent),
+    ).toEqual(['Grade: A+', 'Grade: A', 'Grade: B', 'Grade: C'])
+  })
+
+  it('keeps wings off the main list off the page', async () => {
+    await renderWings()
+    const targets = screen
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href'))
+
+    expect(targets).toContain('/wings/neighborhood-buffalo')
+    expect(targets).not.toContain('/wings/corner-bar-honey-hot')
+    expect(targets).not.toContain('/wings/gas-station-case-wings')
+  })
+
+  it('links each entry to its own wing page', async () => {
+    await renderWings()
+
+    expect(
+      within(entryNamed('Downtown Arena'))
+        .getByRole('link', { name: 'Downtown Arena' })
+        .getAttribute('href'),
+    ).toBe('/wings/arena-concession-wings')
+  })
+
+  it('marks the best non-buffalo wing and explains it in a footnote', async () => {
+    await renderWings()
+    const asterisks = screen.getAllByRole('link', {
+      name: 'Not buffalo, see footnote',
+    })
+
+    expect(asterisks).toHaveLength(1)
+    expect(
+      within(entryNamed('Eastside Smokehouse')).getByRole('link', {
+        name: 'Not buffalo, see footnote',
+      }),
+    ).toBe(asterisks[0])
+    expect(asterisks[0].getAttribute('href')).toBe('#footnote-non-buffalo')
+    expect(
+      screen.getByText(
+        /Eastside Smokehouse had no buffalo on the menu, so its best wing holds the spot\./,
+      ),
+    ).toBeTruthy()
+  })
+
+  it('leads each entry with the place and puts the wing type under it', async () => {
+    await renderWings()
+    const card = screen.getByRole('article', { name: 'Neighborhood Tavern' })
+
+    expect(within(card).getByRole('heading', { level: 3 }).textContent).toBe(
+      'Neighborhood Tavern',
     )
-    expect(renderToStaticMarkup(<WingsPage wings={buffalo} />)).not.toContain(
-      'wings-footnote',
+    expect(within(card).getByText('Buffalo')).toBeTruthy()
+  })
+
+  it('shows a podium card its grade, visits, and visit date', async () => {
+    await renderWings()
+    const card = screen.getByRole('article', { name: 'Neighborhood Tavern' })
+
+    expect(within(card).getByText('Grade: A+')).toBeTruthy()
+    expect(within(card).getByText(/^1 visit ·/)).toBeTruthy()
+    expect(
+      within(card).getByText('Feb 11, 2025').getAttribute('datetime'),
+    ).toBe('2025-02-11')
+  })
+
+  it('stands the drumette in for a podium photo that is missing', async () => {
+    await renderWings()
+    const withPhoto = screen.getByRole('article', {
+      name: 'Neighborhood Tavern',
+    })
+    const withoutPhoto = screen.getByRole('article', { name: 'The Corner Bar' })
+
+    expect(within(withPhoto).getByRole('img')).toBeTruthy()
+    expect(within(withPhoto).queryByText('No photo yet')).toBeNull()
+    // The card already names the wing, so the drumette is drawn but not announced.
+    expect(within(withoutPhoto).queryByRole('img')).toBeNull()
+    expect(within(withoutPhoto).getByText('No photo yet')).toBeTruthy()
+  })
+
+  it('sets every grade modifier in its own slot, even when there is none', async () => {
+    await renderWings()
+
+    expect(
+      screen
+        .getAllByTestId('grade-modifier')
+        .map((modifier) => modifier.textContent),
+    ).toEqual(['+', '', '', ''])
+  })
+
+  it('prints no footnote when every wing is buffalo', async () => {
+    await renderWings(
+      wings.filter((wing) => wing.mainListRole !== 'bestNonBuffalo'),
     )
+
+    expect(screen.queryByText(/had no buffalo on the menu/)).toBeNull()
+    expect(
+      screen.queryByRole('link', { name: 'Not buffalo, see footnote' }),
+    ).toBeNull()
   })
 })

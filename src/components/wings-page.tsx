@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import type { WingReview } from '#/lib/content-types'
 import { formatDate, formatVisits } from '#/lib/formatters'
 import { photoSizes } from '#/lib/page-photos'
@@ -58,10 +58,9 @@ export const WingsPage = ({ wings }: { wings: WingReview[] }) => {
                 className="wing-tier"
                 key={`${tier.letter}-${tier.entries[0].rank}`}
               >
-                <header className="wing-tier__head">
+                <header className="wing-tier__head" data-testid="tier-bar">
                   <h2 className="wing-tier__letter" id={headingId}>
-                    <span className="visually-hidden">Grade </span>
-                    {tier.letter}
+                    <span className="visually-hidden">Grade</span> {tier.letter}
                   </h2>
                   <p className="wing-tier__count">
                     {tier.entries.length === 1
@@ -71,7 +70,12 @@ export const WingsPage = ({ wings }: { wings: WingReview[] }) => {
                 </header>
                 <div className="wing-tier__body">
                   {tops.length ? (
-                    <ol className="wing-tops" role="list" start={tops[0].rank}>
+                    <ol
+                      aria-labelledby={headingId}
+                      className="wing-tops"
+                      role="list"
+                      start={tops[0].rank}
+                    >
                       {tops.map((entry) => (
                         <WingTop
                           entry={entry}
@@ -84,6 +88,7 @@ export const WingsPage = ({ wings }: { wings: WingReview[] }) => {
                   ) : null}
                   {lines.length ? (
                     <ol
+                      aria-labelledby={headingId}
                       className="wing-lines"
                       role="list"
                       start={lines[0].rank}
@@ -137,38 +142,42 @@ const WingTop = ({
   entry: MainListEntry
   listLength: number
   priority: boolean
-}) => (
-  <li
-    {...rankPosition(rank, listLength)}
-    className={rank === 1 ? 'wing-top wing-top--first' : 'wing-top'}
-  >
-    <article>
-      {wing.heroImage?.asset ? (
-        <ContentImage
-          image={wing.heroImage}
-          priority={priority}
-          sizes={photoSizes.wingTop(rank)}
-        />
-      ) : (
-        <NoPhoto decorative />
-      )}
-      <div className="wing-top__body">
-        <span aria-hidden="true" className="wing-top__rank">
-          {rank === 1 ? <WingCrown /> : rank}
-        </span>
-        <WingGrade className="wing-top__grade" wing={wing} />
-        <h3>
-          <WingLink wing={wing} />
-        </h3>
-        <WingType className="wing-top__wing" wing={wing} />
-        <p className="wing-top__meta">
-          {formatVisits(wing.location.visitCount)} ·{' '}
-          <time dateTime={wing.visitedAt}>{formatDate(wing.visitedAt)}</time>
-        </p>
-      </div>
-    </article>
-  </li>
-)
+}) => {
+  const titleId = useId()
+
+  return (
+    <li
+      {...rankPosition(rank, listLength)}
+      className={rank === 1 ? 'wing-top wing-top--first' : 'wing-top'}
+    >
+      <article aria-labelledby={titleId}>
+        {wing.heroImage?.asset ? (
+          <ContentImage
+            image={wing.heroImage}
+            priority={priority}
+            sizes={photoSizes.wingTop(rank)}
+          />
+        ) : (
+          <NoPhoto decorative />
+        )}
+        <div className="wing-top__body">
+          <span aria-hidden="true" className="wing-top__rank">
+            {rank === 1 ? <WingCrown /> : rank}
+          </span>
+          <WingGrade className="wing-top__grade" wing={wing} />
+          <h3 id={titleId}>
+            <WingLink wing={wing} />
+          </h3>
+          <WingType className="wing-top__wing" wing={wing} />
+          <p className="wing-top__meta">
+            {formatVisits(wing.location.visitCount)} ·{' '}
+            <time dateTime={wing.visitedAt}>{formatDate(wing.visitedAt)}</time>
+          </p>
+        </div>
+      </article>
+    </li>
+  )
+}
 
 const WingLine = ({
   entry: { wing, rank },
@@ -270,7 +279,9 @@ const WingGrade = ({
     <span className="visually-hidden">{`Grade: ${wing.grade}`}</span>
     <span aria-hidden="true">
       {tierLetter(wing)}
-      <span className="wing-grade__mod">{wing.grade?.slice(1)}</span>
+      <span className="wing-grade__mod" data-testid="grade-modifier">
+        {wing.grade?.slice(1)}
+      </span>
     </span>
   </span>
 )

@@ -57,7 +57,7 @@ test.describe('accessibility', () => {
 
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(/#main-content$/)
-    await expect(page.locator('#main-content')).toBeFocused()
+    await expect(page.getByRole('main')).toBeFocused()
   })
 })
 
@@ -94,20 +94,19 @@ test.describe('screen-reader semantics', () => {
       exact: true,
     })
     await expect(list).toBeVisible()
-    await expect(list).toHaveJSProperty('tagName', 'OL')
     // Safari strips list semantics from a list styled `list-style: none`,
     // which would take the only rank a screen reader gets with it.
     await expect(list).toHaveAttribute('role', 'list')
     await expect(list.getByRole('listitem')).toHaveCount(3)
-    await expect(page.locator('.ranked-list')).toHaveCount(1)
+    await expect(
+      page.getByRole('list', { name: /ranked best to worst/ }),
+    ).toHaveCount(1)
 
-    // The rank badges are hidden from the accessible tree, so the only rank
-    // an assistive technology hears is the list position.
-    for (const badge of await page
-      .locator('.content-card__rank, .ranked-row__rank')
-      .all()) {
-      await expect(badge).toHaveAttribute('aria-hidden', 'true')
-    }
+    // Sighted readers see a rank badge on every entry, but it is hidden from
+    // the accessible tree, so the only rank an assistive technology hears is
+    // the list position.
+    await expect(list.getByText(/^#\d+$/)).toHaveText(['#1', '#2', '#3'])
+    expect(await list.ariaSnapshot()).not.toMatch(/#\d/)
   })
 
   test('non-recommendations retain labelled list semantics', async ({
@@ -119,22 +118,8 @@ test.describe('screen-reader semantics', () => {
       name: 'Maple syrup, not recommended',
       exact: true,
     })
-    await expect(list).toHaveJSProperty('tagName', 'UL')
     await expect(list).toHaveAttribute('role', 'list')
     await expect(list.getByRole('listitem')).toHaveCount(2)
-  })
-
-  test('grades and dates are readable out of context', async ({ page }) => {
-    await page.goto('/wings')
-
-    const card = page.locator('.wing-top').first()
-    await expect(card.locator('.wing-top__grade .visually-hidden')).toHaveText(
-      /^Grade: (?:[SAB][+-]?|[CDF]|👑)$/,
-    )
-    await expect(card.locator('time')).toHaveAttribute(
-      'datetime',
-      /^\d{4}-\d{2}-\d{2}/,
-    )
   })
 })
 

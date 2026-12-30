@@ -2,11 +2,6 @@ import type { Locator, Page } from '@playwright/test'
 import { awaitClientRouter } from './client-router'
 import { expect, test } from './tracker-stub'
 
-const onePixelGif = Buffer.from(
-  'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
-  'base64',
-)
-
 const viewports = [
   { name: 'phone', width: 390, height: 844 },
   { name: 'desktop', width: 1280, height: 800 },
@@ -51,13 +46,6 @@ const breadcrumbLink = (page: Page) =>
 for (const viewport of viewports) {
   test.describe(`going back to a list on ${viewport.name}`, () => {
     test.use({ viewport })
-
-    // Fixture photos are remote and resize cards as they land; serve them locally.
-    test.beforeEach(async ({ page }) => {
-      await page.route('https://images.unsplash.com/**', (route) =>
-        route.fulfill({ contentType: 'image/gif', body: onePixelGif }),
-      )
-    })
 
     for (const { path, item } of lists) {
       test(`Back from an item keeps the place in ${path}`, async ({ page }) => {

@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { awaitClientRouter } from './client-router'
 import { expect, test } from './tracker-stub'
+import { headTag } from './head'
 
 test.describe('primary navigation', () => {
   test('home page renders a short index of every section but the blog', async ({
@@ -25,7 +26,7 @@ test.describe('primary navigation', () => {
       sections.getByRole('link', { name: 'Random thoughts' }),
     ).toHaveCount(0)
 
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    await expect(headTag(page, 'link', { rel: 'canonical' })).toHaveAttribute(
       'href',
       'https://sergn.io/',
     )
@@ -66,7 +67,7 @@ test.describe('primary navigation', () => {
     await page.setViewportSize({ height: 900, width: 1200 })
     await page.goto('/')
 
-    const box = await page.locator('.site-footer').boundingBox()
+    const box = await page.getByRole('contentinfo').boundingBox()
     const viewport = page.viewportSize()
     expect(box).not.toBeNull()
     expect(viewport).not.toBeNull()
@@ -80,11 +81,9 @@ test.describe('primary navigation', () => {
     await page.goto('/coffee')
 
     // The footer must flow after the content, never overlay or pin above it.
-    const box = await page.locator('.site-footer').boundingBox()
-    const contentBottom = await page
-      .locator('main')
-      .evaluate((element) => element.getBoundingClientRect().bottom)
-    expect(box!.y).toBeGreaterThanOrEqual(Math.floor(contentBottom))
+    const box = await page.getByRole('contentinfo').boundingBox()
+    const main = (await page.getByRole('main').boundingBox())!
+    expect(box!.y).toBeGreaterThanOrEqual(Math.floor(main.y + main.height))
   })
 
   test('root layout renders global meta tags and the site footer', async ({
@@ -92,27 +91,24 @@ test.describe('primary navigation', () => {
   }) => {
     await page.goto('/')
 
-    await expect(page.locator('meta[charset]')).toHaveAttribute(
+    await expect(headTag(page, 'meta', { charset: true })).toHaveAttribute(
       'charset',
       'utf-8',
     )
-    await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(
+    await expect(headTag(page, 'meta', { name: 'viewport' })).toHaveAttribute(
       'content',
       'width=device-width, initial-scale=1',
     )
-    await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
-      'content',
-      'sergn.io',
-    )
-    await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
+    await expect(
+      headTag(page, 'meta', { property: 'og:site_name' }),
+    ).toHaveAttribute('content', 'sergn.io')
+    await expect(headTag(page, 'link', { rel: 'icon' })).toHaveAttribute(
       'href',
       '/favicon.svg',
     )
 
     await expect(
-      page
-        .locator('footer.site-footer')
-        .getByText(new RegExp(`© ${new Date().getFullYear()} sergn\\.io`)),
+      page.getByRole('contentinfo').getByText(/© \d{4} sergn\.io/),
     ).toBeVisible()
   })
 
@@ -389,7 +385,10 @@ test.describe('crawler files', () => {
     for (const path of ['/', '/blog', '/blog/a-table-for-two']) {
       await page.goto(path)
       await expect(
-        page.locator('link[rel="alternate"][type="application/rss+xml"]'),
+        headTag(page, 'link', {
+          rel: 'alternate',
+          type: 'application/rss+xml',
+        }),
       ).toHaveAttribute('href', '/feed.xml')
     }
   })

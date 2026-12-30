@@ -63,9 +63,12 @@ export const WingDetail = ({
             wing={wing}
           />
           {wing.notes?.length ? (
-            <div className="wing-hero__notes">
+            <section aria-labelledby="notes-title" className="wing-hero__notes">
+              <h2 className="visually-hidden" id="notes-title">
+                Notes
+              </h2>
               <RichText value={wing.notes} />
-            </div>
+            </section>
           ) : null}
           {isAsterisked ? (
             <p className="wing-hero__footnote" id={footnoteId}>

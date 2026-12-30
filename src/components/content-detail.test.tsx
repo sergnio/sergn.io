@@ -1,5 +1,6 @@
-import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+// @vitest-environment jsdom
+import { cleanup, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it } from 'vitest'
 import type {
   CollectionName,
   ContentDocument,
@@ -10,6 +11,8 @@ import { getFixtureCollection, getFixtureDocument } from '#/lib/fixtures'
 import { formatDate } from '#/lib/formatters'
 import { ContentDetail } from './content-detail'
 
+afterEach(cleanup)
+
 type DetailDocument = Exclude<ContentDocument, WingReview>
 
 /** Wings render on their own page; see wing-detail.test.tsx. */
@@ -17,8 +20,8 @@ const detailCollections = collectionNames.filter(
   (collection) => collection !== 'wings',
 )
 
-const markupFor = (document: DetailDocument) =>
-  renderToStaticMarkup(<ContentDetail document={document} />)
+const renderDetail = (document: DetailDocument) =>
+  render(<ContentDetail document={document} />)
 
 const requireDocument = (collection: CollectionName, slug: string) => {
   const document = getFixtureDocument(collection, slug)
@@ -32,6 +35,35 @@ const detailFixtures = (collection: CollectionName) =>
   getFixtureCollection(collection).filter(
     (document): document is DetailDocument => document._type !== 'wingReview',
   )
+
+/**
+ * The facts as a screen reader reads a description list: each term, then its
+ * definition. Empty when the page has no Details section.
+ */
+const facts = () => {
+  const details = screen.queryByRole('region', { name: 'Details' })
+  if (!details) return []
+  const terms = within(details).getAllByRole('term')
+  const definitions = within(details).getAllByRole('definition')
+  expect(definitions).toHaveLength(terms.length)
+  return terms.map((term, index) => [
+    term.textContent,
+    definitions[index].textContent,
+  ])
+}
+
+const fact = (term: string) =>
+  facts().find(([label]) => label === term)?.[1] ?? null
+
+/** One brew recipe, found by the heading it reads under. */
+const recipe = (heading: string) => {
+  const recipes = screen.getByRole('region', { name: 'Brew recipes' })
+  const match = within(recipes)
+    .getAllByRole('article')
+    .find((entry) => within(entry).queryByRole('heading', { name: heading }))
+  if (!match) throw new Error(`No recipe headed ${heading}`)
+  return match
+}
 
 /**
  * Field paths a detail page deliberately does not print. Everything else a
@@ -64,6 +96,11 @@ const notRenderedInBody: Array<{
   { path: /\.grinder\.system$/, why: 'chooses the grinder sentence shape' },
   { path: /\.marks\[\d+\]$/, why: 'mark keys pointing at markDefs' },
   {
+    path: /^body\[\d+\]\.(display|tone|language|variant)$/,
+    collections: ['blog'] as Array<CollectionName>,
+    why: 'how a block is drawn (width, callout colour, code language, rule style), not its content',
+  },
+  {
     path: /^grade$/,
     when: (document) => 'isCrowned' in document && document.isCrowned === true,
     why: 'the crown stands in for the S+ it is the only grade allowed to hide',
@@ -80,15 +117,6 @@ const notRenderedInBody: Array<{
   },
 ]
 
-/** Prose reaches the markup HTML-escaped, so an apostrophe never matches raw. */
-const escapeHtml = (value: string) =>
-  value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#x27;')
-
 /** Every way a value may legitimately appear once formatted for the page. */
 const candidates = (value: string | number) => {
   const raw = String(value)
@@ -97,14 +125,26 @@ const candidates = (value: string | number) => {
     : undefined
   const cents = typeof value === 'number' ? (value / 100).toFixed(2) : undefined
 
+  return [raw, raw.toLowerCase(), formattedDate, cents].filter(
+    (candidate): candidate is string => Boolean(candidate),
+  )
+}
+
+/**
+ * What a reader can get from the page: its text, where its links go, and what
+ * its images are described as.
+ */
+const readable = () => {
+  const article = screen.getAllByRole('article')[0]
   return [
-    raw,
-    raw.toLowerCase(),
-    escapeHtml(raw),
-    escapeHtml(raw).toLowerCase(),
-    formattedDate,
-    cents,
-  ].filter((candidate): candidate is string => Boolean(candidate))
+    article.textContent,
+    ...within(article)
+      .queryAllByRole('link')
+      .map((link) => link.getAttribute('href')),
+    ...within(article)
+      .queryAllByRole('img')
+      .map((image) => image.getAttribute('alt')),
+  ].join('\n')
 }
 
 const leafPaths = (
@@ -135,7 +175,9 @@ describe('detail page field coverage', () => {
     'renders every authored %s field',
     (collection) => {
       const dropped = detailFixtures(collection).flatMap((document) => {
-        const markup = markupFor(document)
+        renderDetail(document)
+        const page = readable()
+        cleanup()
 
         return leafPaths(document)
           .filter(([path]) =>
@@ -148,9 +190,7 @@ describe('detail page field coverage', () => {
           )
           .filter(
             ([, value]) =>
-              !candidates(value).some((candidate) =>
-                markup.includes(candidate),
-              ),
+              !candidates(value).some((candidate) => page.includes(candidate)),
           )
           .map(([path, value]) => `${document.slug}: ${path} = ${value}`)
       })
@@ -160,88 +200,96 @@ describe('detail page field coverage', () => {
   )
 })
 
+// Where these sit on screen is a layout question; e2e/review-layout.spec.ts
+// measures it in a real browser.
 describe('review layout', () => {
   it.each(detailCollections.filter((collection) => collection !== 'blog'))(
-    'places %s notes after the hero image and before the facts',
+    'gives a %s review its photo, notes, and details',
     (collection) => {
       const document = detailFixtures(collection)[0]
-      const markup = markupFor(document)
-      const image = markup.indexOf('class="detail-hero__image"')
-      const notes = markup.indexOf('class="detail-hero__notes"')
-      const facts = markup.indexOf('class="facts"')
+      renderDetail(document)
 
-      expect(markup).toContain('detail-page--review')
-      expect(image).toBeGreaterThan(-1)
-      expect(notes).toBeGreaterThan(image)
-      expect(facts).toBeGreaterThan(notes)
+      expect(screen.getByRole('figure')).toBeTruthy()
+      expect(screen.getByRole('region', { name: 'Notes' })).toBeTruthy()
+      expect(screen.getByRole('region', { name: 'Details' })).toBeTruthy()
     },
   )
 
-  it('omits the notes wrapper when there are no notes', () => {
+  it('omits the notes section when there are no notes', () => {
     const coffee = requireDocument('coffee', 'colombia-perky')
     if (coffee._type !== 'coffee') throw new Error('expected a coffee fixture')
 
     for (const notes of [undefined, []]) {
-      const markup = markupFor({ ...coffee, notes })
-      expect(markup).not.toContain('class="detail-hero__notes"')
-      expect(markup).toContain('class="facts"')
-      expect(markup).toContain('Brew recipes')
+      renderDetail({ ...coffee, notes })
+
+      expect(screen.queryByRole('region', { name: 'Notes' })).toBeNull()
+      expect(screen.getByRole('region', { name: 'Details' })).toBeTruthy()
+      expect(
+        screen.getByRole('heading', { level: 2, name: 'Brew recipes' }),
+      ).toBeTruthy()
+      cleanup()
     }
   })
 
-  it('keeps the blog body outside the hero', () => {
-    const markup = markupFor(
-      requireDocument('blog', 'small-rituals-better-cups'),
-    )
-    expect(markup).not.toContain('detail-page--review')
-    expect(markup).not.toContain('detail-hero__notes')
-    expect(markup.indexOf('class="rich-text"')).toBeGreaterThan(
-      markup.indexOf('class="detail-content"'),
-    )
+  it('gives a blog post its body, with no review notes or details', () => {
+    renderDetail(requireDocument('blog', 'small-rituals-better-cups'))
+
+    expect(screen.queryByRole('region', { name: 'Notes' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Details' })).toBeNull()
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'The grind' }),
+    ).toBeTruthy()
   })
 
   it('leaves the excerpt off a blog post, where the body already says it', () => {
     for (const post of getFixtureCollection('blog')) {
-      expect(markupFor(post)).not.toContain(escapeHtml(post.excerpt))
+      renderDetail(post)
+      expect(screen.queryByText(post.excerpt)).toBeNull()
+      cleanup()
     }
   })
 })
 
 describe('review facts', () => {
   it('shows the recorded visit count', () => {
-    const markup = markupFor(requireDocument('reubens', 'the-rye-house-reuben'))
+    renderDetail(requireDocument('reubens', 'the-rye-house-reuben'))
 
-    expect(markup).toContain('<dt>Visits</dt><dd>3 visits</dd>')
+    expect(fact('Visits')).toBe('3 visits')
   })
 
   it('lists free-form reuben order details alongside the named ones', () => {
-    const markup = markupFor(requireDocument('reubens', 'the-rye-house-reuben'))
+    renderDetail(requireDocument('reubens', 'the-rye-house-reuben'))
 
-    expect(markup).toContain('<dt>portion</dt>')
-    expect(markup).toContain('<dt>Pickle</dt><dd>House dill spear</dd>')
+    expect(fact('portion')).not.toBeNull()
+    expect(fact('Pickle')).toBe('House dill spear')
   })
 
   it('links a coffee title to its product page', () => {
-    const markup = markupFor(requireDocument('coffee', 'colombia-perky'))
+    renderDetail(requireDocument('coffee', 'colombia-perky'))
+    const title = screen.getByRole('heading', { level: 1 })
 
-    expect(markup).toContain(
-      '<h1><a href="https://avocoffeeroasters.example.com">Colombia Perky</a></h1>',
-    )
-    expect(markup).toContain('<dt>Bought from</dt><dd>Avo Coffee Roasters</dd>')
+    expect(
+      within(title)
+        .getByRole('link', { name: 'Colombia Perky' })
+        .getAttribute('href'),
+    ).toBe('https://avocoffeeroasters.example.com')
+    expect(fact('Bought from')).toBe('Avo Coffee Roasters')
   })
 
   it('leaves a title without a product page unlinked', () => {
-    const markup = markupFor(requireDocument('coffee', 'ethiopia-direct-trade'))
+    renderDetail(requireDocument('coffee', 'ethiopia-direct-trade'))
+    const title = screen.getByRole('heading', { level: 1 })
 
-    expect(markup).toMatch(/<h1>[^<]+<\/h1>/)
+    expect(title.textContent).toBe('Ethiopia Direct Trade')
+    expect(within(title).queryByRole('link')).toBeNull()
   })
 
   it('drops a fact row rather than printing an empty term', () => {
-    const markup = markupFor(requireDocument('coffee', 'ethiopia-direct-trade'))
+    renderDetail(requireDocument('coffee', 'ethiopia-direct-trade'))
 
-    expect(markup).not.toContain('<dt>Price</dt>')
-    expect(markup).not.toContain('<dt>Roaster</dt>')
-    expect(markup).toContain('<dt>Origin</dt><dd>Ethiopia</dd>')
+    expect(fact('Price')).toBeNull()
+    expect(fact('Roaster')).toBeNull()
+    expect(fact('Origin')).toBe('Ethiopia')
   })
 })
 
@@ -250,30 +298,33 @@ describe('brew recipes', () => {
     const coffee = requireDocument('coffee', 'colombia-perky')
     if (coffee._type !== 'coffee') throw new Error('expected a coffee fixture')
 
-    const recipe = coffee.brewRecipes?.[0]
-    if (!recipe) throw new Error('expected a brew recipe fixture')
+    const firstRecipe = coffee.brewRecipes?.[0]
+    if (!firstRecipe) throw new Error('expected a brew recipe fixture')
 
-    const markup = markupFor({
+    renderDetail({
       ...coffee,
       brewRecipes: [
         {
-          ...recipe,
+          ...firstRecipe,
           label: undefined,
           method: 'Other',
           methodOther: 'Cold brew in a mason jar',
         },
       ],
     })
+    const recipes = screen.getByRole('region', { name: 'Brew recipes' })
 
-    expect(markup).toContain('Cold brew in a mason jar')
-    expect(markup).not.toContain('>Other<')
+    expect(
+      within(recipes).getAllByText(/Cold brew in a mason jar/),
+    ).not.toEqual([])
+    expect(within(recipes).queryByText('Other')).toBeNull()
   })
 
   it('prints a recipe whose grind was not recorded', () => {
     const coffee = requireDocument('coffee', 'colombia-perky')
     if (coffee._type !== 'coffee') throw new Error('expected a coffee fixture')
 
-    const markup = markupFor({
+    renderDetail({
       ...coffee,
       brewRecipes: [
         {
@@ -285,31 +336,33 @@ describe('brew recipes', () => {
       ],
     })
 
-    expect(markup).toContain('<h3>V60</h3>')
-    expect(markup).toContain('<p>Did not write the grind down.</p>')
+    expect(
+      within(recipe('V60')).getByText('Did not write the grind down.'),
+    ).toBeTruthy()
   })
 
   it('heads a milk drink with the drink and lists what went in the cup', () => {
-    const markup = markupFor(requireDocument('coffee', 'colombia-perky'))
+    renderDetail(requireDocument('coffee', 'colombia-perky'))
 
-    expect(markup).toContain('<h3>Cappuccino</h3>')
-    expect(markup).toContain('120g whole milk · 5g maple syrup')
-    expect(markup).toContain('<dt>Roast</dt><dd>Medium</dd>')
-    expect(markup).toContain('<dt>Process</dt><dd>Washed</dd>')
+    expect(
+      within(recipe('Cappuccino')).getByText(
+        '120g whole milk · 5g maple syrup',
+      ),
+    ).toBeTruthy()
+    expect(fact('Roast')).toBe('Medium')
+    expect(fact('Process')).toBe('Washed')
   })
 
-  it('heads a straight cup with the drink above its brew method', () => {
-    const markup = markupFor(requireDocument('coffee', 'sumatra-long-night'))
+  it('heads a straight cup with the drink and names its brew method', () => {
+    renderDetail(requireDocument('coffee', 'sumatra-long-night'))
 
-    expect(markup).toContain(
-      '<h3>Straight</h3><p class="recipe__method">French Press</p>',
-    )
+    expect(within(recipe('Straight')).getByText('French Press')).toBeTruthy()
   })
 
   it('prints an unlabeled method once', () => {
-    const markup = markupFor(requireDocument('coffee', 'colombia-perky'))
+    renderDetail(requireDocument('coffee', 'colombia-perky'))
 
-    expect(markup).toContain('<h3>Filter</h3><p>')
+    expect(within(recipe('Filter')).getAllByText('Filter')).toHaveLength(1)
   })
 })
 
@@ -338,12 +391,14 @@ describe('a non-recommendation', () => {
   it.each(sparse.map((document) => [document._type, document] as const))(
     'renders a %s carrying nothing but a title and a slug',
     (_type, document) => {
-      const markup = markupFor(document)
+      renderDetail(document)
 
-      expect(markup).toContain(document.title)
-      expect(markup).toContain('Sergio does not recommend this.')
-      expect(markup).not.toContain('<dd></dd>')
-      expect(markup).not.toContain('Brew recipes')
+      expect(
+        screen.getByRole('heading', { level: 1, name: document.title }),
+      ).toBeTruthy()
+      expect(screen.getByText('Sergio does not recommend this.')).toBeTruthy()
+      expect(facts().filter(([, value]) => !value)).toEqual([])
+      expect(screen.queryByRole('region', { name: 'Brew recipes' })).toBeNull()
     },
   )
 
@@ -354,27 +409,26 @@ describe('a non-recommendation', () => {
       )
       if (!document) throw new Error(`No ${collection} non-recommendation`)
 
-      const markup = markupFor(document)
+      renderDetail(document)
 
-      expect(markup).toContain('detail-callout')
-      expect(markup).not.toContain('this place')
+      expect(screen.getByText('Sergio does not recommend this.')).toBeTruthy()
+      expect(screen.queryByText(/this place/)).toBeNull()
+      cleanup()
     }
   })
 
   it('drops the facts table on the sparse fixture rather than printing one empty row', () => {
-    const markup = markupFor(
-      requireDocument('syrup', 'airport-gift-shop-syrup'),
-    )
+    renderDetail(requireDocument('syrup', 'airport-gift-shop-syrup'))
 
-    expect(markup).toContain('Sergio does not recommend this.')
-    expect(markup).toContain('Corn syrup first on the label.')
-    expect(markup).not.toContain('class="facts"')
-    expect(markup).not.toContain('<figure')
+    expect(screen.getByText('Sergio does not recommend this.')).toBeTruthy()
+    expect(screen.getByText(/Corn syrup first on the label\./)).toBeTruthy()
+    expect(screen.queryByRole('region', { name: 'Details' })).toBeNull()
+    expect(screen.queryByRole('figure')).toBeNull()
   })
 
   it('leaves a recommendation unlabelled', () => {
-    expect(
-      markupFor(requireDocument('coffee', 'colombia-perky')),
-    ).not.toContain('detail-callout')
+    renderDetail(requireDocument('coffee', 'colombia-perky'))
+
+    expect(screen.queryByText('Sergio does not recommend this.')).toBeNull()
   })
 })

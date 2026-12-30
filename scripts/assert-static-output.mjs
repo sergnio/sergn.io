@@ -51,7 +51,8 @@ for (const collection of collections) {
       path.join(outputDirectory, collection, 'index.html'),
       'utf8',
     )
-    if (!html.includes('class="empty-state"')) {
+    // Matched by the copy a reader sees, so a restyle cannot break the build.
+    if (!html.includes('Nothing published here yet.')) {
       throw new Error(
         `Empty ${collection} index did not prerender the empty-state message.`,
       )

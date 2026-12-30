@@ -164,14 +164,19 @@ const ReviewFacts = ({ document }: ContentDetailProps) => {
   if (!rows.length) return null
 
   return (
-    <dl className="facts">
-      {rows.map((fact, index) => (
-        <div key={`${fact.label}-${index}`}>
-          <dt>{fact.label}</dt>
-          <dd>{fact.value}</dd>
-        </div>
-      ))}
-    </dl>
+    <section aria-labelledby="details-title">
+      <h2 className="visually-hidden" id="details-title">
+        Details
+      </h2>
+      <dl className="facts">
+        {rows.map((fact, index) => (
+          <div key={`${fact.label}-${index}`}>
+            <dt>{fact.label}</dt>
+            <dd>{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   )
 }
 
@@ -244,7 +249,9 @@ export const ContentDetail = ({ document }: ContentDetailProps) => {
   return (
     <article className={`detail-page${isReview ? ' detail-page--review' : ''}`}>
       <div className={`detail-hero${isReview ? ' detail-hero--review' : ''}`}>
-        <header className="detail-hero__copy">
+        {/* The test id lets layout tests measure the column these opening
+            lines fill. A role would change what screen readers announce. */}
+        <header className="detail-hero__copy" data-testid="detail-opening">
           <p className="eyebrow">{detailLabel(document)}</p>
           <h1>
             {productUrl(document) ? (
@@ -271,9 +278,12 @@ export const ContentDetail = ({ document }: ContentDetailProps) => {
           sizes={photoSizes.detailHero}
         />
         {document._type !== 'post' && document.notes?.length ? (
-          <div className="detail-hero__notes">
+          <section aria-labelledby="notes-title" className="detail-hero__notes">
+            <h2 className="visually-hidden" id="notes-title">
+              Notes
+            </h2>
             <RichText value={document.notes} />
-          </div>
+          </section>
         ) : null}
       </div>
       <div className="detail-content">

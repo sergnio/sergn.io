@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { useId } from 'react'
 import { cardDate, cardGrade, cardImage, cardSummary } from '#/lib/card-fields'
 import type { CollectionName, ContentDocument } from '#/lib/content-types'
 import { formatDate } from '#/lib/formatters'
@@ -36,9 +37,10 @@ export const ContentCard = ({
   const Heading = `h${headingLevel}` as const
   const date = cardDate(document)
   const grade = cardGrade(document)
+  const titleId = useId()
 
   return (
-    <article className="content-card">
+    <article aria-labelledby={titleId} className="content-card">
       {rank === undefined ? null : (
         // The ordered list around a ranking already carries the position for
         // assistive technology, so the badge is the sighted reader's copy of
@@ -74,7 +76,7 @@ export const ContentCard = ({
         ) : (
           <p className="eyebrow">{labels[collection]}</p>
         )}
-        <Heading>
+        <Heading id={titleId}>
           <Link params={{ slug: document.slug }} to={`/${collection}/$slug`}>
             {document.title}
           </Link>

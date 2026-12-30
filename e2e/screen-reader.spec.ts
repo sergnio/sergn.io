@@ -17,19 +17,7 @@ const announcedPositions = async (list: Locator) => {
   )
 }
 
-const onePixelGif = Buffer.from(
-  'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
-  'base64',
-)
-
 test.describe('what screen readers announce', () => {
-  test.beforeEach(async ({ page }) => {
-    // Fixture images point at Unsplash; serve them locally so loads stay offline.
-    await page.route('https://images.unsplash.com/**', (route) =>
-      route.fulfill({ contentType: 'image/gif', body: onePixelGif }),
-    )
-  })
-
   test.describe('/wings', () => {
     test.beforeEach(async ({ page }) => {
       await page.goto('/wings')
@@ -202,10 +190,14 @@ test.describe('what screen readers announce', () => {
         - heading "Colombia Perky" [level=1]
         - figure "Brewed fresh at the counter.":
           - img "A cup of dark coffee beside a coffee brewer"
-        - term: Roaster
-        - definition: Avo Coffee Roasters
-        - term: Grade
-        - definition: S
+        - region "Notes":
+          - heading "Notes" [level=2]
+        - region "Details":
+          - heading "Details" [level=2]
+          - term: Roaster
+          - definition: Avo Coffee Roasters
+          - term: Grade
+          - definition: S
         - region "Brew recipes":
           - heading "Brew recipes" [level=2]
           - article:

@@ -29,7 +29,11 @@ export const ContentImage = ({
   const ready = photoIsReady({ src: source, srcSet, sizes })
 
   return (
-    <span className="content-image-frame" style={placeholderStyle(image)}>
+    <span
+      className="content-image-frame"
+      data-testid="photo-frame"
+      style={placeholderStyle(image)}
+    >
       <img
         alt={image.alt}
         className="content-image"
