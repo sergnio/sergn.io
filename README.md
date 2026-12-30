@@ -88,6 +88,16 @@ npm run build
 npm run test:e2e
 ```
 
+`npm run lint` requires `const name = () => ...` over `function name() {...}`,
+with an implicit return when the body is one expression. Function declarations
+are only reported, never rewritten: converting one that is used before its
+definition breaks the code, so move it up first. `npm run lint:fix` applies
+ESLint's autofixes, then formats only if ESLint has no errors left. On a PR from
+this repo, CI's `autofix` job fixes implicit returns only and pushes a
+`style: Apply eslint autofixes` commit to the branch (pull before pushing again).
+A function that has to stay a declaration, like an overloaded one, gets an inline
+`eslint-disable-next-line` with the reason.
+
 `npm run build:fixtures` verifies static prerendering, dynamic detail-route
 output, and sitemap generation.
 
