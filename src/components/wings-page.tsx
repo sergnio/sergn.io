@@ -133,7 +133,9 @@ export const WingsPage = ({ wings }: { wings: WingReview[] }) => {
       ))}
 
       <p className="wings-rules-link">
-        <Link to={wingRulesPath}>How wings are ranked</Link>
+        <Link state={openedFromList('wings')} to={wingRulesPath}>
+          How wings are ranked
+        </Link>
       </p>
     </div>
   )

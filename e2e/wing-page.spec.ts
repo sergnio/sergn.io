@@ -90,7 +90,8 @@ test('a reader opens how wings are ranked from under the list and comes back', a
   page,
 }) => {
   await page.goto('/wings')
-  await page.getByRole('link', { name: 'How wings are ranked' }).click()
+  const rulesLink = page.getByRole('link', { name: 'How wings are ranked' })
+  await rulesLink.click()
 
   await expect(page).toHaveURL(/\/wings\/how-we-rank$/)
   await expect(
@@ -103,5 +104,7 @@ test('a reader opens how wings are ranked from under the list and comes back', a
     .click()
   await expect(
     page.getByRole('heading', { level: 1, name: 'Wings' }),
-  ).toBeVisible()
+  ).toBeAttached()
+  // Back, not a fresh visit: the reader is still under the list they left.
+  await expect(rulesLink).toBeInViewport()
 })
