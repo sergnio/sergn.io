@@ -153,16 +153,14 @@ const siteName = (url: string) => {
 type GradedDocument = Exclude<DetailDocument, Post>
 
 /** Last in the list, so the scale printed under the list sits beside it. */
-const gradeFact = (document: GradedDocument): Fact => {
-  return {
-    label: 'Grade',
-    value: isGrade(document.grade) ? (
-      <GradeValue grade={document.grade}>
-        <GradeText grade={document.grade} isCrowned={document.isCrowned} />
-      </GradeValue>
-    ) : undefined,
-  }
-}
+const gradeFact = (document: GradedDocument): Fact => ({
+  label: 'Grade',
+  value: isGrade(document.grade) ? (
+    <GradeValue grade={document.grade}>
+      <GradeText grade={document.grade} isCrowned={document.isCrowned} />
+    </GradeValue>
+  ) : undefined,
+})
 
 /** A place, linked to whatever the Studio recorded as its site. */
 const placeValue = (location: ReubenReview['location']) => {
