@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { awaitClientRouter } from './client-router'
+import { awaitHydration } from './hydration'
 import { expect, test } from './tracker-stub'
 
 // Cacheable like the Sanity CDN, and too slow for a photo nobody preloaded to
@@ -79,7 +79,7 @@ const unpaintedPhotos = (page: Page) =>
 
 const openHomeAndSettle = async (page: Page) => {
   await page.goto('/')
-  await awaitClientRouter(page)
+  await awaitHydration(page)
   // Preloading starts once the browser is idle after load.
   await page.waitForLoadState('networkidle')
 }
