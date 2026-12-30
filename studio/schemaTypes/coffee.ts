@@ -448,7 +448,7 @@ export const coffee = defineType({
       title: 'Purchase URL',
       type: 'url',
       description:
-        "The coffee's product page. The roaster's name on the page links to it.",
+        "The coffee's product page. The roaster's name on the page links to it, or the site's address when Roaster is blank.",
       group: 'optional',
       fieldset: 'optionalDetails',
     }),
