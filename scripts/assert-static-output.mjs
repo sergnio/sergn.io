@@ -2,6 +2,7 @@ import { access, readdir, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { assertRatingMatchesGrade } from './review-rating.mjs'
+import { contentDay } from './structured-dates.mjs'
 import { visibleDates } from './visible-dates.mjs'
 import { visibleGrade, visiblePage } from './visible-grade.mjs'
 import { visibleRanking } from './visible-ranking.mjs'
@@ -1094,41 +1095,12 @@ for (const facts of pageFacts) {
     })
   }
 
-  if (dated?.datePublished) {
-    if (!dated.dateModified) {
-      throw new Error(
-        `Prerendered ${facts.page} has a ${dated['@type']} with datePublished but no dateModified.`,
-      )
-    }
-    const published = new Date(dated.datePublished)
-    const modified = new Date(dated.dateModified)
-    if (Number.isNaN(published.getTime()) || Number.isNaN(modified.getTime())) {
-      throw new Error(
-        `Prerendered ${facts.page} has an unparseable ${dated['@type']} date.`,
-      )
-    }
-    if (modified < published) {
-      throw new Error(
-        `Prerendered ${facts.page} claims it was modified (${dated.dateModified}) before it was published (${dated.datePublished}).`,
-      )
-    }
-    // A review's dates must both be ones the reader can see. An article's
-    // dateModified is its last edit, which the page does not print.
-    const mustBeVisible = review
-      ? [review.datePublished, review.dateModified]
-      : [article.datePublished]
-    for (const date of mustBeVisible) {
-      if (!shownDates.has(date)) {
-        throw new Error(
-          `Prerendered ${facts.page} dates its ${dated['@type']} ${date}, which no visible <time> on the page shows.`,
-        )
-      }
-    }
-    ownContentDates.set(facts.url, modified.toISOString().slice(0, 10))
-  } else if (dated?.dateModified) {
-    throw new Error(
-      `Prerendered ${facts.page} has a dateModified with no datePublished.`,
-    )
+  if (segments[0] === 'blog' && !article) {
+    throw new Error(`Prerendered ${facts.page} ships no Article JSON-LD.`)
+  }
+  if (dated) {
+    const day = contentDay({ block: dated, shownDates, page: facts.page })
+    if (day) ownContentDates.set(facts.url, day)
   }
 }
 
