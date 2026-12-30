@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import type { Page } from '@playwright/test'
+import type { AxeResults } from 'axe-core'
 import { expect, test } from './tracker-stub'
 
 // One representative page per template: home, a collection index, the wings
@@ -15,19 +15,51 @@ const pages = [
   '/not-found',
 ]
 
+/**
+ * SC 2.5.8 target size is axe's `target-size` rule. Where axe cannot decide a
+ * target's size or spacing it marks the result incomplete (needs review)
+ * rather than failing it, so those fail here too. None needs review today. If
+ * one ever has to be accepted, TESTING.md section VII says to list it here by
+ * page and accessible name, with the reason a person accepted it.
+ */
+const unreviewedTargetSizes = (results: AxeResults) =>
+  results.incomplete
+    .filter((result) => result.id === 'target-size')
+    .flatMap((result) =>
+      result.nodes.map(
+        (node) => `${node.target.join(' ')}: ${node.failureSummary ?? ''}`,
+      ),
+    )
+
 test.describe('accessibility', () => {
-  for (const path of pages) {
-    test(`${path} has no detectable WCAG 2.2 A/AA violations`, async ({
-      page,
-    }) => {
-      await page.goto(path)
+  for (const viewport of [
+    { name: 'mobile', width: 390, height: 844 },
+    { name: 'desktop', width: 1280, height: 1024 },
+  ]) {
+    for (const path of pages) {
+      test(`${path} has no detectable WCAG 2.2 A/AA violations on ${viewport.name}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize(viewport)
+        await page.goto(path)
+        // axe judges target size only for targets on screen, so the viewport
+        // grows to hold the whole page before it runs.
+        const pageHeight = await page.evaluate(
+          () => document.documentElement.scrollHeight,
+        )
+        await page.setViewportSize({
+          width: viewport.width,
+          height: Math.max(viewport.height, pageHeight),
+        })
 
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-        .analyze()
+        const results = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze()
 
-      expect(results.violations).toEqual([])
-    })
+        expect(results.violations).toEqual([])
+        expect(unreviewedTargetSizes(results)).toEqual([])
+      })
+    }
   }
 
   test('every page exposes the same landmark and heading skeleton', async ({
@@ -124,66 +156,12 @@ test.describe('screen-reader semantics', () => {
 })
 
 /*
- * WCAG 2.2 success criteria that axe cannot detect. axe reports target size
- * only as an "incomplete" result it asks a human to judge, and it has no
- * concept of reflow or text resizing at all, so the axe pass above is green
- * on pages that fail all three. These check the rendered geometry instead.
+ * WCAG 2.2 success criteria axe has no concept of: reflow and text resizing.
+ * The axe pass above is green on pages that fail both, so these check the
+ * rendered geometry instead. TESTING.md section VII wants visual snapshots
+ * for them; they move once #35 lands snapshot baselines (#139).
  */
 test.describe('WCAG 2.2 geometry', () => {
-  /**
-   * Every control that is not exempt, with its rendered box. SC 2.5.8 exempts
-   * a target that sits "in a sentence or block of text", so a link is skipped
-   * when its containing block holds text the link itself does not - that is
-   * the authored prose case, where padding a link out to 24px would collide
-   * with the line above it.
-   */
-  const undersizedTargets = (page: Page) =>
-    page.evaluate(() => {
-      const inlineInText = (element: Element) => {
-        const block = element.closest('p, li, dd, blockquote, figcaption')
-        if (!block) return false
-        const own = element.textContent.trim()
-        const around = block.textContent.trim()
-        return around.length > own.length
-      }
-
-      return [
-        ...document.querySelectorAll<HTMLElement>(
-          'a[href], button, input, select, textarea, [role="button"]',
-        ),
-      ]
-        .filter((element) => {
-          const { width, height } = element.getBoundingClientRect()
-          if (width === 0 && height === 0) return false
-          if (width >= 24 && height >= 24) return false
-          return !inlineInText(element)
-        })
-        .map((element) => {
-          const { width, height } = element.getBoundingClientRect()
-          const label = element.textContent.trim().slice(0, 40)
-          return `${element.tagName.toLowerCase()} "${label}" is ${Math.round(width)}x${Math.round(height)}`
-        })
-    })
-
-  for (const viewport of [
-    { name: 'mobile', width: 390, height: 844 },
-    { name: 'desktop', width: 1280, height: 1024 },
-  ]) {
-    test(`every control meets the 24px target minimum on ${viewport.name}`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({
-        width: viewport.width,
-        height: viewport.height,
-      })
-
-      for (const path of pages) {
-        await page.goto(path)
-        expect(await undersizedTargets(page), path).toEqual([])
-      }
-    })
-  }
-
   /**
    * SC 1.4.10 Reflow: 320 CSS px wide with no horizontal scrolling. Checking
    * the document's scroll width alone misses an element that overflows into a

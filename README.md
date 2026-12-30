@@ -251,20 +251,19 @@ detail templates) scores 100 for accessibility, best practices, and SEO.
 ### Accessible geometry
 
 axe covers rules a machine can decide from the DOM. Three WCAG 2.2 AA criteria
-are decided by rendered geometry instead, and axe either reports them only as
-"incomplete" (target size) or has no rule for them at all (reflow, resize
-text), so the axe pass was green on pages that failed all three.
+depend on rendered geometry. axe has no rule at all for two of them (reflow,
+resize text), so the axe pass was green on pages that failed them.
 
-`e2e/a11y.spec.ts` measures the rendered boxes on every page template:
-
-- **2.5.8 Target Size (Minimum)** - every link, button and form control is at
-  least 24x24 CSS px on both a 390px and a 1280px viewport. The criterion's
-  exception for a target "in a sentence or block of text" is encoded as: skip a
-  link whose containing block holds text the link itself does not, which is the
-  authored-prose case where padding a link out would collide with the line
-  above. This found two real failures: the header wordmark (22px tall) and the
-  links inside a detail page's fact rows (18px tall), both fixed in
-  `src/styles.css` by growing the hit area without moving the layout.
+- **2.5.8 Target Size (Minimum)** - axe's `target-size` rule, run by the axe
+  pass in `e2e/a11y.spec.ts` on a 390px and a 1280px viewport. axe passes a
+  target of at least 24x24 CSS px, or a smaller one with 24px of clear space
+  around it, and skips links inside a sentence. It checks only targets on
+  screen, so the viewport is first made as tall as the page. Where axe cannot
+  decide, it marks the result "incomplete" (needs review); the test fails on
+  those too, as TESTING.md section VII requires. An earlier DOM sweep found two
+  real failures, the header wordmark (22px tall) and the links in a detail
+  page's fact rows (18px tall), both fixed in `src/styles.css` by growing the
+  hit area without moving the layout.
 - **1.4.10 Reflow** - nothing overflows horizontally at 320 CSS px. Checking
   `scrollWidth` alone would miss an element overflowing into a clipped
   ancestor, so every rendered box is also checked against the viewport.
@@ -272,8 +271,9 @@ text), so the axe pass was green on pages that failed all three.
   forces no horizontal scrolling. This is the text-only case, which is stricter
   than page zoom and is what the rem-based type scale has to survive.
 
-All three assertions were negative-tested against mutated CSS, and all three
-pass against a build of the live empty dataset as well as the fixtures.
+The reflow and resize checks measure rendered boxes, and move to visual
+snapshots once #35 adds snapshot baselines (#139). Every check was
+negative-tested against a deliberately broken page.
 
 ### Fonts
 
