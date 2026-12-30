@@ -68,7 +68,7 @@ describe('the dish a review rates', () => {
     },
   }
 
-  function reviewedDish(document: ContentDocument) {
+  const reviewedDish = (document: ContentDocument) => {
     const json = reviewJsonLd({ ...document, grade: 'A' } as typeof wing, '/x')
     if (!json) throw new Error('expected a Review')
     return JSON.parse(json).itemReviewed
