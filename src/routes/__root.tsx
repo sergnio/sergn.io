@@ -56,6 +56,12 @@ const RootLayout = () => {
   useEffect(() => {
     preloadSitePhotos(router)
   }, [router])
+  // Effects run only once React has hydrated this layout, so its links and
+  // the menu button answer clicks from here on. e2e/hydration.ts waits for
+  // this; the router existing is not enough, as it is built before hydration.
+  useEffect(() => {
+    document.documentElement.dataset.hydrated = 'true'
+  }, [])
 
   return (
     <>

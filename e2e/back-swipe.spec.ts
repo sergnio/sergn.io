@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { awaitClientRouter } from './client-router'
+import { awaitHydration } from './hydration'
 import { expect, test } from './tracker-stub'
 
 const lists = [
@@ -30,7 +30,7 @@ test('Safari may show its picture of the last page during a back swipe', async (
   page,
 }) => {
   await page.goto('/wings')
-  await awaitClientRouter(page)
+  await awaitHydration(page)
   // Safari reads this browser setting itself, so it is the requirement.
   const restoration = () => page.evaluate(() => history.scrollRestoration)
   expect(await restoration()).toBe('auto')
@@ -62,7 +62,7 @@ for (const { path, item } of lists) {
         dataRequests.push(request.url())
     })
     await page.goto(path)
-    await awaitClientRouter(page)
+    await awaitHydration(page)
     expect(await photoDecoding(page)).toEqual(['async'])
 
     await page.getByRole('link', { name: item, exact: true }).click()

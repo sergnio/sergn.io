@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { awaitClientRouter } from './client-router'
+import { awaitHydration } from './hydration'
 import { expect, test } from './tracker-stub'
 
 const viewports = [
@@ -50,7 +50,7 @@ for (const viewport of viewports) {
     for (const { path, item } of lists) {
       test(`Back from an item keeps the place in ${path}`, async ({ page }) => {
         await page.goto(path)
-        await awaitClientRouter(page)
+        await awaitHydration(page)
         const link = page.getByRole('link', { name: item, exact: true })
         const spot = await scrollToEnd(page, link)
 
@@ -67,7 +67,7 @@ for (const viewport of viewports) {
       page,
     }) => {
       await page.goto('/')
-      await awaitClientRouter(page)
+      await awaitHydration(page)
       await page
         .getByRole('navigation', { name: 'Sections' })
         .getByRole('link', { name: 'Wings' })
@@ -92,7 +92,7 @@ for (const viewport of viewports) {
       page,
     }) => {
       await page.goto('/wings/arena-concession-wings')
-      await awaitClientRouter(page)
+      await awaitHydration(page)
 
       await breadcrumbLink(page).click()
 
