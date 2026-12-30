@@ -1,7 +1,15 @@
 import { ESLint } from 'eslint'
 import { describe, expect, it } from 'vitest'
 
-const eslint = new ESLint({ fix: true })
+const eslint = new ESLint({
+  fix: true,
+  overrideConfig: {
+    languageOptions: {
+      // On CI the parser would otherwise lint the file on disk, not the source given here.
+      parserOptions: { disallowAutomaticSingleRunInference: true },
+    },
+  },
+})
 
 const autofix = async (source) => {
   // The type-aware rules need a path that belongs to the TypeScript project.
