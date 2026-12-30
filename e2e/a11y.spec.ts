@@ -43,14 +43,26 @@ test.describe('accessibility', () => {
         await page.setViewportSize(viewport)
         await page.goto(path)
         // axe judges target size only for targets on screen, so the viewport
-        // grows to hold the whole page before it runs.
-        const pageHeight = await page.evaluate(
-          () => document.documentElement.scrollHeight,
+        // grows to hold the whole page before it runs. Web fonts and growing
+        // the viewport can both change the page's height, so it is measured
+        // again until the page fits.
+        await page.evaluate(() => document.fonts.ready)
+        const measure = () =>
+          page.evaluate(() => ({
+            pageHeight: document.documentElement.scrollHeight,
+            viewportHeight: window.innerHeight,
+          }))
+        let { pageHeight, viewportHeight } = await measure()
+        for (let tries = 0; tries < 3 && pageHeight > viewportHeight; tries++) {
+          await page.setViewportSize({
+            width: viewport.width,
+            height: pageHeight,
+          })
+          ;({ pageHeight, viewportHeight } = await measure())
+        }
+        expect(pageHeight, 'the whole page fits on screen').toBeLessThanOrEqual(
+          viewportHeight,
         )
-        await page.setViewportSize({
-          width: viewport.width,
-          height: Math.max(viewport.height, pageHeight),
-        })
 
         const results = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
