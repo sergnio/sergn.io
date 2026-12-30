@@ -25,7 +25,8 @@ export const directionsUrl = (place: PostalAddress) => {
   const street = place.address
     ?.split(',')
     .map((part) => part.trim())
-    .filter((part) => part && !unitPart.test(part))
+    // The first part is the street itself, even when it reads "#2 Market Sq".
+    .filter((part, index) => part && (index === 0 || !unitPart.test(part)))
     .join(', ')
   if (!street) return undefined
   // The page can print a ZIP+4, but OpenStreetMap stores five digits.

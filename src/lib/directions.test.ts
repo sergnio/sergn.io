@@ -49,6 +49,14 @@ describe('directionsUrl', () => {
     )
   })
 
+  it('keeps a street whose number reads like a unit', () => {
+    expect(
+      directionsUrl({ address: '#2 Market Square', city: 'Crystal' }),
+    ).toBe(
+      'https://www.openstreetmap.org/directions?to=%232%20Market%20Square%2C%20Crystal',
+    )
+  })
+
   it('sends the five-digit ZIP of a ZIP+4, the form OpenStreetMap stores', () => {
     expect(directionsUrl({ ...steveOs, zip: '55429-1234' })).toBe(
       'https://www.openstreetmap.org/directions?to=4900%20W%20Broadway%20Ave%2C%20Crystal%2C%20MN%2055429',
