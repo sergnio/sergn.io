@@ -474,6 +474,23 @@ export const fixtureNaBeers: NaBeer[] = [
     grade: 'B-',
     notes: paragraph('Coffee and cocoa, but it drinks watery when it warms.'),
   },
+  // Crowned below the podium, so a ranked row wears the crown too.
+  {
+    _id: 'na-golden-hour-pils',
+    _type: 'naBeer',
+    _createdAt: '2025-03-30T12:00:00.000Z',
+    _updatedAt: '2025-03-30T12:00:00.000Z',
+    title: 'Golden Hour Pils',
+    slug: 'golden-hour-pils',
+    publishedAt: '2025-03-30T12:00:00.000Z',
+    orderRank: '0|400000:',
+    brewery: 'Good Times Brewing',
+    style: 'Pilsner',
+    abvPercent: 0.5,
+    grade: 'S+',
+    isCrowned: true,
+    notes: paragraph('Crisp, floral, and gone before the glass warms up.'),
+  },
   {
     _id: 'na-flat-tonic-brew',
     recommendationStatus: 'notRecommended',
