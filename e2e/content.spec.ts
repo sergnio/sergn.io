@@ -36,9 +36,7 @@ test.describe('collection browsing flow', () => {
       page.getByRole('listitem').filter({ hasText: 'Add grounds' }),
     ).toBeVisible()
     await expect(
-      page.getByRole('heading', { level: 1 }).getByRole('link', {
-        name: 'Colombia Perky',
-      }),
+      page.getByRole('link', { name: 'Avo Coffee Roasters' }),
     ).toHaveAttribute('href', 'https://avocoffeeroasters.example.com')
     await expect(
       page.getByRole('definition').filter({ hasText: 'Colombia' }),

@@ -5,6 +5,7 @@ import type { CollectionName, ContentDocument } from '#/lib/content-types'
 import { formatDate } from '#/lib/formatters'
 import { photoSizes } from '#/lib/page-photos'
 import { ContentImage } from './content-image'
+import { GradeText } from './grade-text'
 
 type ContentCardProps = {
   collection: CollectionName
@@ -94,7 +95,7 @@ export const ContentCard = ({
           {grade ? (
             <span className="content-card__grade">
               <span className="visually-hidden">Grade: </span>
-              {grade}
+              <GradeText {...grade} />
             </span>
           ) : null}
           {date ? <time dateTime={date}>{formatDate(date)}</time> : null}

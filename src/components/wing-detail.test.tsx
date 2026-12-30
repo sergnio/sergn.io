@@ -169,8 +169,23 @@ describe('the wing page', () => {
   it('draws the no-photo placeholder in place of a missing photo', async () => {
     await renderWing('corner-bar-buffalo')
 
-    expect(screen.getAllByRole('img', { name: 'No photo yet' })).toHaveLength(2)
+    expect(
+      within(screen.getByRole('article')).getByRole('img', {
+        name: 'No photo yet',
+      }),
+    ).toBeTruthy()
     expect(screen.queryByRole('figure')).toBeNull()
+  })
+
+  it('keeps a photoless sibling quiet, as a sibling photo is', async () => {
+    await renderWing('corner-bar-buffalo')
+    const alsoTried = screen.getByRole('region', {
+      name: 'Also tried at The Corner Bar',
+    })
+
+    expect(within(alsoTried).getByText('No photo yet')).toBeTruthy()
+    expect(within(alsoTried).queryByRole('img')).toBeNull()
+    expect(screen.getAllByRole('img', { name: 'No photo yet' })).toHaveLength(1)
   })
 })
 

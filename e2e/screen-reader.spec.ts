@@ -74,6 +74,31 @@ test.describe('what screen readers announce', () => {
       `)
     })
 
+    test('a podium wing with no photo announces its grade, not the missing photo', async ({
+      page,
+    }) => {
+      const cornerBar = page.getByRole('listitem').filter({
+        has: page.getByRole('heading', { name: 'The Corner Bar' }),
+      })
+
+      await expect(cornerBar.getByText('Grade: B')).toBeVisible()
+      await expect(
+        cornerBar.getByRole('img', { name: 'No photo yet' }),
+      ).toHaveCount(0)
+
+      // On the wing's own page the placeholder stands in for the hero photo,
+      // so it is announced there once, and not again for a photoless sibling.
+      await cornerBar.getByRole('link', { name: 'The Corner Bar' }).click()
+      await expect(page.getByRole('img', { name: 'No photo yet' })).toHaveCount(
+        1,
+      )
+      await expect(
+        page
+          .getByRole('region', { name: 'Also tried at The Corner Bar' })
+          .getByRole('img'),
+      ).toHaveCount(0)
+    })
+
     test('the non-buffalo asterisk is a labelled link to its footnote', async ({
       page,
     }) => {
@@ -116,7 +141,7 @@ test.describe('what screen readers announce', () => {
       path: '/syrup',
       title: 'Maple syrup',
       ranked: ['Sweet Ontario', 'Skluzaceks', 'Hidden Springs', 'Wild Country'],
-      topGrade: '👑',
+      topGrade: 'S+, the crown pick',
       notRecommended: 'Airport Gift Shop Syrup',
     },
     {
@@ -195,7 +220,9 @@ test.describe('what screen readers announce', () => {
         - region "Details":
           - heading "Details" [level=2]
           - term: Roaster
-          - definition: Avo Coffee Roasters
+          - definition:
+            - link "Avo Coffee Roasters":
+              - /url: https://avocoffeeroasters.example.com
           - term: Grade
           - definition: S
         - region "Brew recipes":
@@ -207,6 +234,20 @@ test.describe('what screen readers announce', () => {
             - list:
               - listitem: Fill the base with hot water
               - listitem: Add grounds, tamp lightly
+    `)
+    await expect(
+      page.getByRole('heading', { level: 1 }).getByRole('link'),
+    ).toHaveCount(0)
+  })
+
+  test('a crowned detail page reads its grade as what the crown means', async ({
+    page,
+  }) => {
+    await page.goto('/syrup/sweet-ontario')
+
+    await expect(page.getByRole('main')).toMatchAriaSnapshot(`
+      - term: Grade
+      - definition: S+, the crown pick
     `)
   })
 })

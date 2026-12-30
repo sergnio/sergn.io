@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import type {
+  Coffee,
   ContentDocument,
+  Grade,
   Post,
   ReubenReview,
   WingReview,
@@ -23,6 +25,7 @@ import {
 } from '#/lib/formatters'
 import { photoSizes } from '#/lib/page-photos'
 import { ImageFigure } from './content-image'
+import { GradeText } from './grade-text'
 import { RichText } from './rich-text'
 
 /** Wings have their own page, `wing-detail.tsx`. */
@@ -59,6 +62,17 @@ const publishedDate = (document: DetailDocument) => {
 
 type Fact = { label: string; value: ReactNode }
 
+const gradeValue = ({
+  grade,
+  isCrowned,
+}: {
+  grade?: Grade
+  isCrowned?: boolean
+}) =>
+  formatGrade(grade, isCrowned) ? (
+    <GradeText grade={grade} isCrowned={isCrowned} />
+  ) : undefined
+
 /**
  * The rows a document actually has. Everything authorable in the Studio is
  * listed here, so a field someone fills in never silently disappears from the
@@ -67,7 +81,7 @@ type Fact = { label: string; value: ReactNode }
 const facts = (document: DetailDocument): Fact[] => {
   if (document._type === 'coffee') {
     return [
-      { label: 'Roaster', value: document.roaster },
+      { label: 'Roaster', value: roasterValue(document) },
       { label: 'Origin', value: document.origin },
       { label: 'Roast', value: document.roastLevel },
       { label: 'Process', value: document.process },
@@ -77,10 +91,7 @@ const facts = (document: DetailDocument): Fact[] => {
       { label: 'Roasted', value: formatDate(document.roastDate) },
       { label: 'Purchased', value: formatDate(document.purchasedAt) },
       { label: 'Price', value: formatMoney(document.price) },
-      {
-        label: 'Grade',
-        value: formatGrade(document.grade, document.isCrowned),
-      },
+      { label: 'Grade', value: gradeValue(document) },
     ]
   }
 
@@ -98,10 +109,7 @@ const facts = (document: DetailDocument): Fact[] => {
       { label: 'Bought from', value: document.boughtFrom },
       { label: 'Purchased', value: formatDate(document.purchasedAt) },
       { label: 'Price', value: formatMoney(document.price) },
-      {
-        label: 'Grade',
-        value: formatGrade(document.grade, document.isCrowned),
-      },
+      { label: 'Grade', value: gradeValue(document) },
     ]
   }
 
@@ -118,10 +126,7 @@ const facts = (document: DetailDocument): Fact[] => {
       })),
       ...(other ?? []).map(({ label, value }) => ({ label, value })),
       { label: 'Price', value: formatMoney(document.price) },
-      {
-        label: 'Grade',
-        value: formatGrade(document.grade, document.isCrowned),
-      },
+      { label: 'Grade', value: gradeValue(document) },
     ]
   }
 
@@ -140,14 +145,27 @@ const facts = (document: DetailDocument): Fact[] => {
         label: 'Price per liter',
         value: formatPricePerLiter(document.price, document.volumeLiters),
       },
-      {
-        label: 'Grade',
-        value: formatGrade(document.grade, document.isCrowned),
-      },
+      { label: 'Grade', value: gradeValue(document) },
     ]
   }
 
   return []
+}
+
+/** The roaster, linked to the coffee's product page when there is one. */
+const roasterValue = ({ roaster, purchaseUrl }: Coffee) =>
+  purchaseUrl ? (
+    <a href={purchaseUrl}>{roaster ?? siteName(purchaseUrl)}</a>
+  ) : (
+    roaster
+  )
+
+const siteName = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '')
+  } catch {
+    return url
+  }
 }
 
 /** A place, linked to whatever the Studio recorded as its site. */
@@ -239,9 +257,6 @@ const PostDetails = ({ post }: { post: Post }) => (
   </>
 )
 
-const productUrl = (document: DetailDocument) =>
-  document._type === 'coffee' ? document.purchaseUrl : undefined
-
 export const ContentDetail = ({ document }: ContentDetailProps) => {
   const image = heroImage(document)
   const isReview = document._type !== 'post'
@@ -253,13 +268,7 @@ export const ContentDetail = ({ document }: ContentDetailProps) => {
             lines fill. A role would change what screen readers announce. */}
         <header className="detail-hero__copy" data-testid="detail-opening">
           <p className="eyebrow">{detailLabel(document)}</p>
-          <h1>
-            {productUrl(document) ? (
-              <a href={productUrl(document)}>{document.title}</a>
-            ) : (
-              document.title
-            )}
-          </h1>
+          <h1>{document.title}</h1>
           {document.recommendationStatus === 'notRecommended' ? (
             <p className="detail-callout">Sergio does not recommend this.</p>
           ) : null}

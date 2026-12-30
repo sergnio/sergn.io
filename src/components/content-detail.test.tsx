@@ -264,24 +264,10 @@ describe('review facts', () => {
     expect(fact('Pickle')).toBe('House dill spear')
   })
 
-  it('links a coffee title to its product page', () => {
+  it('lists where a coffee was bought', () => {
     renderDetail(requireDocument('coffee', 'colombia-perky'))
-    const title = screen.getByRole('heading', { level: 1 })
 
-    expect(
-      within(title)
-        .getByRole('link', { name: 'Colombia Perky' })
-        .getAttribute('href'),
-    ).toBe('https://avocoffeeroasters.example.com')
     expect(fact('Bought from')).toBe('Avo Coffee Roasters')
-  })
-
-  it('leaves a title without a product page unlinked', () => {
-    renderDetail(requireDocument('coffee', 'ethiopia-direct-trade'))
-    const title = screen.getByRole('heading', { level: 1 })
-
-    expect(title.textContent).toBe('Ethiopia Direct Trade')
-    expect(within(title).queryByRole('link')).toBeNull()
   })
 
   it('drops a fact row rather than printing an empty term', () => {

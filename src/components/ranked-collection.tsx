@@ -5,6 +5,7 @@ import { podiumSize } from '#/lib/collection-sections'
 import type { CollectionName, ContentDocument } from '#/lib/content-types'
 import { formatDate } from '#/lib/formatters'
 import { ContentCard } from './content-card'
+import { GradeText } from './grade-text'
 
 type RankedCollectionProps = {
   collection: CollectionName
@@ -97,7 +98,7 @@ const RankedRow = ({ collection, document, rank }: RankedEntryProps) => {
         {grade ? (
           <span className="content-card__grade">
             <span className="visually-hidden">Grade: </span>
-            {grade}
+            <GradeText {...grade} />
           </span>
         ) : null}
         {date ? <time dateTime={date}>{formatDate(date)}</time> : null}
