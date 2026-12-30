@@ -1,3 +1,1 @@
-export function double(value: number) {
-  return value * 2
-}
+export const double = (value: number) => value * 2
