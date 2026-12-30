@@ -15,6 +15,9 @@ function rankedRows(document, collection) {
   ].map((row, index) => ({ position: index + 1, row }))
 }
 
+const linkTarget = (link) =>
+  decodeURIComponent(link.getAttribute('href').split(/[?#]/)[0])
+
 /** The paths a collection's page ranks, best first, as a reader sees them. */
 export function visibleRanking(document, collection, page) {
   return rankedRows(document, collection).map(({ position, row }, index) => {
@@ -23,10 +26,20 @@ export function visibleRanking(document, collection, page) {
         `The ${page} ranking skips from #${index} to #${position}.`,
       )
     }
-    const link = row.querySelector(`a[href^="/${collection}/"]`)
-    if (!link) {
-      throw new Error(`The ${page} ranking's #${position} links nowhere.`)
+    const title = row.querySelector(
+      ':is(h2, h3) a[href]:not([aria-hidden="true"])',
+    )
+    if (!title) {
+      throw new Error(`The ${page} ranking's #${position} title links nowhere.`)
     }
-    return decodeURIComponent(link.getAttribute('href').split(/[?#]/)[0])
+    const target = linkTarget(title)
+    for (const link of row.querySelectorAll(`a[href^="/${collection}/"]`)) {
+      if (linkTarget(link) !== target) {
+        throw new Error(
+          `The ${page} ranking's #${position} title opens ${target}, but another link in its row opens ${linkTarget(link)}.`,
+        )
+      }
+    }
+    return target
   })
 }
