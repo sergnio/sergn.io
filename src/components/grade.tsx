@@ -3,13 +3,13 @@ import type { Grade } from '#/lib/content-types'
 import { grades } from '#/lib/content-types'
 
 /** Keeps the letter machine readable where a crown stands in for it. */
-export function GradeValue({
+export const GradeValue = ({
   children,
   grade,
 }: {
   children: ReactNode
   grade: Grade
-}) {
+}) => {
   return <data value={grade}>{children}</data>
 }
 
@@ -17,7 +17,7 @@ export function GradeValue({
 export const gradeScaleText = `Grades, best to worst: ${grades.join(', ')}.`
 
 /** Explains the crown only where one stands in for the letter. */
-export function GradeScale({ crowned = false }: { crowned?: boolean }) {
+export const GradeScale = ({ crowned = false }: { crowned?: boolean }) => {
   return (
     <p className="grade-scale">
       {crowned

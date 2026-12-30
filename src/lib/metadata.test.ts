@@ -68,7 +68,7 @@ describe('link previews', () => {
 describe('review dates', () => {
   const coffee = getFixtureCollection('coffee')[0]
 
-  function datesOf(document: ContentDocument, path = '/x') {
+  const datesOf = (document: ContentDocument, path = '/x') => {
     const json = reviewJsonLd(document, path)
     if (!json) throw new Error('expected a Review')
     const { datePublished, dateModified } = JSON.parse(json)

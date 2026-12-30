@@ -1,5 +1,5 @@
 /** Wings rank across tier sections, so each row states its own position. */
-function rankedRows(document, collection) {
+const rankedRows = (document, collection) => {
   if (collection === 'wings') {
     return [...document.querySelectorAll('li[aria-posinset]')]
       .map((row) => ({
@@ -37,7 +37,7 @@ const isFootnoteLink = (link, document) => {
 }
 
 /** The paths a collection's page ranks, best first, as a reader sees them. */
-export function visibleRanking(document, collection, page) {
+export const visibleRanking = (document, collection, page) => {
   return rankedRows(document, collection).map(({ position, row }, index) => {
     if (position !== index + 1) {
       throw new Error(

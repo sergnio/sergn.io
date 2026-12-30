@@ -1,5 +1,5 @@
 /** The day a page's Review or Article dates it, once it agrees with the page. */
-export function contentDay({ block, shownDates, page }) {
+export const contentDay = ({ block, shownDates, page }) => {
   const { '@type': type, datePublished, dateModified } = block
   if (!datePublished) {
     if (dateModified) {

@@ -4,7 +4,7 @@ const printedDate = new Intl.DateTimeFormat('en-US', {
 })
 
 /** The `datetime` values a page shows, each printed as the date it stands for. */
-export function visibleDates(document, page) {
+export const visibleDates = (document, page) => {
   const times = [...document.querySelectorAll('time[datetime]')]
   for (const time of times) {
     const printed = time.textContent.trim()
