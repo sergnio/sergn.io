@@ -34,7 +34,9 @@ for (const path of reviews) {
       const heading = await reviewHeading(page)
       const image = await bounds(page.getByRole('figure'))
       const notes = await bounds(page.getByRole('region', { name: 'Notes' }))
-      const facts = await bounds(page.getByRole('region', { name: 'Details' }))
+      const details = page.getByRole('region', { name: 'Details' })
+      const term = await bounds(details.getByRole('term').first())
+      const definition = await bounds(details.getByRole('definition').first())
       // The title's size is the requirement itself, so it is read directly.
       const titleSize = await page
         .getByRole('heading', { level: 1 })
@@ -42,15 +44,15 @@ for (const path of reviews) {
 
       expect(titleSize).toBeLessThanOrEqual(48)
       expect(notes.top).toBeGreaterThan(heading.bottom)
-      expect(facts.top).toBeGreaterThan(Math.max(notes.bottom, image.bottom))
-      expect(facts.left).toBe(heading.left)
+      expect(term.top).toBeGreaterThan(Math.max(notes.bottom, image.bottom))
+      expect(term.left).toBe(heading.left)
 
       if (width >= 896) {
         expect(heading.top).toBe(image.top)
         expect(notes.left).toBe(heading.left)
         expect(notes.right).toBeLessThan(image.left)
         expect(notes.top - heading.bottom).toBeLessThanOrEqual(32)
-        expect(facts.right).toBe(image.right)
+        expect(definition.right).toBe(image.right)
       } else {
         expect(image.top).toBeGreaterThan(heading.bottom)
         expect(notes.top).toBeGreaterThan(image.bottom)
