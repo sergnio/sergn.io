@@ -153,12 +153,11 @@ const facts = (document: DetailDocument): Fact[] => {
 }
 
 /** The roaster, linked to the coffee's product page when there is one. */
-const roasterValue = ({ roaster, purchaseUrl }: Coffee) =>
-  purchaseUrl ? (
-    <a href={purchaseUrl}>{roaster ?? siteName(purchaseUrl)}</a>
-  ) : (
-    roaster
-  )
+const roasterValue = ({ roaster, purchaseUrl }: Coffee) => {
+  const name = roaster?.trim()
+  if (!purchaseUrl) return name
+  return <a href={purchaseUrl}>{name || siteName(purchaseUrl)}</a>
+}
 
 const siteName = (url: string) => {
   try {

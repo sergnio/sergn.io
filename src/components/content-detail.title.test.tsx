@@ -34,13 +34,37 @@ describe('a coffee page title', () => {
     ).toBe('https://avocoffeeroasters.example.com')
   })
 
-  it('names the product page on its own when the roaster is unknown', () => {
-    const { roaster: _, ...unnamed }: Coffee = coffee('colombia-perky')
-    render(<ContentDetail document={unnamed} />)
+  it.each([
+    ['missing', undefined],
+    ['empty', ''],
+    ['only spaces', '   '],
+  ])(
+    'names the product page by its site when the roaster is %s',
+    (_, roaster) => {
+      render(
+        <ContentDetail document={{ ...coffee('colombia-perky'), roaster }} />,
+      )
+
+      expect(
+        screen.getByRole('link', { name: 'avocoffeeroasters.example.com' }),
+      ).toHaveProperty('href', 'https://avocoffeeroasters.example.com/')
+    },
+  )
+
+  it('drops a blank roaster row without a product page', () => {
+    render(
+      <ContentDetail
+        document={{
+          ...coffee('colombia-perky'),
+          roaster: '   ',
+          purchaseUrl: undefined,
+        }}
+      />,
+    )
 
     expect(
-      screen.getByRole('link', { name: 'avocoffeeroasters.example.com' }),
-    ).toHaveProperty('href', 'https://avocoffeeroasters.example.com/')
+      screen.getAllByRole('term').map((term) => term.textContent),
+    ).not.toContain('Roaster')
   })
 
   it('leaves the roaster unlinked without a product page', () => {
