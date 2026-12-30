@@ -9,11 +9,75 @@ permissions:
   contents: read
 
 jobs:
+  autofix:
+    name: Apply lint autofixes
+    # Fork PRs are skipped: their GITHUB_TOKEN cannot push.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.push.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Fix implicit returns
+        # Limited to one rule that cannot change behavior; `ci` reports the rest.
+        run: |
+          node --input-type=module -e "
+            import { ESLint } from 'eslint'
+            const fix = ({ ruleId }) => ruleId === 'arrow-body-style'
+            await ESLint.outputFixes(await new ESLint({ fix }).lintFiles('.'))
+          "
+          git diff --name-only -z | xargs -0 -r npx prettier --write
+      - id: push
+        name: Commit and push autofixes
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if git diff --quiet; then
+            echo "Nothing to autofix."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am 'style: Apply eslint autofixes'
+          # The lease refuses the push if the branch moved since this event.
+          if git push --force-with-lease="refs/heads/$HEAD_REF:$HEAD_SHA" origin "HEAD:refs/heads/$HEAD_REF"; then
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          elif [ "$(git ls-remote origin "refs/heads/$HEAD_REF" | cut -f1)" != "$HEAD_SHA" ]; then
+            echo "::notice::The branch moved on, so its newer run applies the autofixes."
+          else
+            exit 1
+          fi
+
   ci:
     name: Typecheck, lint, test, build
+    needs: autofix
+    # Runs when autofix is skipped (pushes to main, fork PRs) or fails, too.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Reaches the PR head, which the autofix commit shares with this merge.
+          fetch-depth: 2
+      # A push made with GITHUB_TOKEN starts no run of its own, so test it here,
+      # on top of the merge with the base that this event checked out.
+      - name: Merge the autofix commit
+        if: needs.autofix.outputs.sha
+        env:
+          AUTOFIX_SHA: ${{ needs.autofix.outputs.sha }}
+        run: |
+          git fetch --depth=2 origin "$AUTOFIX_SHA"
+          git -c user.name=ci -c user.email=ci@localhost merge --no-edit FETCH_HEAD
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -29,6 +93,8 @@ jobs:
 
   build-live-sanity:
     name: Build against the live Sanity dataset
+    needs: autofix
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     # Pins the production content path: the build must succeed against the real,
     # public Sanity project over the network, including while it has no
@@ -38,6 +104,18 @@ jobs:
       VITE_SANITY_DATASET: production
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Reaches the PR head, which the autofix commit shares with this merge.
+          fetch-depth: 2
+      # A push made with GITHUB_TOKEN starts no run of its own, so test it here,
+      # on top of the merge with the base that this event checked out.
+      - name: Merge the autofix commit
+        if: needs.autofix.outputs.sha
+        env:
+          AUTOFIX_SHA: ${{ needs.autofix.outputs.sha }}
+        run: |
+          git fetch --depth=2 origin "$AUTOFIX_SHA"
+          git -c user.name=ci -c user.email=ci@localhost merge --no-edit FETCH_HEAD
       - uses: actions/setup-node@v4
         with:
           node-version: 22

@@ -188,6 +188,7 @@ export async function fetchCollection(
   collection: 'syrup',
 ): Promise<SyrupReview[]>
 export async function fetchCollection(collection: 'blog'): Promise<Post[]>
+// eslint-disable-next-line no-restricted-syntax -- TypeScript overloads need a function declaration
 export async function fetchCollection(collection: CollectionName) {
   const documents = usesFixtureContent()
     ? getFixtureCollection(collection)
