@@ -147,7 +147,12 @@ test.describe('what screen readers announce', () => {
     {
       path: '/na-beers',
       title: 'N/A Beers',
-      ranked: ['Bright Lager', 'Hazy Zero IPA', 'Dark Roast Stout'],
+      ranked: [
+        'Bright Lager',
+        'Hazy Zero IPA',
+        'Dark Roast Stout',
+        'Golden Hour Pils',
+      ],
       topGrade: 'A',
       notRecommended: 'Flat Tonic Brew',
     },
@@ -238,6 +243,26 @@ test.describe('what screen readers announce', () => {
     await expect(
       page.getByRole('heading', { level: 1 }).getByRole('link'),
     ).toHaveCount(0)
+  })
+
+  test('a crowned row below the podium reads its grade as what the crown means', async ({
+    page,
+  }) => {
+    await page.goto('/na-beers')
+
+    await expect(
+      page.getByRole('listitem').filter({
+        has: page.getByRole('heading', { name: 'Golden Hour Pils' }),
+      }),
+    ).toMatchAriaSnapshot(`
+      - listitem:
+        - article:
+          - heading "Golden Hour Pils" [level=3]:
+            - link "Golden Hour Pils"
+          - paragraph: Good Times Brewing
+          - text: "Grade: S+, the crown pick"
+          - time: Mar 30, 2025
+    `)
   })
 
   test('a crowned detail page reads its grade as what the crown means', async ({
