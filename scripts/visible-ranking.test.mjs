@@ -13,8 +13,9 @@ const coffees = (...rows) =>
   `<ol aria-label="Coffee, ranked best to worst">${rows.join('')}</ol>`
 const wing = (position, slug, attributes = '') =>
   `<li aria-posinset="${position}" ${attributes}><h3><a href="/wings/${slug}">${slug}</a></h3></li>`
-const wingWithFootnote = (href) =>
-  `<li aria-posinset="1"><h3><a href="/wings/best">Best</a></h3><a aria-label="Not buffalo, see footnote" href="${href}">*</a></li>`
+const wingWithFootnote = (href, text = '*') =>
+  `<li aria-posinset="1"><h3><a href="/wings/best">Best</a></h3><a aria-label="Not buffalo, see footnote" href="${href}">${text}</a></li>`
+const footnote = '<p id="footnote-non-buffalo">Not buffalo</p>'
 
 describe('the ranking a page shows', () => {
   it('reads an ordered list from the top', () => {
@@ -96,18 +97,39 @@ describe('the ranking a page shows', () => {
     )
   })
 
-  it('allows a row to link to a footnote on the page', () => {
-    const html = `<ul>${wingWithFootnote('#footnote')}</ul><p id="footnote">Not buffalo</p>`
+  it('allows a wing asterisk to open the non-buffalo footnote', () => {
+    const html = `<ul>${wingWithFootnote('#footnote-non-buffalo')}</ul>${footnote}`
 
     expect(read(html, 'wings')).toEqual(['/wings/best'])
   })
 
   it.each([
-    ['a missing footnote', '#footnote', '/wings'],
+    ['a missing footnote', '#footnote-non-buffalo', '/wings'],
     ['another page', '/coffee/best', '/coffee/best'],
   ])('rejects a row whose footnote link opens %s', (_, href, opened) => {
     expect(() => read(`<ul>${wingWithFootnote(href)}</ul>`, 'wings')).toThrow(
       `title opens /wings/best, but another link in its row opens ${opened}.`,
+    )
+  })
+
+  it('rejects a wing asterisk that opens an unrelated part of the page', () => {
+    const html = `<main id="main-content"><ul>${wingWithFootnote('#main-content')}</ul>${footnote}</main>`
+
+    expect(() => read(html, 'wings')).toThrow(/another link in its row/)
+  })
+
+  it('rejects a wing link to the footnote that is not the asterisk', () => {
+    const html = `<ul>${wingWithFootnote('#footnote-non-buffalo', 'Photo')}</ul>${footnote}`
+
+    expect(() => read(html, 'wings')).toThrow(/another link in its row/)
+  })
+
+  it('rejects a footnote link in a ranking without asterisks', () => {
+    const row =
+      '<li><h3><a href="/coffee/best">Best</a></h3><a href="#footnote-non-buffalo">*</a></li>'
+
+    expect(() => read(`${coffees(row)}${footnote}`, 'coffee')).toThrow(
+      /another link in its row/,
     )
   })
 
