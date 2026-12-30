@@ -8,7 +8,7 @@ import {
 
 const host = 'https://sergn.io'
 
-function jsonLd(value) {
+const jsonLd = (value) => {
   return `<script type="application/ld+json">${JSON.stringify(value)}</script>`
 }
 

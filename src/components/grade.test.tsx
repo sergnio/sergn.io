@@ -11,7 +11,7 @@ const ladder =
   'Grades, best to worst: S+, S, S-, A+, A, A-, B+, B, B-, C, D, F.'
 const crownNote = /The crown marks the one S\+ picked as the best/
 
-function renderDetail(collection: CollectionName, slug: string) {
+const renderDetail = (collection: CollectionName, slug: string) => {
   const document = getFixtureDocument(collection, slug)
   if (!document || document._type === 'wingReview') {
     throw new Error(`No ${collection} detail fixture for ${slug}`)

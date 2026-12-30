@@ -5,7 +5,7 @@ const detailPath = /^\/[^/]+\/[^/]+$/
 const datedTypes = new Set(['Review', 'Article'])
 
 /** Every JSON-LD block a page ships, parsed. */
-export function jsonLdBlocks(html) {
+export const jsonLdBlocks = (html) => {
   return [
     ...html.matchAll(
       /<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g,
@@ -14,7 +14,7 @@ export function jsonLdBlocks(html) {
 }
 
 /** The calendar day in UTC, the zone the pages format visible dates in. */
-export function sitemapDate(value) {
+export const sitemapDate = (value) => {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) {
     throw new Error(`"${value}" is not a date a sitemap can carry.`)
@@ -23,7 +23,7 @@ export function sitemapDate(value) {
 }
 
 /** The date a detail page claims for itself in its Review or Article. */
-export function ownContentDate(html) {
+export const ownContentDate = (html) => {
   const block = jsonLdBlocks(html).find((candidate) =>
     datedTypes.has(candidate['@type']),
   )
@@ -31,14 +31,14 @@ export function ownContentDate(html) {
   return value ? sitemapDate(value) : undefined
 }
 
-function linkedPaths(html) {
+const linkedPaths = (html) => {
   return [...html.matchAll(/\shref="(\/[^"?#]*)"/g)].map((match) =>
     decodeURIComponent(match[1]),
   )
 }
 
 /** A detail page has its own date; a listing has its newest linked entry's. */
-export function sitemapLastmods(pages) {
+export const sitemapLastmods = (pages) => {
   const ownDates = new Map(
     pages
       .filter(({ path }) => detailPath.test(path))
@@ -58,7 +58,7 @@ export function sitemapLastmods(pages) {
 }
 
 /** Replaces every <lastmod>, omitting it where a page has no content date. */
-export function withLastmods(sitemap, lastmodByPath, host) {
+export const withLastmods = (sitemap, lastmodByPath, host) => {
   return sitemap.replace(/<url>[\s\S]*?<\/url>/g, (entry) => {
     const loc = entry.match(/<loc>([^<]+)<\/loc>/)?.[1]
     if (!loc) throw new Error(`A sitemap <url> has no <loc>: ${entry}`)
