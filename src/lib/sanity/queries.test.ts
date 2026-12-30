@@ -100,6 +100,7 @@ describe('published content queries', () => {
       entry('a-table-for-two-coffee', 'coffee', {
         slug: { current: 'a-table-for-two' },
       }),
+      entry('only-a-coffee', 'coffee'),
     ]
 
     const post = await runDocument('blog', dataset, 'a-table-for-two')
@@ -110,6 +111,7 @@ describe('published content queries', () => {
       excerpt: 'Lunch, slowly.',
     })
     expect(await runDocument('blog', dataset, 'no-such-post')).toBeNull()
+    expect(await runDocument('blog', dataset, 'only-a-coffee')).toBeNull()
   })
 
   it('lists only documents with a defined public slug', async () => {
