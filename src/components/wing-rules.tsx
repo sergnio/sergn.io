@@ -1,11 +1,8 @@
 import { formatDate } from '#/lib/formatters'
 import { BackToListLink } from './back-to-list-link'
 
-/**
- * The version of docs/wings-constitution.md this page was written from. A test
- * fails when the constitution's version moves on, so an amended rule cannot
- * ship without this page being reread against it.
- */
+// The docs/wings-constitution.md version this page was written from. A test fails
+// when that moves on, so no amended rule ships without rereading this page.
 export const wingRulesVersion = {
   version: '2.0.0',
   lastAmended: '2026-11-14',

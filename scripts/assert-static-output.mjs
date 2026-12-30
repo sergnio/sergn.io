@@ -21,9 +21,8 @@ const requireFile = async (relativePath) => {
   }
 }
 
-// Pages that sit beside a collection's entries but are not one of them, so an
-// index linking only to these still counts as linking to no detail route.
-// wingRulesSlug in src/lib/wings.ts names the wings one.
+// Pages beside a collection's entries that do not count as detail routes.
+// Keep the wings one in step with wingRulesSlug in src/lib/wings.ts.
 const pagesBesideEntries = { wings: ['how-we-rank'] }
 
 const detailLinks = async (collection) => {
