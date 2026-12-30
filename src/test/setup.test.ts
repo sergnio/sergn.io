@@ -24,7 +24,7 @@ describe('a request no handler answers', () => {
     expect(reachedNetwork).toEqual([])
   })
 
-  function liveUrl() {
+  const liveUrl = () => {
     const { port } = liveService.address() as AddressInfo
     return `http://127.0.0.1:${port}/unanswered`
   }
