@@ -54,7 +54,6 @@
     "@vitejs/plugin-react": "6.1.1",
     "axe-core": "4.13.0",
     "eslint": "10.10.0",
-    "eslint-plugin-prefer-arrow-functions": "3.10.2",
     "groq-js": "^2.0.0",
     "jsdom": "29.1.1",
     "msw": "3.0.13",

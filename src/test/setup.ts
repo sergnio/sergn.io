@@ -4,7 +4,7 @@ import { server, unanswered } from './msw'
 beforeAll(() =>
   server.listen({
     // HTTP is refused in msw.ts, so only other protocols, like WebSocket, get here.
-    onUnhandledFrame: ({ frame }) => {
+    onUnhandledFrame({ frame }) {
       unanswered.push(frame.protocol)
       // Throwing is what stops MSW from passing the frame to the network.
       throw new Error(`No handler answered a ${frame.protocol} connection.`)
