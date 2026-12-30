@@ -28,6 +28,11 @@ export const directionsUrl = (place: PostalAddress) => {
     .filter((part) => part && !unitPart.test(part))
     .join(', ')
   if (!street) return undefined
-  const to = fullAddress({ ...place, address: street })
+  // The page can print a ZIP+4, but OpenStreetMap stores five digits.
+  const to = fullAddress({
+    ...place,
+    address: street,
+    zip: place.zip?.slice(0, 5),
+  })
   return `https://www.openstreetmap.org/directions?to=${encodeURIComponent(to)}`
 }

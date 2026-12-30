@@ -49,6 +49,12 @@ describe('directionsUrl', () => {
     )
   })
 
+  it('sends the five-digit ZIP of a ZIP+4, the form OpenStreetMap stores', () => {
+    expect(directionsUrl({ ...steveOs, zip: '55429-1234' })).toBe(
+      'https://www.openstreetmap.org/directions?to=4900%20W%20Broadway%20Ave%2C%20Crystal%2C%20MN%2055429',
+    )
+  })
+
   it('has nothing to send for a place with no street address', () => {
     expect(directionsUrl({ ...steveOs, address: '' })).toBeUndefined()
   })
