@@ -16,7 +16,8 @@ import type { PostalCode, StoredLocation } from './location-postal-codes-plan'
  * Checked on 2026-12-29 against OpenStreetMap's geocoder (Nominatim) and the
  * US Census geocoder, which agree on all but The Nook. Both infer its ZIP from
  * boundaries as 55105; the restaurant's own contact page prints 55116, so the
- * restaurant wins. OpenStreetMap finds every one of these addresses.
+ * restaurant wins. OpenStreetMap finds each full address but King of the
+ * Wing's, which it only knows as "11469 Marketplace Dr", without the "N".
  */
 const postalCodes: Partial<Record<string, PostalCode>> = {
   'location-cedar-inn': { state: 'MN', zip: '55407' },
