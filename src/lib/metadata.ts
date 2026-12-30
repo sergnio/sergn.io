@@ -271,6 +271,9 @@ type RatedDocument = Coffee | NaBeer | ReubenReview | SyrupReview | WingReview
 const isRated = (document: ContentDocument): document is RatedDocument =>
   document._type !== 'post'
 
+/** Text as a browser prints it, without the spaces it collapses. */
+const printed = (text: string) => text.replace(/\s+/g, ' ').trim()
+
 const reviewedItem = (document: RatedDocument) => {
   if (document._type === 'coffee') {
     return {
@@ -302,14 +305,16 @@ const reviewedItem = (document: RatedDocument) => {
     }
   }
 
-  const dish =
+  const dish = printed(
     document._type === 'wingReview'
       ? wingName(document) || document.title
-      : document.title
-  const restaurant =
-    document._type === 'wingReview'
+      : document.title,
+  )
+  const restaurant = printed(
+    (document._type === 'wingReview'
       ? document.location.name
-      : document.restaurant
+      : document.restaurant) ?? '',
+  )
   if (!restaurant) return { '@type': 'MenuItem', name: dish }
 
   const { city, url } = document.location ?? {}

@@ -80,7 +80,9 @@ describe('a ranked collection page', () => {
             ? document.location.visitCount
             : document.visitCount
         const visits = visitCount ? `${visitCount} visits` : '1 visit'
-        const entry = screen.getByRole('article', { name: document.title })
+        const entry = screen.getByRole('article', {
+          name: document.title.trim(),
+        })
 
         expect(
           within(entry).getByText(new RegExp(`(^| )${visits}$`)),

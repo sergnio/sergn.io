@@ -114,6 +114,19 @@ describe('the dish a review rates', () => {
     })
   })
 
+  it('leaves out extra spaces typed around a dish or its restaurant', () => {
+    const padded = {
+      ...reuben,
+      title: ' Classic  Reuben ',
+      restaurant: ' Fifth Street Deli ',
+    }
+
+    const dish = reviewedDish(padded)
+
+    expect(dish.name).toBe('Classic Reuben at Fifth Street Deli')
+    expect(dish.offers.offeredBy.name).toBe('Fifth Street Deli')
+  })
+
   it('names only the sandwich when a reuben has no restaurant', () => {
     const document = {
       ...reuben,
