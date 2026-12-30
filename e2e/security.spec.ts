@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { awaitClientRouter } from './client-router'
+import { awaitHydration } from './hydration'
 import { expect, test } from './tracker-stub'
 
 // The preview server does not apply netlify.toml, so the production policy is
@@ -77,9 +77,9 @@ test.describe('Content Security Policy', () => {
 
       // The mobile menu is client-side only, so a working toggle proves the
       // inline hydration script and the module bundle both executed. A policy
-      // that blocks either one never mounts the router, so this wait fails
+      // that blocks either one never hydrates the page, so this wait fails
       // the test on a broken CSP rather than racing a slow one.
-      await awaitClientRouter(page)
+      await awaitHydration(page)
       await page.setViewportSize({ width: 480, height: 900 })
       const menuButton = page.getByRole('button', { name: 'Menu' })
       await menuButton.click()
