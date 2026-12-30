@@ -30,6 +30,7 @@ const printedText = (mark) => {
 }
 
 const spokenText = (mark) => {
+  if (mark.closest(silentParts)) return ''
   const spoken = mark.cloneNode(true)
   spoken.querySelectorAll(silentParts).forEach((part) => part.remove())
   return spoken.textContent.trim()
@@ -45,7 +46,11 @@ const stampGrades = (mark, label) => {
 /** Every grade a mark tells a reader, on screen and out loud. */
 const gradesReadFrom = (mark, crownedGrade) => {
   const stamp = mark.closest('[role="img"]')
-  if (stamp) return stampGrades(mark, stamp.getAttribute('aria-label') ?? '')
+  if (stamp) {
+    const isSilent = stamp.closest(silentParts)
+    const label = isSilent ? '' : stamp.getAttribute('aria-label')
+    return stampGrades(mark, label ?? '')
+  }
 
   const printed = printedText(mark)
   const spoken = spokenText(mark)
