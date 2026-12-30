@@ -1,5 +1,8 @@
 import { defineConfig } from 'vitest/config'
 
+// Node reads this when a test worker starts, then sends requests to the proxy instead of MSW.
+delete process.env.NODE_USE_ENV_PROXY
+
 export default defineConfig({
   test: {
     environment: 'node',
