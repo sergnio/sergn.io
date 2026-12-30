@@ -27,14 +27,15 @@ const linkTarget = (link, collection) => {
   return decodeURIComponent(origin === site ? pathname : origin + pathname)
 }
 
-const isFootnoteLink = (link, document) => {
-  const [, id] = link.getAttribute('href')?.match(/^#(.+)$/) ?? []
-  return (
-    id !== undefined &&
-    link.getAttribute('aria-hidden') !== 'true' &&
-    document.getElementById(id) !== null
-  )
-}
+const nonBuffaloFootnote = '#footnote-non-buffalo'
+
+/** Marks a place's best non-buffalo wing and opens the note explaining why. */
+const isWingAsterisk = (link, document, collection) =>
+  collection === 'wings' &&
+  link.textContent.trim() === '*' &&
+  link.getAttribute('aria-hidden') !== 'true' &&
+  link.getAttribute('href') === nonBuffaloFootnote &&
+  document.querySelector(nonBuffaloFootnote) !== null
 
 /** The paths a collection's page ranks, best first, as a reader sees them. */
 export const visibleRanking = (document, collection, page) => {
@@ -52,7 +53,7 @@ export const visibleRanking = (document, collection, page) => {
     }
     const target = linkTarget(title, collection)
     for (const link of row.querySelectorAll('a')) {
-      if (isFootnoteLink(link, document)) continue
+      if (isWingAsterisk(link, document, collection)) continue
       const opened = linkTarget(link, collection)
       if (opened !== target) {
         throw new Error(
