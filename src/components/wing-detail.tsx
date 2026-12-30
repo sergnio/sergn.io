@@ -51,8 +51,11 @@ export const WingDetail = ({
         <div className="wing-hero__text">
           <h1>{name}</h1>
           <p className="wing-hero__at">
-            at <span className="wing-hero__place">{place.name}</span>,{' '}
-            <PlaceAddress address={place.address} city={place.city} />
+            at{' '}
+            <span className="wing-hero__place" data-restaurant="">
+              {place.name}
+            </span>
+            , <PlaceAddress address={place.address} city={place.city} />
           </p>
           {wing.recommendationStatus === 'notRecommended' ? (
             <p className="detail-callout">Sergio does not recommend this.</p>
