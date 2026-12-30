@@ -1,6 +1,6 @@
 import { validateDocument } from '@sanity/validation'
+import type { ValidateDocumentWorkspaceOptions } from '@sanity/validation'
 import { evaluate, parse } from 'groq-js'
-import { getFallbackLocaleSource } from '@sanity/validation/_internal'
 import type { SanityDocument } from 'sanity'
 import { createSchema } from 'sanity'
 import { describe, expect, it } from 'vitest'
@@ -27,6 +27,21 @@ const clientFor = (dataset: unknown[]) => {
   return client as never
 }
 
+// Validation needs a locale source only to word its messages. These tests read
+// which fields fail, never the wording, so each message is left as its key.
+//
+// Sanity's public `validateDocument({ document, schema, client })` builds this
+// for itself, but it validates as the CLI does, and there (in 6.12) every
+// error on an object field such as the slug or hero image comes back as a
+// warning. Publish runs the Studio's validation, which only the workspace form
+// reaches, so the test supplies the locale source the private
+// `getFallbackLocaleSource` would have.
+const i18n: ValidateDocumentWorkspaceOptions['workspace']['i18n'] = {
+  currentLocale: { id: 'en-US' },
+  loadNamespaces: async () => {},
+  t: ((key: string) => key) as never,
+}
+
 const errorsFor = async (
   document: Record<string, unknown>,
   dataset: unknown[] = [],
@@ -42,7 +57,7 @@ const errorsFor = async (
     workspace: {
       schema,
       getClient: () => clientFor(dataset),
-      i18n: getFallbackLocaleSource(),
+      i18n,
     },
     getDocumentExists: async () => true,
   })
