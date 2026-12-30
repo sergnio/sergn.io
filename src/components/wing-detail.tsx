@@ -10,6 +10,7 @@ import { BackToListLink } from './back-to-list-link'
 import { ImageFigure } from './content-image'
 import { GradeScale, GradeValue } from './grade'
 import { NoPhoto } from './no-photo'
+import { PlaceAddress } from './place-address'
 import { RichText } from './rich-text'
 import { WingCrown } from './wing-crown'
 
@@ -55,7 +56,7 @@ export const WingDetail = ({
             <span className="wing-hero__place" data-restaurant="">
               {place.name}
             </span>
-            , <PlaceAddress address={place.address} city={place.city} />
+            , <PlaceAddress place={place} />
           </p>
           {wing.recommendationStatus === 'notRecommended' ? (
             <p className="detail-callout">Sergio does not recommend this.</p>
@@ -196,29 +197,6 @@ const WingSibling = ({ wing, rank }: WingStanding) => {
         </span>
       ) : null}
     </li>
-  )
-}
-
-/** Links the street address to a map search; a place without one shows only its city. */
-const PlaceAddress = ({
-  address,
-  city,
-}: {
-  address?: string
-  city: string
-}) => {
-  if (!address) return <>{city}</>
-  const query = `${address}, ${city}`
-  return (
-    <a
-      className="wing-hero__address"
-      href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(query)}`}
-      rel="noopener noreferrer"
-      target="_blank"
-    >
-      {query}{' '}
-      <span className="visually-hidden">(opens a map in a new tab)</span>
-    </a>
   )
 }
 
