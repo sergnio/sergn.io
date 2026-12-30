@@ -1,5 +1,12 @@
 import type { WingReview } from './content-types'
 
+/**
+ * The page explaining docs/wings-constitution.md. It sits beside the wing
+ * pages, so the content contract keeps any wing from taking its slug.
+ */
+export const wingRulesSlug = 'how-we-rank'
+export const wingRulesPath = `/wings/${wingRulesSlug}`
+
 /** The wings that hold the top spots as photo cards; the rest render as rows. */
 export const podiumSize = 3
 

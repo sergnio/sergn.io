@@ -23,6 +23,7 @@ import { Route as SyrupIndexRouteImport } from './routes/syrup/index'
 import { Route as SyrupSlugRouteImport } from './routes/syrup/$slug'
 import { Route as WingsIndexRouteImport } from './routes/wings/index'
 import { Route as WingsSlugRouteImport } from './routes/wings/$slug'
+import { Route as WingsHowWeRankRouteImport } from './routes/wings/how-we-rank'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -94,6 +95,11 @@ const WingsSlugRoute = WingsSlugRouteImport.update({
   path: '/wings/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WingsHowWeRankRoute = WingsHowWeRankRouteImport.update({
+  id: '/wings/how-we-rank',
+  path: '/wings/how-we-rank',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -104,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/reubens/$slug': typeof ReubensSlugRoute
   '/syrup/$slug': typeof SyrupSlugRoute
   '/wings/$slug': typeof WingsSlugRoute
+  '/wings/how-we-rank': typeof WingsHowWeRankRoute
   '/blog/': typeof BlogIndexRoute
   '/coffee/': typeof CoffeeIndexRoute
   '/na-beers/': typeof NaBeersIndexRoute
@@ -120,6 +127,7 @@ export interface FileRoutesByTo {
   '/reubens/$slug': typeof ReubensSlugRoute
   '/syrup/$slug': typeof SyrupSlugRoute
   '/wings/$slug': typeof WingsSlugRoute
+  '/wings/how-we-rank': typeof WingsHowWeRankRoute
   '/blog': typeof BlogIndexRoute
   '/coffee': typeof CoffeeIndexRoute
   '/na-beers': typeof NaBeersIndexRoute
@@ -137,6 +145,7 @@ export interface FileRoutesById {
   '/reubens/$slug': typeof ReubensSlugRoute
   '/syrup/$slug': typeof SyrupSlugRoute
   '/wings/$slug': typeof WingsSlugRoute
+  '/wings/how-we-rank': typeof WingsHowWeRankRoute
   '/blog/': typeof BlogIndexRoute
   '/coffee/': typeof CoffeeIndexRoute
   '/na-beers/': typeof NaBeersIndexRoute
@@ -155,6 +164,7 @@ export interface FileRouteTypes {
     | '/reubens/$slug'
     | '/syrup/$slug'
     | '/wings/$slug'
+    | '/wings/how-we-rank'
     | '/blog/'
     | '/coffee/'
     | '/na-beers/'
@@ -171,6 +181,7 @@ export interface FileRouteTypes {
     | '/reubens/$slug'
     | '/syrup/$slug'
     | '/wings/$slug'
+    | '/wings/how-we-rank'
     | '/blog'
     | '/coffee'
     | '/na-beers'
@@ -187,6 +198,7 @@ export interface FileRouteTypes {
     | '/reubens/$slug'
     | '/syrup/$slug'
     | '/wings/$slug'
+    | '/wings/how-we-rank'
     | '/blog/'
     | '/coffee/'
     | '/na-beers/'
@@ -204,6 +216,7 @@ export interface RootRouteChildren {
   ReubensSlugRoute: typeof ReubensSlugRoute
   SyrupSlugRoute: typeof SyrupSlugRoute
   WingsSlugRoute: typeof WingsSlugRoute
+  WingsHowWeRankRoute: typeof WingsHowWeRankRoute
   BlogIndexRoute: typeof BlogIndexRoute
   CoffeeIndexRoute: typeof CoffeeIndexRoute
   NaBeersIndexRoute: typeof NaBeersIndexRoute
@@ -312,6 +325,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WingsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/wings/how-we-rank': {
+      id: '/wings/how-we-rank'
+      path: '/wings/how-we-rank'
+      fullPath: '/wings/how-we-rank'
+      preLoaderRoute: typeof WingsHowWeRankRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -324,6 +344,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReubensSlugRoute: ReubensSlugRoute,
   SyrupSlugRoute: SyrupSlugRoute,
   WingsSlugRoute: WingsSlugRoute,
+  WingsHowWeRankRoute: WingsHowWeRankRoute,
   BlogIndexRoute: BlogIndexRoute,
   CoffeeIndexRoute: CoffeeIndexRoute,
   NaBeersIndexRoute: NaBeersIndexRoute,
