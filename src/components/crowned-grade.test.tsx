@@ -1,15 +1,9 @@
 // @vitest-environment jsdom
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRoute,
-  createRouter,
-  RouterProvider,
-} from '@tanstack/react-router'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { ContentDocument } from '#/lib/content-types'
 import { getFixtureCollection } from '#/lib/fixtures'
+import { renderPage } from '#/test/render'
 import { CollectionPage } from './collection-page'
 import { ContentDetail } from './content-detail'
 
@@ -17,33 +11,15 @@ afterEach(cleanup)
 
 const syrups = getFixtureCollection('syrup')
 
-const renderSyrupList = async (documents: ContentDocument[] = syrups) => {
-  const rootRoute = createRootRoute()
-  const routeTree = rootRoute.addChildren([
-    createRoute({
-      getParentRoute: () => rootRoute,
-      path: '/syrup',
-      component: () => (
-        <CollectionPage
-          collection="syrup"
-          documents={documents}
-          title="Maple syrup"
-        />
-      ),
-    }),
-    createRoute({
-      getParentRoute: () => rootRoute,
-      path: '/syrup/$slug',
-      component: () => null,
-    }),
-  ])
-  const router = createRouter({
-    routeTree,
-    history: createMemoryHistory({ initialEntries: ['/syrup'] }),
-  })
-  render(<RouterProvider router={router} />)
-  await screen.findByRole('heading', { level: 1, name: 'Maple syrup' })
-}
+const renderSyrupList = (documents: ContentDocument[] = syrups) =>
+  renderPage(
+    <CollectionPage
+      collection="syrup"
+      documents={documents}
+      title="Maple syrup"
+    />,
+    '/syrup',
+  )
 
 const rankedEntry = (title: string) => {
   const ranking = screen.getByRole('list', {
