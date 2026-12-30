@@ -586,7 +586,8 @@ export const fixtureReubens: ReubenReview[] = [
     _type: 'reubenReview',
     _createdAt: '2025-04-25T12:00:00.000Z',
     _updatedAt: '2025-04-25T12:00:00.000Z',
-    title: 'Pub Grill Reuben',
+    // Padded on purpose: Studio accepts stray spaces, so the build must too.
+    title: ' Pub Grill Reuben ',
     slug: 'pub-grill-reuben',
     publishedAt: '2025-04-25T12:00:00.000Z',
     restaurant: 'The Landing Pub',

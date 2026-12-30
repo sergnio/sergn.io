@@ -2,6 +2,7 @@ import { access, readdir, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { assertRatingMatchesGrade } from './review-rating.mjs'
+import { assertReviewRatesShownDish } from './reviewed-dish.mjs'
 import { publicationDay, sitemapNamespace } from './sitemap-lastmod.mjs'
 import { contentDay } from './structured-dates.mjs'
 import { visiblePublicationDates } from './visible-dates.mjs'
@@ -1073,19 +1074,7 @@ for (const facts of pageFacts) {
     )
   }
   if (review && dishCollections.has(segments[0])) {
-    const { itemReviewed } = review
-    const dish = visible.querySelector('h1')?.textContent.trim()
-    const restaurant = itemReviewed?.offers?.offeredBy?.name
-    const expectedName = restaurant ? `${dish} at ${restaurant}` : dish
-    if (
-      itemReviewed?.['@type'] !== 'MenuItem' ||
-      !dish ||
-      itemReviewed.name !== expectedName
-    ) {
-      throw new Error(
-        `Prerendered ${facts.page} must assign its Review rating to the dish in its heading, "${expectedName}", not "${itemReviewed?.name}".`,
-      )
-    }
+    assertReviewRatesShownDish({ review, document: visible, page: facts.page })
   }
   if (shownGrade) {
     if (!review) {
