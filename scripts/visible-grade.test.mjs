@@ -87,6 +87,29 @@ describe('the grade a page shows', () => {
     ).toThrow(/shows a reader no grade/)
   })
 
+  it.each([
+    [
+      'a crown wrapper',
+      crown('S+, the crown pick').replace('<data', '<data aria-hidden="true"') +
+        crownedScale('S+'),
+    ],
+    ['a letter wrapper', `<data value="S" aria-hidden="true">S</data>${scale}`],
+    [
+      'an ancestor',
+      `<div aria-hidden="true"><p><data value="S">S</data></p></div>${scale}`,
+    ],
+    [
+      'a stamp',
+      stamp('Grade A+', 'A+').replace('<div', '<div aria-hidden="true"'),
+    ],
+    [
+      'an ancestor of a stamp',
+      `<div aria-hidden="true">${stamp('Grade A+', 'A+')}</div>${scale}`,
+    ],
+  ])('rejects a grade that %s hides from screen readers', (_, html) => {
+    expect(() => read(html)).toThrow(/shows a reader no grade/)
+  })
+
   it('reports no scale when the scale is hidden', () => {
     const hiddenScale = scale.replace('<p>', '<p hidden>')
 
