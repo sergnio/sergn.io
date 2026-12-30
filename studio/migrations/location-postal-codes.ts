@@ -13,8 +13,10 @@ import { planPostalCodes } from './location-postal-codes-plan'
 import type { PostalCode, StoredLocation } from './location-postal-codes-plan'
 
 /**
- * Checked against OpenStreetMap's own geocoder (Nominatim) on 2026-12-29 for
- * each location's street and city.
+ * Checked on 2026-12-29 against OpenStreetMap's geocoder (Nominatim) and the
+ * US Census geocoder, which agree on all but The Nook. Both infer its ZIP from
+ * boundaries as 55105; the restaurant's own contact page prints 55116, so the
+ * restaurant wins. OpenStreetMap finds every one of these addresses.
  */
 const postalCodes: Partial<Record<string, PostalCode>> = {
   'location-cedar-inn': { state: 'MN', zip: '55407' },
@@ -26,7 +28,7 @@ const postalCodes: Partial<Record<string, PostalCode>> = {
   'location-runyons': { state: 'MN', zip: '55401' },
   'location-sportsmens-restaurant-taverna': { state: 'MN', zip: '55746' },
   'location-steve-os': { state: 'MN', zip: '55429' },
-  'location-the-nook': { state: 'MN', zip: '55105' },
+  'location-the-nook': { state: 'MN', zip: '55116' },
   'location-wingstop': { state: 'MN', zip: '55343' },
 }
 
