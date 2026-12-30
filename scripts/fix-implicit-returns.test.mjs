@@ -38,7 +38,11 @@ const runFixer = async (source) => {
     const { stderr } = await promisify(execFile)(
       process.execPath,
       [repoFile('scripts/fix-implicit-returns.mjs')],
-      { cwd: directory, env: { ...process.env, CI: 'true' } },
+      {
+        cwd: directory,
+        // Node's own warnings would land in the stderr these tests assert on.
+        env: { ...process.env, CI: 'true', NODE_NO_WARNINGS: '1' },
+      },
     )
     return { code: await readFile(file, 'utf8'), stderr }
   } finally {
