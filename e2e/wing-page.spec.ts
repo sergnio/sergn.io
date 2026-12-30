@@ -1,3 +1,4 @@
+import { awaitHydration } from './hydration'
 import { expect, test } from './tracker-stub'
 
 // Crumb, crown, and address cases live in wing-detail.test.tsx; these need a real browser.
@@ -90,6 +91,7 @@ test('a reader opens how wings are ranked from under the list and comes back', a
   page,
 }) => {
   await page.goto('/wings')
+  await awaitHydration(page)
   const rulesLink = page.getByRole('link', { name: 'How wings are ranked' })
   await rulesLink.click()
 
