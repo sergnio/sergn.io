@@ -3,6 +3,7 @@ import { JSDOM } from 'jsdom'
 const scalePattern =
   /^Grades, best to worst: ([^.]+)\.(?: The crown marks the one (\S+) picked as the best in its category\.)?$/
 const labelPattern = /^Grade (\S+?)(, the crown pick)?$/
+const spokenCrownPattern = /^(\S+), the crown pick$/
 
 /** A prerendered page without the parts marked hidden from every reader. */
 export const visiblePage = (html) => {
@@ -19,18 +20,37 @@ const printedScale = (document) => {
   return {}
 }
 
-/** Every grade a mark tells a reader: its letter or crown, and its label. */
-const gradesReadFrom = (mark, crownedGrade) => {
-  const printed = mark.textContent.trim()
-  const label = mark.closest('[role="img"]')?.getAttribute('aria-label')
-  const [, labelled, crownPick] = label?.match(labelPattern) ?? []
-  const drawsCrown = crownPick && mark.querySelector('svg')
+const silentParts = '[aria-hidden="true"]'
 
-  const readings = []
-  if (label !== undefined) readings.push(labelled)
-  if (printed) readings.push(printed === '👑' ? crownedGrade : printed)
-  else if (!drawsCrown) readings.push(undefined)
-  return readings
+/** What a mark prints, apart from any words it carries for screen readers. */
+const printedText = (mark) => {
+  const silent = [...mark.querySelectorAll(silentParts)]
+  const printed = silent.map((part) => part.textContent).join('')
+  return (printed || mark.textContent).trim()
+}
+
+const spokenText = (mark) => {
+  const spoken = mark.cloneNode(true)
+  spoken.querySelectorAll(silentParts).forEach((part) => part.remove())
+  return spoken.textContent.trim()
+}
+
+/** A stamp is one labelled image, so its label is all a screen reader gets. */
+const stampGrades = (mark, label) => {
+  const [, labelled, crownPick] = label.match(labelPattern) ?? []
+  const drawsCrown = crownPick && mark.querySelector('svg')
+  return drawsCrown ? [labelled] : [labelled, mark.textContent.trim()]
+}
+
+/** Every grade a mark tells a reader, on screen and out loud. */
+const gradesReadFrom = (mark, crownedGrade) => {
+  const stamp = mark.closest('[role="img"]')
+  if (stamp) return stampGrades(mark, stamp.getAttribute('aria-label') ?? '')
+
+  const printed = printedText(mark)
+  const spoken = spokenText(mark)
+  if (printed !== '👑') return [printed, spoken]
+  return [crownedGrade, spoken.match(spokenCrownPattern)?.[1]]
 }
 
 /** The grade and scale a detail page shows, or no grade when it shows none. */
@@ -48,7 +68,7 @@ export const visibleGrade = (document, page) => {
   for (const reading of gradesReadFrom(marks[0], crownedGrade)) {
     if (reading !== grade) {
       throw new Error(
-        `Prerendered ${page} marks its grade as ${grade} but shows a reader ${reading ?? 'no grade'}.`,
+        `Prerendered ${page} marks its grade as ${grade} but shows a reader ${reading || 'no grade'}.`,
       )
     }
   }
