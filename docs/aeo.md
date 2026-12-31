@@ -413,7 +413,7 @@ The fixture sitemap validates against the protocol XSD. On copies of the fixture
 
 ### Round 3 (2026-12-30)
 
-Round 3 took the remaining items that need no answer to an open question, and added an SEO pass over the fixtures build: every prerendered page's title, description, canonical, Open Graph and Twitter tags, structured data, headings, images, internal links, 404 handling, sitemap, robots file and loading path. The audit used the fixtures build plus `curl -I` against the live site for hosting behaviour that a local build cannot show. Every new build check was broken on purpose against a copy of the fixtures build and failed with its own message (listed in the PR).
+Round 3 took the remaining items that need no answer to an open question, and added an SEO pass over the fixtures build: every prerendered page's title, description, canonical, Open Graph and Twitter tags, structured data, headings, images, internal links, 404 handling, sitemap, robots file and loading path. The audit used the fixtures build plus `curl -I` against the live site for hosting behaviour that a local build cannot show. Every new build check was broken on purpose against a copy of the fixtures build and failed with its own message. The checks are listed under **New build checks** below.
 
 **SEO findings, and what happened to each:**
 
