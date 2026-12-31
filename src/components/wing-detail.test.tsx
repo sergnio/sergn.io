@@ -177,13 +177,31 @@ describe('the wing page', () => {
     expect(screen.queryByRole('figure')).toBeNull()
   })
 
-  it('keeps a photoless sibling quiet, as a sibling photo is', async () => {
+  it('shows a sibling photo without announcing it, since its heading names it', async () => {
     await renderWing('corner-bar-buffalo')
     const alsoTried = screen.getByRole('region', {
       name: 'Also tried at The Corner Bar',
     })
 
+    expect(within(alsoTried).getByRole('presentation')).toBeTruthy()
+    expect(within(alsoTried).queryByRole('img')).toBeNull()
+    expect(within(alsoTried).queryByText('No photo yet')).toBeNull()
+  })
+
+  it('keeps a photoless sibling quiet, as a sibling photo is', async () => {
+    await renderWing(
+      'corner-bar-buffalo',
+      withSwap('corner-bar-honey-hot', (wing) => ({
+        ...wing,
+        heroImage: undefined,
+      })),
+    )
+    const alsoTried = screen.getByRole('region', {
+      name: 'Also tried at The Corner Bar',
+    })
+
     expect(within(alsoTried).getByText('No photo yet')).toBeTruthy()
+    expect(within(alsoTried).queryByRole('presentation')).toBeNull()
     expect(within(alsoTried).queryByRole('img')).toBeNull()
     expect(screen.getAllByRole('img', { name: 'No photo yet' })).toHaveLength(1)
   })

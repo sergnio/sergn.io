@@ -219,8 +219,17 @@ Pages are prerendered as flat files: `/coffee` is `dist/client/coffee.html` and
 `coffee/index.html` only at `/coffee/` and 301-redirects `/coffee` there, the
 opposite of the canonical every page declares, while a flat file is served at
 `/coffee` itself (see [docs/aeo.md](docs/aeo.md#round-3-2026-12-30) for the
-live evidence and what to check on a deploy preview). The build fails on
-any directory index other than the home page's.
+live evidence). The build fails on any directory index other than the home
+page's.
+
+Netlify matches redirect rules with or without a trailing slash, so
+`netlify.toml` cannot add or remove one; the file layout is the only lever.
+Before merging a change to how pages are written or routed, run
+`npm run check:deploy -- <deploy preview URL>` (add `/old-url=/new-url` pairs
+for renamed slugs). It requests every collection index and one detail page per
+collection with and without the trailing slash, each pair of old and new URLs
+you name, and an unknown URL, and fails unless each answers 200, 301 to the
+slashless URL, or 404 as it should.
 
 Authored links get their destination classified in `src/lib/links.ts` before
 anything renders. A link into this site (a root-relative path, a fragment, or an

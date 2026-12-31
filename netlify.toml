@@ -13,6 +13,9 @@
 # Pages are prerendered as flat files (coffee.html, served at /coffee), so the
 # 404 page is not-found.html. Naming the file keeps this rule independent of
 # how Netlify resolves an extensionless path.
+# There are no trailing-slash rules on purpose: Netlify matches a rule with or
+# without the slash, so "/coffee/ -> /coffee" would loop. Netlify itself 301s
+# /coffee/ to a flat coffee.html; `npm run check:deploy` confirms it on a deploy.
 [[redirects]]
   from = "/*"
   to = "/not-found.html"

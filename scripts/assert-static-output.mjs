@@ -10,6 +10,7 @@ import { visibleGrade, visiblePage } from './visible-grade.mjs'
 import { visibleRanking } from './visible-ranking.mjs'
 import { isDirectoryIndex, pageFile, pageUrl } from './page-files.mjs'
 import { assertRobotsTxt } from './robots-txt.mjs'
+import { assertImageTag, imageTags } from './image-tags.mjs'
 import {
   assertPreviewImageDescribed,
   assertRobotsMeta,
@@ -296,40 +297,8 @@ for (const pagePath of await prerenderedPages()) {
   // above it can out-paint it), and eager and fetchpriority="high" have to
   // agree: eager alone still queues behind the stylesheet, and high priority
   // on a lazy image is a contradiction the browser ignores.
-  const images = [...body.matchAll(/<img\b[^>]*>/g)].map((match) => match[0])
-  for (const tag of images) {
-    const loading = tag.match(/\sloading="([^"]*)"/)?.[1]
-    if (loading !== 'lazy' && loading !== 'eager') {
-      throw new Error(
-        `Prerendered ${page} has an image with loading="${loading ?? ''}"; every image must declare lazy or eager: ${tag}`,
-      )
-    }
-    if ((loading === 'eager') !== /\sfetchpriority="high"/i.test(tag)) {
-      throw new Error(
-        `Prerendered ${page} has an image whose loading and fetchpriority disagree; an eager image must be fetchpriority="high" and a lazy one must not be: ${tag}`,
-      )
-    }
-    // Intrinsic dimensions are what stop the page reflowing when an image
-    // arrives, and they cost nothing: Sanity reports them with the asset.
-    if (!/\swidth="\d+"/.test(tag) || !/\sheight="\d+"/.test(tag)) {
-      throw new Error(
-        `Prerendered ${page} has an image without intrinsic width and height, so the page shifts when it loads: ${tag}`,
-      )
-    }
-    // Alt text is the only description a crawler or screen reader gets of a
-    // photo, and a srcset without sizes makes the browser assume the image
-    // spans the whole viewport, so a phone downloads the largest file.
-    if (!/\salt="[^"]+"/.test(tag)) {
-      throw new Error(
-        `Prerendered ${page} has an image without alt text: ${tag}`,
-      )
-    }
-    if (/\ssrcset="/i.test(tag) && !/\ssizes="[^"]+"/.test(tag)) {
-      throw new Error(
-        `Prerendered ${page} has a responsive image without sizes, so every screen fetches its largest file: ${tag}`,
-      )
-    }
-  }
+  const images = imageTags(body)
+  for (const tag of images) assertImageTag({ tag, page })
 
   const eagerImages = images.filter((tag) => /\sloading="eager"/.test(tag))
   if (eagerImages.length > 1) {
