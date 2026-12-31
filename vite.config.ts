@@ -15,17 +15,25 @@ export default defineConfig({
     tanstackStart({
       pages: [
         { path: '/not-found', sitemap: { exclude: true } },
-        // The crawler also emits trailing-slash variants of the collection
-        // indexes, which are not the canonical URLs those pages declare.
-        { path: '/blog/', sitemap: { exclude: true } },
-        { path: '/coffee/', sitemap: { exclude: true } },
-        { path: '/na-beers/', sitemap: { exclude: true } },
-        { path: '/reubens/', sitemap: { exclude: true } },
-        { path: '/syrup/', sitemap: { exclude: true } },
-        { path: '/wings/', sitemap: { exclude: true } },
+        // Route discovery also finds the trailing-slash form of every
+        // collection index. Those are not the canonical URLs the pages
+        // declare, so they are neither prerendered nor listed.
+        ...['blog', 'coffee', 'na-beers', 'reubens', 'syrup', 'wings'].map(
+          (collection) => ({
+            path: `/${collection}/`,
+            prerender: { enabled: false },
+            sitemap: { exclude: true },
+          }),
+        ),
       ],
       prerender: {
         enabled: true,
+        // Writes /coffee as coffee.html rather than coffee/index.html. Netlify
+        // serves a directory index only at its trailing-slash URL and
+        // 301-redirects /coffee to /coffee/, which is the opposite of the
+        // canonical URL every page declares. A flat file is served at /coffee
+        // itself (docs/aeo.md, round 3).
+        autoSubfolderIndex: false,
         crawlLinks: true,
         failOnError: true,
       },

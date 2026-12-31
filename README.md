@@ -152,6 +152,25 @@ template in the site's own type and palette), and the build asserts the file
 ships, is a real PNG, is 1200x630, and that every prerendered page names an
 absolute `og:image`, `og:image:alt`, and `twitter:image`.
 
+The head is what a search result and a link preview are built from, so the
+build reads it back from every indexable page (`scripts/search-head.mjs`): each
+of the title, description, canonical, Open Graph and Twitter tags appears
+exactly once, without stray spaces, `og:url` equals the canonical and the URL
+the page is served at, and the Twitter tags repeat the Open Graph ones. A detail
+page is titled by the entry, then its collection, then the site ("Hamel | Maple
+Syrup | sergn.io"), so a bare name says what it is in a search result; the
+collection is the one its breadcrumb names. A review's description says what
+kind of review it is and the grade the page shows ("Maple syrup review, graded
+A: ..."), and the build fails if it claims a grade the page does not show or
+leaves out one it does. A description may not just repeat the title. A preview
+photo taken from the page is described by the alt text the page gives it, not
+by the entry's name. Only the 404 page may carry `noindex`, nothing may opt out
+of snippets, and the 404 page declares no canonical or `og:url`, since it
+answers every unknown URL. `public/robots.txt` must keep its `Sitemap:` line
+and must not disallow the whole site for `User-agent: *`; the per-bot policy is
+still open ([docs/aeo.md](docs/aeo.md#open-questions-for-sergio), Q1 to Q3).
+Every image needs alt text, and a responsive one needs `sizes`.
+
 Saving the site to a phone home screen is covered too. `public/favicon.svg` is
 ignored by both iOS and Android there, so the root head also links an
 `apple-touch-icon` and `public/site.webmanifest`, and declares a `theme-color`
@@ -189,9 +208,19 @@ date or the blog post's last edit. Home and collection pages have no reliable
 date of their own, so they omit `<lastmod>`, as do details that only show a visit
 date. The build validates the namespace and checks each sitemap date against its
 page. `e2e/navigation.spec.ts`
-crawls the same graph over HTTP against the preview server, which is what proves
-the host actually serves those extensionless paths instead of falling through to
-the 404 shell.
+crawls the same graph over HTTP against the preview server without following
+redirects, which is what proves the host actually serves those extensionless
+paths itself instead of redirecting or falling through to the 404 shell.
+
+Pages are prerendered as flat files: `/coffee` is `dist/client/coffee.html` and
+`/coffee/colombia-perky` is `dist/client/coffee/colombia-perky.html`
+(`autoSubfolderIndex: false` in `vite.config.ts`, mapped in
+`scripts/page-files.mjs`). Netlify serves a directory index such as
+`coffee/index.html` only at `/coffee/` and 301-redirects `/coffee` there, the
+opposite of the canonical every page declares, while a flat file is served at
+`/coffee` itself (see [docs/aeo.md](docs/aeo.md#round-3-2026-12-30) for the
+live evidence and what to check on a deploy preview). The build fails on
+any directory index other than the home page's.
 
 Authored links get their destination classified in `src/lib/links.ts` before
 anything renders. A link into this site (a root-relative path, a fragment, or an
@@ -225,7 +254,12 @@ readable where a crown or stamp stands in for it.
 
 The build parses every JSON-LD block in the prerendered output and fails on a
 block that does not parse, a missing `@context`, or a breadcrumb that skips its
-collection index or does not end at the page it sits on. It also checks the
+collection index or does not end at the page it sits on. The `WebSite` node's
+`url` must be the home page's canonical (`https://sergn.io/`), every `author`
+and `publisher` must reference the home page's `Person` by its `@id` and restate
+nothing that differs from it, and a `Review` `url`, an `Article`
+`mainEntityOfPage` and an `ItemList` `url` must each be the canonical of the
+page they sit on. It also checks the
 markup against what each page shows: a detail page ships a `Review` exactly when
 it shows a grade, the letter, crown or stamp a reader gets matches the `<data>`
 value, its rating is exactly that grade's stars in `src/lib/grade-stars.json`,
@@ -353,7 +387,9 @@ prioritised image.
 
 ## Hosting contract
 
-`netlify.toml` publishes `dist/client` from `npm run build` and serves
+`netlify.toml` publishes `dist/client` from `npm run build`, answers every
+unknown URL with `/not-found.html` and status 404 (the build checks that the
+rule exists and names the file the prerender wrote), and serves
 `/assets/*` with `Cache-Control: public, max-age=31536000, immutable`. Vite puts
 a content hash in every filename under `assets`, so a new build always produces
 a new URL and repeat visitors never pay a revalidation round trip. The build

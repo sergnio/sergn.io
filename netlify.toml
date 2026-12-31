@@ -10,9 +10,12 @@
   targetPort = 3000
   port = 8888
 
+# Pages are prerendered as flat files (coffee.html, served at /coffee), so the
+# 404 page is not-found.html. Naming the file keeps this rule independent of
+# how Netlify resolves an extensionless path.
 [[redirects]]
   from = "/*"
-  to = "/not-found"
+  to = "/not-found.html"
   status = 404
 
 # Everything under /assets is emitted by Vite with a content hash in its

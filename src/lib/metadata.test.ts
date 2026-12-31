@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import type { ContentDocument } from './content-types'
+import type { CollectionName, Coffee, ContentDocument } from './content-types'
 import { grades } from './content-types'
 import { getFixtureCollection } from './fixtures'
-import { contentDescription, reviewJsonLd } from './metadata'
+import {
+  contentDescription,
+  detailHead,
+  reviewJsonLd,
+  siteJsonLd,
+} from './metadata'
 
 const wing = getFixtureCollection('wings')[0]
 
@@ -141,13 +146,113 @@ describe('the dish a review rates', () => {
   })
 })
 
+const fixture = (collection: CollectionName, slug: string) => {
+  const document = getFixtureCollection(collection).find(
+    (candidate) => candidate.slug === slug,
+  )
+  if (!document) throw new Error(`No ${collection} fixture ${slug}`)
+  return document
+}
+
+type HeadTag = {
+  title?: string
+  name?: string
+  property?: string
+  content?: string
+}
+
+const headValue = (
+  head: { meta?: HeadTag[] },
+  key: 'title' | `og:${string}` | `twitter:${string}` | 'description',
+) => {
+  const tag = head.meta?.find((candidate) =>
+    key === 'title'
+      ? candidate.title !== undefined
+      : candidate.name === key || candidate.property === key,
+  )
+  return key === 'title' ? tag?.title : tag?.content
+}
+
 describe('link previews', () => {
-  it('describes a syrup by what is in the bottle, not by its letter', () => {
+  it('describes a syrup by what is in the bottle, and its letter grade apart from it', () => {
     const syrup = getFixtureCollection('syrup')[0]
 
     expect(contentDescription(syrup)).toBe(
-      `${syrup.producer} · ${syrup.mapleGrade}`,
+      `Maple syrup review, graded ${syrup.grade}: ${syrup.producer} · ${syrup.mapleGrade}`,
     )
+  })
+
+  it('says what kind of review an entry is without claiming a grade it lacks', () => {
+    expect(contentDescription(fixture('coffee', 'ethiopia-direct-trade'))).toBe(
+      'Coffee review: Ethiopia',
+    )
+  })
+
+  it('names the entry when there are no details to describe it by', () => {
+    const hamel = fixture('syrup', 'hamel')
+
+    expect(
+      contentDescription({
+        ...hamel,
+        producer: undefined,
+        mapleGrade: undefined,
+        grade: undefined,
+      } as typeof hamel),
+    ).toBe(`Maple syrup review: ${hamel.title}`)
+  })
+
+  it('leaves a blog post described by its own excerpt', () => {
+    const post = fixture('blog', 'a-table-for-two')
+
+    expect(contentDescription(post)).toBe(
+      'Notes from a lunch that was better than the sum of its parts.',
+    )
+  })
+
+  it('titles a detail page by the entry, then its collection, then the site', () => {
+    const head = detailHead('coffee', fixture('coffee', 'colombia-perky'))
+
+    expect(headValue(head, 'title')).toBe('Colombia Perky | Coffee | sergn.io')
+    expect(headValue(head, 'og:title')).toBe('Colombia Perky')
+  })
+
+  it('drops the spaces typed around a title before it reaches a search result', () => {
+    const head = detailHead('reubens', fixture('reubens', 'pub-grill-reuben'))
+
+    expect(headValue(head, 'title')).toBe(
+      'Pub Grill Reuben | Reubens | sergn.io',
+    )
+    expect(headValue(head, 'og:title')).toBe('Pub Grill Reuben')
+    expect(headValue(head, 'og:image:alt')).toBe('Pub Grill Reuben - sergn.io')
+  })
+
+  it('describes a preview photo by its own alt text, not by the entry name', () => {
+    const coffee = fixture('coffee', 'colombia-perky') as Coffee
+    const head = detailHead('coffee', coffee)
+
+    expect(headValue(head, 'og:image:alt')).toBe(coffee.heroImage?.alt)
+    expect(headValue(head, 'twitter:image:alt')).toBe(coffee.heroImage?.alt)
+  })
+
+  it('falls back to the entry name for a preview photo with no alt text', () => {
+    const coffee = fixture('coffee', 'colombia-perky') as Coffee
+    const head = detailHead('coffee', {
+      ...coffee,
+      heroImage: { ...coffee.heroImage!, alt: '' },
+    })
+
+    expect(headValue(head, 'og:image:alt')).toBe('Colombia Perky')
+  })
+})
+
+describe('site identity', () => {
+  it('names the site by the same home URL the home page declares canonical', () => {
+    const graph = JSON.parse(siteJsonLd())['@graph']
+
+    expect(
+      graph.find((node: { '@type': string }) => node['@type'] === 'WebSite')
+        .url,
+    ).toBe('https://sergn.io/')
   })
 })
 
