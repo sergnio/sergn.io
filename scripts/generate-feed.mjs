@@ -6,6 +6,7 @@
 // channel instead of a build failure.
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { pageFile } from './page-files.mjs'
 
 const outputDirectory = path.join(process.cwd(), 'dist', 'client')
 const siteUrl = 'https://sergn.io'
@@ -36,7 +37,7 @@ const articleJsonLd = (html, page) => {
 }
 
 const indexHtml = await readFile(
-  path.join(outputDirectory, 'blog', 'index.html'),
+  path.join(outputDirectory, pageFile('/blog')),
   'utf8',
 )
 // Each card links its post more than once (image and title), so the raw
@@ -51,7 +52,7 @@ const slugs = [
 
 const items = []
 for (const slug of slugs) {
-  const page = `blog/${slug}/index.html`
+  const page = pageFile(`/blog/${slug}`)
   const article = articleJsonLd(
     await readFile(path.join(outputDirectory, page), 'utf8'),
     page,

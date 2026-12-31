@@ -2,6 +2,7 @@
 // content date (docs/aeo.md, C8).
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { pageFile } from './page-files.mjs'
 import { sitemapLastmods, withLastmods } from './sitemap-lastmod.mjs'
 
 const outputDirectory = path.join(process.cwd(), 'dist', 'client')
@@ -17,7 +18,7 @@ const pages = await Promise.all(
   paths.map(async (pagePath) => ({
     path: pagePath,
     html: await readFile(
-      path.join(outputDirectory, pagePath, 'index.html'),
+      path.join(outputDirectory, pageFile(pagePath)),
       'utf8',
     ),
   })),

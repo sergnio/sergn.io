@@ -8,6 +8,14 @@ import { contentDay } from './structured-dates.mjs'
 import { visiblePublicationDates } from './visible-dates.mjs'
 import { visibleGrade, visiblePage } from './visible-grade.mjs'
 import { visibleRanking } from './visible-ranking.mjs'
+import { isDirectoryIndex, pageFile, pageUrl } from './page-files.mjs'
+import { assertRobotsTxt } from './robots-txt.mjs'
+import {
+  assertPreviewImageDescribed,
+  assertRobotsMeta,
+  assertSearchHead,
+  headTags,
+} from './search-head.mjs'
 
 const outputDirectory = path.join(process.cwd(), 'dist', 'client')
 const contentSource = process.env.VITE_CONTENT_SOURCE ?? 'sanity'
@@ -22,7 +30,7 @@ const requireFile = async (relativePath) => {
 }
 
 const detailLinks = async (collection) => {
-  const indexPath = path.join(outputDirectory, collection, 'index.html')
+  const indexPath = path.join(outputDirectory, pageFile(`/${collection}`))
   const html = await readFile(indexPath, 'utf8')
   const matcher = new RegExp(`href="/${collection}/([^"/?#]+)"`, 'g')
   return [...html.matchAll(matcher)].map((match) =>
@@ -32,17 +40,17 @@ const detailLinks = async (collection) => {
 
 await Promise.all([
   requireFile('index.html'),
-  requireFile('not-found/index.html'),
+  requireFile(pageFile('/not-found')),
   requireFile('robots.txt'),
   requireFile('sitemap.xml'),
   requireFile('feed.xml'),
-  ...collections.map((collection) => requireFile(`${collection}/index.html`)),
+  ...collections.map((collection) => requireFile(pageFile(`/${collection}`))),
 ])
 
 for (const collection of collections) {
   const slugs = await detailLinks(collection)
   for (const slug of slugs) {
-    await requireFile(`${collection}/${slug}/index.html`)
+    await requireFile(pageFile(`/${collection}/${slug}`))
   }
 
   if (slugs.length === 0) {
@@ -55,7 +63,7 @@ for (const collection of collections) {
     // An empty dataset is a supported production state: the index must still
     // prerender its heading and the empty-state copy rather than nothing.
     const html = await readFile(
-      path.join(outputDirectory, collection, 'index.html'),
+      path.join(outputDirectory, pageFile(`/${collection}`)),
       'utf8',
     )
     // Matched by the copy a reader sees, so a restyle cannot break the build.
@@ -94,7 +102,7 @@ const socialImageTags = [
 
 for (const page of [
   'index.html',
-  ...collections.map((c) => `${c}/index.html`),
+  ...collections.map((c) => pageFile(`/${c}`)),
 ]) {
   const html = await readFile(path.join(outputDirectory, page), 'utf8')
   const head = html.split('</head>')[0]
@@ -224,6 +232,15 @@ for (const pagePath of await prerenderedPages()) {
   const head = html.split('</head>')[0]
   const body = html.split('<body')[1] ?? ''
 
+  // Netlify serves a directory index only at its trailing-slash URL, so
+  // /coffee/index.html would 301 the canonical /coffee to /coffee/, a URL
+  // every page says is not canonical (docs/aeo.md, round 3).
+  if (isDirectoryIndex(page)) {
+    throw new Error(
+      `Prerendered ${page} is a directory index, which Netlify serves only at ${pageUrl(page.replace(/\/?index\.html$/, '.html'))}/ and redirects to from its canonical URL. Keep autoSubfolderIndex: false in vite.config.ts.`,
+    )
+  }
+
   for (const [label, matcher] of socialImageTags) {
     if (!matcher.test(head)) {
       throw new Error(`Prerendered ${page} is missing a ${label} tag.`)
@@ -299,6 +316,19 @@ for (const pagePath of await prerenderedPages()) {
         `Prerendered ${page} has an image without intrinsic width and height, so the page shifts when it loads: ${tag}`,
       )
     }
+    // Alt text is the only description a crawler or screen reader gets of a
+    // photo, and a srcset without sizes makes the browser assume the image
+    // spans the whole viewport, so a phone downloads the largest file.
+    if (!/\salt="[^"]+"/.test(tag)) {
+      throw new Error(
+        `Prerendered ${page} has an image without alt text: ${tag}`,
+      )
+    }
+    if (/\ssrcset="/i.test(tag) && !/\ssizes="[^"]+"/.test(tag)) {
+      throw new Error(
+        `Prerendered ${page} has a responsive image without sizes, so every screen fetches its largest file: ${tag}`,
+      )
+    }
   }
 
   const eagerImages = images.filter((tag) => /\sloading="eager"/.test(tag))
@@ -313,7 +343,7 @@ for (const pagePath of await prerenderedPages()) {
     )
   }
 
-  const segments = page.split('/')
+  const segments = pageUrl(page).split('/').slice(1)
   const isCollectionPage = collections.includes(segments[0])
   if (page === 'index.html' && eagerImages.length > 0) {
     // The home page paints its LCP with the hero heading; every card sits
@@ -324,7 +354,7 @@ for (const pagePath of await prerenderedPages()) {
   }
   if (
     isCollectionPage &&
-    segments.length === 2 &&
+    segments.length === 1 &&
     images.length > 0 &&
     eagerImages.length === 0
   ) {
@@ -334,7 +364,7 @@ for (const pagePath of await prerenderedPages()) {
   }
   if (
     isCollectionPage &&
-    segments.length === 3 &&
+    segments.length === 2 &&
     body.includes('detail-hero__image') &&
     eagerImages.length === 0
   ) {
@@ -345,7 +375,7 @@ for (const pagePath of await prerenderedPages()) {
 
   pageFacts.push({
     page,
-    url: page === 'index.html' ? '/' : `/${path.dirname(page)}`,
+    url: pageUrl(page),
     canonical: head.match(/<link rel="canonical" href="([^"]+)"/)?.[1],
     noindex: /<meta name="robots" content="[^"]*noindex/.test(head),
     anchors: [...body.matchAll(/<a\b[^>]*>/g)].map((match) => ({
@@ -768,6 +798,22 @@ const netlifyConfig = await readFile(
   path.join(process.cwd(), 'netlify.toml'),
   'utf8',
 )
+
+// Every unknown URL must answer 404 with the 404 page, not a soft 200 and not
+// a redirect, or crawlers index the error page under every mistyped URL.
+const notFoundRule = netlifyConfig
+  .split(/^\[\[redirects\]\]$/m)
+  .slice(1)
+  .find((block) => /^\s*from\s*=\s*"\/\*"\s*$/m.test(block))
+const notFoundTarget = notFoundRule?.match(/^\s*to\s*=\s*"([^"]+)"/m)?.[1]
+if (!notFoundRule || !/^\s*status\s*=\s*404\s*$/m.test(notFoundRule)) {
+  throw new Error('netlify.toml must answer unknown URLs (/*) with status 404.')
+}
+if (notFoundTarget !== `/${pageFile('/not-found')}`) {
+  throw new Error(
+    `netlify.toml serves unknown URLs ${notFoundTarget ?? 'nothing'}, but the 404 page is prerendered as /${pageFile('/not-found')}.`,
+  )
+}
 const assetHeaderRule = netlifyConfig
   .split(/^\[\[headers\]\]$/m)
   .slice(1)
@@ -863,8 +909,8 @@ if (contentSource === 'sanity') {
   )
   const pages = [
     'index.html',
-    'not-found/index.html',
-    ...collections.map((collection) => `${collection}/index.html`),
+    pageFile('/not-found'),
+    ...collections.map((collection) => pageFile(`/${collection}`)),
   ]
   for (const page of pages) {
     const html = await readFile(path.join(outputDirectory, page), 'utf8')
@@ -946,25 +992,71 @@ for (const pagePath of await prerenderedPages()) {
 const homeGraph = jsonLdBlocks(home, 'index.html').flatMap(
   (block) => block['@graph'] ?? [block],
 )
+// The site is identified by its home page, so the WebSite node names the
+// URL the home page declares canonical, trailing slash included.
+const homeCanonical = headTags(home.split('</head>')[0]).get('canonical')?.[0]
 if (
   !homeGraph.some(
-    (node) => node['@type'] === 'WebSite' && node.url === 'https://sergn.io',
+    (node) => node['@type'] === 'WebSite' && node.url === homeCanonical,
   )
 ) {
   throw new Error(
-    'The home page is missing WebSite JSON-LD for the site itself.',
+    `The home page is missing WebSite JSON-LD whose url is its canonical, ${homeCanonical}.`,
   )
 }
 
+// The author is one entity, defined once on the home page and referenced
+// everywhere else, so every attribution resolves to the same node
+// (docs/aeo.md, C5). Whatever Q5 adds to it, no page may name someone else.
+const person = homeGraph.find((node) => node['@type'] === 'Person')
+if (!person?.['@id']) {
+  throw new Error('The home page is missing the Person JSON-LD for the author.')
+}
+const pagePointers = {
+  Review: 'url',
+  Article: 'mainEntityOfPage',
+  ItemList: 'url',
+}
+for (const facts of pageFacts) {
+  const html = await readFile(path.join(outputDirectory, facts.page), 'utf8')
+  const canonical = `https://sergn.io${facts.url}`
+  for (const block of jsonLdBlocks(html, facts.page)) {
+    for (const node of block['@graph'] ?? [block]) {
+      for (const role of ['author', 'publisher']) {
+        const reference = node[role]
+        if (!reference) continue
+        if (reference['@id'] !== person['@id']) {
+          throw new Error(
+            `Prerendered ${facts.page} gives a ${node['@type']} the ${role} ${reference['@id'] ?? '(no @id)'}, not the site's Person ${person['@id']}.`,
+          )
+        }
+        for (const field of ['@type', 'name', 'url']) {
+          if (field in reference && reference[field] !== person[field]) {
+            throw new Error(
+              `Prerendered ${facts.page} restates the ${role}'s ${field} as ${reference[field]}, but the home page's Person says ${person[field]}.`,
+            )
+          }
+        }
+      }
+
+      // A block describing this page must name this page, not a near copy.
+      const pointer = pagePointers[node['@type']]
+      if (pointer && node[pointer] !== canonical) {
+        throw new Error(
+          `Prerendered ${facts.page} has a ${node['@type']} whose ${pointer} is ${node[pointer]}, not its canonical ${canonical}.`,
+        )
+      }
+    }
+  }
+}
+
 for (const collection of collections) {
+  const indexPage = pageFile(`/${collection}`)
   const indexHtml = await readFile(
-    path.join(outputDirectory, collection, 'index.html'),
+    path.join(outputDirectory, indexPage),
     'utf8',
   )
-  const trail = breadcrumbTrail(
-    jsonLdBlocks(indexHtml, `${collection}/index.html`),
-    `${collection}/index.html`,
-  )
+  const trail = breadcrumbTrail(jsonLdBlocks(indexHtml, indexPage), indexPage)
   if (trail.at(-1).item !== `https://sergn.io/${collection}`) {
     throw new Error(
       `The /${collection} breadcrumb does not end at its own canonical URL.`,
@@ -972,7 +1064,7 @@ for (const collection of collections) {
   }
 
   for (const slug of await detailLinks(collection)) {
-    const page = `${collection}/${slug}/index.html`
+    const page = pageFile(`/${collection}/${slug}`)
     const detailHtml = await readFile(path.join(outputDirectory, page), 'utf8')
     const detailTrail = breadcrumbTrail(jsonLdBlocks(detailHtml, page), page)
     if (detailTrail.at(-1).item !== `https://sergn.io/${collection}/${slug}`) {
@@ -1030,7 +1122,7 @@ for (const item of feedItems) {
       `feed.xml item links ${link ?? 'nothing'}, which is not a prerendered blog post.`,
     )
   }
-  await requireFile(`blog/${slug}/index.html`)
+  await requireFile(pageFile(`/blog/${slug}`))
 
   if (item.match(/<guid[^>]*>([^<]+)<\/guid>/)?.[1] !== link) {
     throw new Error(
@@ -1055,8 +1147,8 @@ const dishCollections = new Set(['wings', 'reubens'])
 let printedLadder
 
 for (const facts of pageFacts) {
-  const segments = facts.page.split('/')
-  if (segments.length !== 3 || !collections.includes(segments[0])) continue
+  const segments = facts.url.split('/').slice(1)
+  if (segments.length !== 2 || !collections.includes(segments[0])) continue
 
   const html = await readFile(path.join(outputDirectory, facts.page), 'utf8')
   const visible = visiblePage(html)
@@ -1067,6 +1159,21 @@ for (const facts of pageFacts) {
   const shownDates = visiblePublicationDates(visible, facts.page)
 
   const { grade: shownGrade, ladder } = visibleGrade(visible, facts.page)
+
+  // A search result shows the description, so a review's description states
+  // the grade the page shows, and never one it does not (docs/aeo.md, round 3).
+  if (segments[0] !== 'blog') {
+    const description =
+      headTags(html.split('</head>')[0]).get('description')?.[0] ?? ''
+    const claimed = description.match(
+      /\bgraded ([SABCDF][+-]?)(?=[\s:,.]|$)/,
+    )?.[1]
+    if (claimed !== (shownGrade ?? undefined)) {
+      throw new Error(
+        `Prerendered ${facts.page} is described as graded ${claimed ?? '(nothing)'}, but the page shows ${shownGrade ?? 'no grade'}.`,
+      )
+    }
+  }
 
   if (review && !shownGrade) {
     throw new Error(
@@ -1143,10 +1250,60 @@ for (const { loc, lastmods } of sitemapEntries) {
   }
 }
 
+// The head every search result and link preview is built from
+// (scripts/search-head.mjs, docs/aeo.md round 3).
+const fallbackImage = 'https://sergn.io/og-image.png'
+for (const facts of pageFacts) {
+  const html = await readFile(path.join(outputDirectory, facts.page), 'utf8')
+  const tags = headTags(html.split('</head>')[0])
+  assertRobotsMeta({
+    tags,
+    page: facts.page,
+    mayBeNoindex: facts.url === '/not-found',
+  })
+
+  if (facts.noindex) {
+    // The 404 page answers every unknown URL, so it cannot claim one.
+    for (const key of ['canonical', 'og:url']) {
+      if (tags.has(key)) {
+        throw new Error(
+          `Prerendered ${facts.page} is noindex but declares ${key} ${tags.get(key)[0]}.`,
+        )
+      }
+    }
+    continue
+  }
+
+  const isDetail = facts.url.split('/').length === 3
+  const section = isDetail
+    ? breadcrumbTrail(jsonLdBlocks(html, facts.page), facts.page).at(-2).name
+    : undefined
+  assertSearchHead({
+    tags,
+    page: facts.page,
+    url: `https://sergn.io${facts.url}`,
+    section,
+    siteName: 'sergn.io',
+  })
+  assertPreviewImageDescribed({
+    tags,
+    imageTags: [
+      ...(html.split('<body')[1] ?? '').matchAll(/<img\b[^>]*>/g),
+    ].map((match) => match[0]),
+    page: facts.page,
+    fallbackImage,
+  })
+}
+
+assertRobotsTxt({
+  text: await readFile(path.join(outputDirectory, 'robots.txt'), 'utf8'),
+  sitemapUrl: 'https://sergn.io/sitemap.xml',
+})
+
 // A ranking says it is one twice, in the ItemList and in the numbered list a
 // reader sees, and the two must agree on who is where (docs/aeo.md, C7).
 for (const collection of collections.filter((name) => name !== 'blog')) {
-  const page = `${collection}/index.html`
+  const page = pageFile(`/${collection}`)
   const html = await readFile(path.join(outputDirectory, page), 'utf8')
   const itemList = jsonLdBlocks(html, page).find(
     (block) => block['@type'] === 'ItemList',

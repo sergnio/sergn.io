@@ -408,7 +408,8 @@ test.describe('link integrity', () => {
       if (visited.has(target)) continue
       visited.add(target)
 
-      const response = await request.get(target)
+      // A redirect is not "served": the canonical URL must answer itself.
+      const response = await request.get(target, { maxRedirects: 0 })
       expect(response.status(), `${target} should be served`).toBe(200)
 
       const html = await response.text()

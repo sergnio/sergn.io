@@ -41,18 +41,59 @@ export const defaultSocialImage = {
 
 export const canonicalUrl = (path: string) => new URL(path, siteUrl).toString()
 
-const socialImage = (image?: SanityImage) => imageUrl(image, 1200)
+/**
+ * The home page's own URL, which is also what the site and its author are
+ * identified by. It carries the trailing slash the home page's canonical does,
+ * so the WebSite node and the canonical name the same URL.
+ */
+const homeUrl = canonicalUrl('/')
+
+/** Text as a browser prints it, without the spaces it collapses. */
+const printed = (text: string) => text.replace(/\s+/g, ' ').trim()
+
+type SocialImage = { url: string; alt: string }
+
+/**
+ * A content image as a link preview. Its alt text describes the photo, which
+ * is what og:image:alt is for; the title, which only names the entry, stands
+ * in when the photo has none.
+ */
+const socialImage = (
+  image: SanityImage | undefined,
+  title: string,
+): SocialImage | undefined => {
+  const url = imageUrl(image, 1200)
+  if (!url) return undefined
+  return { url, alt: printed(image?.alt ?? '') || printed(title) }
+}
 
 const contentImage = (document: ContentDocument) =>
   document._type === 'post' ? document.coverImage : document.heroImage
 
+/** What a review is of, said in the description so a bare name explains itself. */
+const reviewKinds: Record<RatedDocument['_type'], string> = {
+  coffee: 'Coffee review',
+  wingReview: 'Wing review',
+  naBeer: 'N/A beer review',
+  reubenReview: 'Reuben review',
+  syrupReview: 'Maple syrup review',
+}
+
 /**
- * What a shared link previews as. A non-recommendation may carry nothing but
- * its title, so a document with no details described falls back to it rather
- * than publishing an empty description.
+ * What a shared link or a search result previews as. A review opens with what
+ * kind of review it is and the grade the page shows, then the facts. A
+ * non-recommendation may carry nothing but its title, so a document with no
+ * details described falls back to it rather than publishing an empty
+ * description.
  */
-export const contentDescription = (document: ContentDocument) =>
-  describeContent(document) || document.title
+export const contentDescription = (document: ContentDocument) => {
+  const facts =
+    printed(describeContent(document) ?? '') || printed(document.title)
+  if (document._type === 'post') return facts
+
+  const grade = isGrade(document.grade) ? `, graded ${document.grade}` : ''
+  return `${reviewKinds[document._type]}${grade}: ${facts}`
+}
 
 const describeContent = (document: ContentDocument) => {
   if (document._type === 'post') {
@@ -88,11 +129,16 @@ const describeContent = (document: ContentDocument) => {
 
 type SocialMetaOptions = {
   description: string
-  image?: string
+  image?: SocialImage
   ogType?: 'article' | 'website'
   path: string
   /** Set on pages that paint Onest above the fold. */
   preloadSans?: boolean
+  /**
+   * The collection a detail page belongs to, named in the document title so
+   * a bare entry name ("Hamel") says what it is in a search result.
+   */
+  section?: string
   title: string
 }
 
@@ -107,16 +153,23 @@ export const pageHead = ({
   ogType = 'website',
   path,
   preloadSans = false,
-  title,
+  section,
+  title: rawTitle,
 }: SocialMetaOptions) => {
   const url = canonicalUrl(path)
-  const preview = image
-    ? { url: image, alt: title }
-    : { ...defaultSocialImage, alt: `${title} - ${siteName}` }
+  const title = printed(rawTitle)
+  const preview = image ?? {
+    ...defaultSocialImage,
+    alt: `${title} - ${siteName}`,
+  }
 
   return {
     meta: [
-      { title: `${title} | ${siteName}` },
+      {
+        title: [title, section && printed(section), siteName]
+          .filter(Boolean)
+          .join(' | '),
+      },
       { name: 'description', content: description },
       { property: 'og:title', content: title },
       { property: 'og:description', content: description },
@@ -137,7 +190,11 @@ export const pageHead = ({
   }
 }
 
-export const contentHead = (document: ContentDocument, path: string) => {
+export const contentHead = (
+  collection: CollectionName,
+  document: ContentDocument,
+  path: string,
+) => {
   const title =
     document._type === 'post'
       ? (document.seo?.title ?? document.title)
@@ -145,9 +202,10 @@ export const contentHead = (document: ContentDocument, path: string) => {
 
   return pageHead({
     description: contentDescription(document),
-    image: socialImage(contentImage(document)),
+    image: socialImage(contentImage(document), title),
     ogType: document._type === 'post' ? 'article' : 'website',
     path,
+    section: collectionTitles[collection],
     title,
   })
 }
@@ -167,7 +225,7 @@ const author = {
   '@type': 'Person',
   '@id': personId,
   name: 'Sergio',
-  url: siteUrl,
+  url: homeUrl,
 }
 
 /**
@@ -181,7 +239,7 @@ export const siteJsonLd = () =>
       {
         '@type': 'WebSite',
         '@id': `${siteUrl}/#website`,
-        url: siteUrl,
+        url: homeUrl,
         name: siteName,
         description: siteDescription,
         publisher: { '@id': personId },
@@ -201,7 +259,7 @@ export const breadcrumbJsonLd = (trail: Crumb[]) =>
       (crumb, index) => ({
         '@type': 'ListItem',
         position: index + 1,
-        name: crumb.name,
+        name: printed(crumb.name),
         item: canonicalUrl(crumb.path),
       }),
     ),
@@ -231,7 +289,7 @@ export const rankingJsonLd = (
     itemListElement: documents.map((document, index) => ({
       '@type': 'ListItem',
       position: index + 1,
-      name: document.title,
+      name: printed(document.title),
       url: canonicalUrl(`/${collection}/${document.slug}`),
     })),
   })
@@ -271,14 +329,11 @@ type RatedDocument = Coffee | NaBeer | ReubenReview | SyrupReview | WingReview
 const isRated = (document: ContentDocument): document is RatedDocument =>
   document._type !== 'post'
 
-/** Text as a browser prints it, without the spaces it collapses. */
-const printed = (text: string) => text.replace(/\s+/g, ' ').trim()
-
 const reviewedItem = (document: RatedDocument) => {
   if (document._type === 'coffee') {
     return {
       '@type': 'Product',
-      name: document.title,
+      name: printed(document.title),
       ...(document.roaster
         ? { brand: { '@type': 'Brand', name: document.roaster } }
         : {}),
@@ -288,7 +343,7 @@ const reviewedItem = (document: RatedDocument) => {
   if (document._type === 'naBeer') {
     return {
       '@type': 'Product',
-      name: document.title,
+      name: printed(document.title),
       ...(document.brewery
         ? { brand: { '@type': 'Brand', name: document.brewery } }
         : {}),
@@ -298,7 +353,7 @@ const reviewedItem = (document: RatedDocument) => {
   if (document._type === 'syrupReview') {
     return {
       '@type': 'Product',
-      name: document.title,
+      name: printed(document.title),
       ...(document.producer
         ? { brand: { '@type': 'Brand', name: document.producer } }
         : {}),
@@ -348,7 +403,7 @@ export const reviewJsonLd = (document: ContentDocument, path: string) => {
   return JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'Review',
-    name: document.title,
+    name: printed(document.title),
     itemReviewed: reviewedItem(document),
     reviewRating: {
       '@type': 'Rating',
@@ -366,12 +421,12 @@ export const articleJsonLd = (post: Post) =>
   JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: post.seo?.title ?? post.title,
+    headline: printed(post.seo?.title ?? post.title),
     description: post.seo?.description ?? post.excerpt,
     datePublished: post.publishedAt,
     dateModified: post._updatedAt,
     mainEntityOfPage: canonicalUrl(`/blog/${post.slug}`),
-    ...(post.coverImage ? { image: socialImage(post.coverImage) } : {}),
+    ...(post.coverImage ? { image: imageUrl(post.coverImage, 1200) } : {}),
     author,
   })
 
@@ -395,7 +450,7 @@ export const detailHead = (
   ].filter((entry) => entry !== undefined)
 
   return {
-    ...contentHead(document, path),
+    ...contentHead(collection, document, path),
     scripts: jsonLd.map((children) => ({
       type: 'application/ld+json',
       children,

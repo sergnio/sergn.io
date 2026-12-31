@@ -107,7 +107,7 @@ test.describe('collection browsing flow', () => {
       page.getByRole('definition').filter({ hasText: '$15.43' }),
     ).toBeVisible()
 
-    await expect(page).toHaveTitle('Colombia Perky | sergn.io')
+    await expect(page).toHaveTitle('Colombia Perky | Coffee | sergn.io')
     await expect(headTag(page, 'link', { rel: 'canonical' })).toHaveAttribute(
       'href',
       'https://sergn.io/coffee/colombia-perky',
@@ -116,7 +116,7 @@ test.describe('collection browsing flow', () => {
       headTag(page, 'meta', { name: 'description' }),
     ).toHaveAttribute(
       'content',
-      'Avo Coffee Roasters · Colombia · Caramel, Citrus, Balanced',
+      'Coffee review, graded S: Avo Coffee Roasters · Colombia · Caramel, Citrus, Balanced',
     )
     await expect(
       headTag(page, 'meta', { property: 'og:type' }),
@@ -159,7 +159,10 @@ test.describe('collection browsing flow', () => {
     await expect(page.getByText('#1 of 4')).toBeVisible()
     await expect(
       headTag(page, 'meta', { name: 'description' }),
-    ).toHaveAttribute('content', 'Neighborhood Tavern - Buffalo')
+    ).toHaveAttribute(
+      'content',
+      'Wing review, graded A+: Neighborhood Tavern - Buffalo',
+    )
   })
 
   test('wings quest line sits under the heading and above the first tier', async ({
@@ -213,7 +216,10 @@ test.describe('collection browsing flow', () => {
     ).toBeVisible()
     await expect(
       headTag(page, 'meta', { name: 'description' }),
-    ).toHaveAttribute('content', 'Good Times Brewing · Lager')
+    ).toHaveAttribute(
+      'content',
+      'N/A beer review, graded A: Good Times Brewing · Lager',
+    )
   })
 
   test('reubens index links into a detail page with the order details', async ({
@@ -242,7 +248,7 @@ test.describe('collection browsing flow', () => {
     ).toBeVisible()
     await expect(
       headTag(page, 'meta', { name: 'description' }),
-    ).toHaveAttribute('content', 'The Rye House')
+    ).toHaveAttribute('content', 'Reuben review, graded S-: The Rye House')
   })
 
   test('coffee detail page drops the roaster row and plain-texts bought-from when unset', async ({
@@ -347,7 +353,9 @@ test.describe('collection browsing flow', () => {
   }) => {
     await page.goto('/blog/small-rituals-better-cups')
 
-    await expect(page).toHaveTitle('Small rituals, better cups | sergn.io')
+    await expect(page).toHaveTitle(
+      'Small rituals, better cups | Random thoughts | sergn.io',
+    )
     await expect(headTag(page, 'link', { rel: 'canonical' })).toHaveAttribute(
       'href',
       'https://sergn.io/blog/small-rituals-better-cups',
@@ -544,6 +552,10 @@ test.describe('collection browsing flow', () => {
       'https://sergn.io/og-image.png',
     )
     await expect(ogImage).toHaveAttribute('content', /^https:\/\//)
+    // The preview describes the photo the way the page does, not by the title.
+    await expect(
+      headTag(page, 'meta', { property: 'og:image:alt' }),
+    ).toHaveAttribute('content', 'A cup of dark coffee beside a coffee brewer')
     await expect(
       headTag(page, 'meta', { name: 'twitter:card' }),
     ).toHaveAttribute('content', 'summary_large_image')
@@ -793,7 +805,7 @@ test.describe('structured data', () => {
     const website = graph.find((node) => node['@type'] === 'WebSite')
     expect(website).toMatchObject({
       name: 'sergn.io',
-      url: 'https://sergn.io',
+      url: 'https://sergn.io/',
       publisher: { '@id': 'https://sergn.io/#person' },
     })
     expect(graph).toContainEqual(
