@@ -353,6 +353,12 @@ export const fixtureWings: WingReview[] = [
     visitedAt: '2025-03-03',
     order: { styleOrFlavor: 'Honey hot', heat: 'Hot', pieceCount: 12 },
     grade: 'B+',
+    // The Corner Bar Buffalo page shows this one as a sibling, so its photo is
+    // the fixture build's decorative alt="" thumbnail.
+    heroImage: fixtureImage(
+      'photo-1527477396000-e27163b481c2',
+      'Wings glazed in a glossy honey hot sauce',
+    ),
     notes: paragraph('Sweet up front, genuinely hot on the finish.'),
   },
   {

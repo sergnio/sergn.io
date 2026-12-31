@@ -16,6 +16,7 @@
     "dev": "vite --port 3000",
     "build": "node scripts/validate-env.mjs && vite build && node scripts/generate-feed.mjs && node scripts/generate-sitemap-lastmod.mjs && node scripts/generate-redirects.mjs && node scripts/assert-static-output.mjs",
     "build:fixtures": "VITE_CONTENT_SOURCE=fixtures npm run build",
+    "check:deploy": "node scripts/check-deployed-urls.mjs",
     "preview": "vite preview",
     "generate-routes": "tsr generate",
     "typecheck": "tsc --noEmit && npm run typecheck --workspace studio",
