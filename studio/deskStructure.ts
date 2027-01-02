@@ -6,7 +6,7 @@ import type { StructureResolver } from 'sanity/structure'
  * renders, best first. The blog stays a plain list ordered by date.
  *
  * Only recommendations are ranked, so each type splits into the orderable list
- * and a plain list of what Sergio does not recommend. The orderable plugin
+ * and a plain list of what the user does not recommend. The orderable plugin
  * already scopes its query to `_type == $type`, so these filters add only the
  * status clause; a document written before the field existed has no status and
  * stays in the ranking.

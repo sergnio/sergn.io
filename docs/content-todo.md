@@ -1,6 +1,6 @@
 # Content to-do
 
-Every review entry that still needs something from Sergio, read from the public `production` dataset on
+Every review entry that still needs something from the user, read from the public `production` dataset on
 2026-12-29. Part of [#54], and covers what is left of [#39].
 
 This is a snapshot, not a live list. Tick items off here or rerun the query at the bottom and rewrite it.

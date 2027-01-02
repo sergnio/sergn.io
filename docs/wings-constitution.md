@@ -45,8 +45,8 @@ Rationale: the list once mixed value with flavor, which misled readers ([#87](ht
 
 ## Governance
 
-- Sergio amends this document. Every amendment updates the version and the Last Amended date.
+- The user amends this document. Every amendment updates the version and the Last Amended date.
 - Versioning: MAJOR when a rule is removed or redefined, MINOR when a rule or section is added or expanded, PATCH for wording only.
 - Every new or edited wing entry MUST be checked against these rules before publishing, and a rule change MUST be followed by a re-rank of affected entries.
 
-**Version**: 2.0.0 | **Ratified**: 2026-11-10 | **Last Amended**: 2026-11-14
+**Version**: 2.0.1 | **Ratified**: 2026-11-10 | **Last Amended**: 2027-01-01

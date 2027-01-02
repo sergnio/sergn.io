@@ -1,6 +1,6 @@
 ---
 name: upload-na-beer
-description: Add a non-alcoholic beer review to Sergio's Sanity Studio using the Sanity CLI from a can or bottle photo, rough notes, and a grade. Use when asked to upload an N/A beer, add a non-alcoholic beer to Studio, or save/publish an N/A beer on sergn.io. No browser involvement. Defaults to a draft; publishes only when explicitly requested.
+description: Add a non-alcoholic beer review to the user's Sanity Studio using the Sanity CLI from a can or bottle photo, rough notes, and a grade. Use when asked to upload an N/A beer, add a non-alcoholic beer to Studio, or save/publish an N/A beer on sergn.io. No browser involvement. Defaults to a draft; publishes only when explicitly requested.
 ---
 
 # Upload N/A beer
@@ -11,7 +11,7 @@ Turn a can or bottle photo and rough notes into a complete `naBeer` through the 
 
 - Resolve the repository root as `../../..` relative to this skill directory (resolve symlinks first). Run Sanity commands from its `studio/` directory.
 - Before authoring, read `AGENTS.md`, the hosting/content guidance in `README.md`, `studio/sanity.cli.ts`, `studio/schemaTypes/reviews.ts`, `studio/schemaTypes/shared.ts`, and `src/lib/content-contract.ts`. These are authoritative if configuration or fields change.
-- Read `~/.agents/VOICE.md` before editing prose in Sergio's voice. Preserve his opinions and phrasing; lightly clean up notes, never invent tasting experiences.
+- Read `~/.agents/VOICE.md` before editing prose in the user's voice. Preserve his opinions and phrasing; lightly clean up notes, never invent tasting experiences.
 - Confirm project and dataset from `studio/sanity.cli.ts`. Use explicit `--project-id` and `--dataset` flags on dataset commands. Current values are `0vbjaawm` and `production`.
 - Use `npx --no sanity --help` and per-command `--help` for the installed CLI syntax. Use its existing login, not a Studio browser session. Check authentication with `npx --no sanity api users/me` and project access with `npx --no sanity users list`.
 - If authentication is absent or expired, stop and ask the user to authenticate independently with `cd studio && npx --no sanity login`, then resume when ready. Do not launch login or any browser yourself. Never request credentials in chat, read/extract stored tokens, or put credentials in commands, temporary files, the repository, or `.env.local`.
@@ -25,9 +25,9 @@ Most of an N/A beer document is printed on the can. Read it off the photo rather
 - `abvPercent` is a percent, not a fraction, and the schema caps it at 0.5. A label reading "<0.5% ABV" sets `0.5`; "0.0%" sets `0`. Anything above 0.5 is not an N/A beer, so stop and ask rather than forcing the value through.
 - `abvNote` is for a beer whose ABV is exceptional or stated oddly, such as a true 0.0% or a range. Use it instead of bending `abvPercent`.
 - `package` must use `ml`, `fl-oz`, or `count`, the only units the schema accepts here. A 12 fl oz can sets `{ amount: 12, unit: "fl-oz" }`; a six-pack sets `{ amount: 6, unit: "count" }`. `packageFormat` is the free-text shape, such as "can", "bottle", or "six-pack of cans".
-- `boughtFrom` is where Sergio got it, which is often not where it was brewed.
+- `boughtFrom` is where the user got it, which is often not where it was brewed.
 
-If the label contradicts something Sergio supplied, trust the label and say so. Do not carry forward a price or volume that cannot be sourced.
+If the label contradicts something the user supplied, trust the label and say so. Do not carry forward a price or volume that cannot be sourced.
 
 ## Collect and map content
 
@@ -35,10 +35,10 @@ Accept conversational input with an attached image or local image path. No templ
 
 - Required of a recommendation: title, unique URL slug, brewery, and a hero image with alt text.
 - Required of a non-recommendation: title, unique URL slug, and the notes saying why it is not worth drinking again. Every other field stays optional, so fill in what is known and leave the rest unset rather than inventing a fuller record.
-- Recommendation status: settle it from Sergio's notes, and ask when they do not. Write `recommendationStatus` explicitly on every draft instead of leaning on the schema default; it decides which fields the contract demands, which Studio list the review appears in, and whether it is ranked at all.
+- Recommendation status: settle it from the user's notes, and ask when they do not. Write `recommendationStatus` explicitly on every draft instead of leaning on the schema default; it decides which fields the contract demands, which Studio list the review appears in, and whether it is ranked at all.
 - Derive a title from the product name on the label. Generate a lowercase, hyphen-separated slug of at most 96 characters; ask only if ambiguous. Check uniqueness across both drafts and published N/A beers.
 - Grade: optional, one of `S+`, `S`, `S-`, `A+`, `A`, `A-`, `B+`, `B`, `B-`, `C`, `D`, `F`. Do not convert a score out of five or any other scale without clarification. An untasted can has no grade; say so in the notes rather than inventing one.
-- `isCrowned` marks the single best entry in the category. Only an `S+` can wear it, and only one per category, so never set it unless Sergio says so outright. The Studio rejects a second crown, and the page prints the crown in place of the letter.
+- `isCrowned` marks the single best entry in the category. Only an `S+` can wear it, and only one per category, so never set it unless the user says so outright. The Studio rejects a second crown, and the page prints the crown in place of the letter.
 - Optional: style, abvPercent, abvNote, package, packageFormat, boughtFrom, purchasedAt, price, notes, photo caption/credit, and publication date. Leave unknown optional fields unset. Store a supplied USD price as integer cents; clarify ambiguous currency.
 - Inspect the image locally before writing factual alt text (5-180 characters). Describe the visible can or bottle and setting, not the flavor or the filename.
 - Run every photo through the `prepare-photo` skill before uploading, and upload only its output. It turns the photo upright, strips GPS and other metadata, converts it to sRGB JPEG, and never touches the original.
@@ -112,11 +112,11 @@ A rank belongs to a recommendation only, so this step follows `recommendationSta
 
 **Not recommended: skip this step.** `src/lib/content-contract.ts` exempts a non-recommendation from the rank rule, `studio/deskStructure.ts` keeps it out of the orderable list, and the site sorts it by date beneath the ranking. There is nothing to drag and nothing to wait for. Go straight to step 6.
 
-**Recommended: the upload is not finished until the review has a rank, and assigning it is part of the upload.** Place it by grade so Sergio only drags to correct the order, never to fill it in:
+**Recommended: the upload is not finished until the review has a rank, and assigning it is part of the upload.** Place it by grade so the user only drags to correct the order, never to fill it in:
 
-0. If the entry already has an `orderRank`, keep it: Sergio may have placed it by hand. Skip to step 4 and only verify it.
+0. If the entry already has an `orderRank`, keep it: the user may have placed it by hand. Skip to step 4 and only verify it.
 1. Fetch the current ranking with an authenticated raw query, counting a draft and its published copy once (prefer the draft) and leaving out both IDs of the entry being ranked: `*[_type == "naBeer" && recommendationStatus != "notRecommended" && defined(orderRank) && !(_id in [$draftId, $publishedId])]{_id, title, grade, isCrowned, orderRank} | order(orderRank asc)`.
-2. Treat the existing order as Sergio's: he reorders by hand, so never re-rank an existing entry. Place the new one directly beneath the last entry graded at or above it (`S+` down to `F`, a crowned entry above all), or at the top if there is none. An ungraded entry goes to the bottom. Place several new entries one at a time, best first, so each sees the last.
+2. Treat the existing order as the user's: he reorders by hand, so never re-rank an existing entry. Place the new one directly beneath the last entry graded at or above it (`S+` down to `F`, a crowned entry above all), or at the top if there is none. An ungraded entry goes to the bottom. Place several new entries one at a time, best first, so each sees the last.
 3. Generate a rank between its neighbors with the repository's `lexorank` package, run from a repository checkout with dependencies installed (`npm ci`). Pass each rank in single quotes and only after checking it matches `^[0-9]\|[0-9a-z]+:[0-9a-z]*$`, since it came from the dataset and goes into a shell command. Pass an empty string for a missing neighbor, and stop if it prints nothing rather than writing an empty rank:
 
 ```sh
@@ -129,7 +129,7 @@ console.log((above && below ? above.between(below) : above ? above.genNext() : b
 
 4. Set `orderRank` on the draft with a revision-guarded patch, read it back, and verify it is unique among recommended N/A beers and sorts between its intended neighbors.
 
-Tell Sergio where it landed (between which two entries) and that he can drag it in **N/A beers - Recommended** in the Studio if it is off. An unranked or duplicate-ranked recommendation is an incomplete upload: do not publish it, and do not report it as done.
+Tell the user where it landed (between which two entries) and that he can drag it in **N/A beers - Recommended** in the Studio if it is off. An unranked or duplicate-ranked recommendation is an incomplete upload: do not publish it, and do not report it as done.
 
 ### 6. Publish only when explicitly requested
 

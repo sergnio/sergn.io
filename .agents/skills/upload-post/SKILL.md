@@ -1,6 +1,6 @@
 ---
 name: upload-post
-description: Add a blog post to Sergio's Sanity Studio using the Sanity CLI from notes, a transcript, or a finished draft. Use when asked to upload a post, turn writing into a blog post, or save/publish a post on sergn.io. Confirms every field with him before writing, so nothing needs fixing in the Studio afterwards. No browser involvement. Defaults to a draft; publishes only when explicitly requested.
+description: Add a blog post to the user's Sanity Studio using the Sanity CLI from notes, a transcript, or a finished draft. Use when asked to upload a post, turn writing into a blog post, or save/publish a post on sergn.io. Confirms every field with him before writing, so nothing needs fixing in the Studio afterwards. No browser involvement. Defaults to a draft; publishes only when explicitly requested.
 ---
 
 # Upload post
@@ -11,7 +11,7 @@ Turn writing into a complete `post` through the authenticated Sanity CLI, with e
 
 - Resolve the repository root as `../../..` relative to this skill directory (resolve symlinks first). Run Sanity commands from its `studio/` directory.
 - Before authoring, read `AGENTS.md`, the hosting/content guidance in `README.md`, `studio/sanity.cli.ts`, `studio/schemaTypes/post.ts`, `studio/schemaTypes/postBody.ts`, `studio/schemaTypes/shared.ts`, and `src/lib/content-contract.ts`. These are authoritative if configuration or fields change.
-- Read `~/.agents/VOICE.md` before touching prose in Sergio's voice.
+- Read `~/.agents/VOICE.md` before touching prose in the user's voice.
 - Confirm project and dataset from `studio/sanity.cli.ts`. Use explicit `--project-id` and `--dataset` flags on dataset commands. Current values are `0vbjaawm` and `production`.
 - Use `npx --no sanity --help` and per-command `--help` for the installed CLI syntax. Use its existing login, not a Studio browser session. Check authentication with `npx --no sanity api users/me`.
 - If authentication is absent or expired, stop and ask the user to authenticate independently with `cd studio && npx --no sanity login`, then resume when ready. Do not launch login or any browser yourself. Never request credentials in chat, read/extract stored tokens, or put credentials in commands, temporary files, the repository, or `.env.local`.
@@ -26,7 +26,7 @@ The post's prose is the one thing to leave alone. Everything wrapped around it i
 
 ## Settle every field before writing
 
-Fill the field sheet below, then show it in one block and wait. The completion criterion: every field is either supplied by Sergio or a proposal he has explicitly approved. Do not write to the dataset before that.
+Fill the field sheet below, then show it in one block and wait. The completion criterion: every field is either supplied by the user or a proposal he has explicitly approved. Do not write to the dataset before that.
 
 Mark each line `supplied`, `proposed`, or `missing`, so he can see at a glance what he is actually being asked to approve:
 

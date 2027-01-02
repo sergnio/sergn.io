@@ -353,7 +353,7 @@ describe('brew recipes', () => {
 })
 
 /**
- * A non-recommendation is worth publishing even when Sergio recorded nothing
+ * A non-recommendation is worth publishing even when the user recorded nothing
  * beyond why he would not go back, so the contract asks it only for the
  * fields every document has. The page has to render around whatever is
  * missing rather than throw the prerender.

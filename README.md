@@ -168,7 +168,7 @@ by the entry's name. Only the 404 page may carry `noindex`, nothing may opt out
 of snippets, and the 404 page declares no canonical or `og:url`, since it
 answers every unknown URL. `public/robots.txt` must keep its `Sitemap:` line
 and must not disallow the whole site for `User-agent: *`; the per-bot policy is
-still open ([docs/aeo.md](docs/aeo.md#open-questions-for-sergio), Q1 to Q3).
+still open ([docs/aeo.md](docs/aeo.md#open-questions-for-the-user), Q1 to Q3).
 Every image needs alt text, and a responsive one needs `sizes`.
 
 Saving the site to a phone home screen is covered too. `public/favicon.svg` is
@@ -255,7 +255,7 @@ syrup) adds `Review` with a 1-5 `reviewRating`. Wing and reuben ratings describe
 the individual dish as a `MenuItem`, with the restaurant under
 `offers.offeredBy`. An ungraded entry carries the breadcrumb only. Where the page shows an explicit publication date, the review uses it for
 `datePublished` and `dateModified` until the Studio records re-reviews
-(see [docs/aeo.md](docs/aeo.md#open-questions-for-sergio), Q8). Wing and reuben
+(see [docs/aeo.md](docs/aeo.md#open-questions-for-the-user), Q8). Wing and reuben
 pages show a visit date, so they omit the review's publication and modification
 dates. Every graded detail page prints the grade ladder ("Grades, best to worst:
 S+ ... F") and wraps its grade in `<data value>`, so the letter stays machine
