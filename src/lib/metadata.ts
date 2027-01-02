@@ -303,7 +303,7 @@ export const collectionScripts = (
   collection: CollectionName,
   documents?: ContentDocument[],
 ) => {
-  // A ranking lists what Sergio stands behind, so the entries he does not
+  // A ranking lists what the user stands behind, so the entries he does not
   // recommend stay out of the structured data the collection publishes.
   const recommended = documents?.filter((document) =>
     document._type === 'wingReview'

@@ -1,6 +1,6 @@
 ---
 name: prepare-photo
-description: Make a local photo safe and correct to upload to Sergio's public Sanity CDN - turned upright, every bit of metadata (GPS included) removed, colors converted to sRGB, resized, and saved as JPEG. Use before uploading any photo or image to Sanity, including from the upload-* skills, or when asked to prepare, clean, fix the rotation of, or strip location from a photo.
+description: Make a local photo safe and correct to upload to the user's public Sanity CDN - turned upright, every bit of metadata (GPS included) removed, colors converted to sRGB, resized, and saved as JPEG. Use before uploading any photo or image to Sanity, including from the upload-* skills, or when asked to prepare, clean, fix the rotation of, or strip location from a photo.
 ---
 
 # Prepare photo

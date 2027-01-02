@@ -1,6 +1,6 @@
 ---
 name: upload-reuben
-description: Add a Reuben review to Sergio's Sanity Studio using the Sanity CLI from rough notes, a grade, and a photo. Use when asked to upload a Reuben, add a Reuben review to Studio, or save/publish a Reuben on sergn.io. No browser involvement. Defaults to a draft; publishes only when explicitly requested.
+description: Add a Reuben review to the user's Sanity Studio using the Sanity CLI from rough notes, a grade, and a photo. Use when asked to upload a Reuben, add a Reuben review to Studio, or save/publish a Reuben on sergn.io. No browser involvement. Defaults to a draft; publishes only when explicitly requested.
 ---
 
 # Upload Reuben
@@ -11,7 +11,7 @@ Turn rough notes and a photo into a complete `reubenReview` through the authenti
 
 - Resolve the repository root as `../../..` relative to this skill directory (resolve symlinks first). Run Sanity commands from its `studio/` directory.
 - Before authoring, read `AGENTS.md`, the hosting/content guidance in `README.md`, `studio/sanity.cli.ts`, `studio/schemaTypes/reviews.ts`, `studio/schemaTypes/shared.ts`, and `src/lib/content-contract.ts`. These are authoritative if configuration or fields change.
-- Read `~/.agents/VOICE.md` before editing prose in Sergio's voice. Preserve his opinions and phrasing; lightly clean up notes, never invent tasting experiences.
+- Read `~/.agents/VOICE.md` before editing prose in the user's voice. Preserve his opinions and phrasing; lightly clean up notes, never invent tasting experiences.
 - Confirm project and dataset from `studio/sanity.cli.ts`. Use explicit `--project-id` and `--dataset` flags on dataset commands. Current values are `0vbjaawm` and `production`.
 - Use `npx --no sanity --help` and per-command `--help` for the installed CLI syntax. Use its existing login, not a Studio browser session. Check authentication with `npx --no sanity api users/me` and project access with `npx --no sanity users list`.
 - If authentication is absent or expired, stop and ask the user to authenticate independently with `cd studio && npx --no sanity login`, then resume when ready. Do not launch login or any browser yourself. Never request credentials in chat, read/extract stored tokens, or put credentials in commands, temporary files, the repository, or `.env.local`.
@@ -22,12 +22,12 @@ Accept conversational input with an attached image or local image path. No templ
 
 - Required of a recommendation: title, unique URL slug, restaurant, visit date, and a hero image with alt text.
 - Required of a non-recommendation: title, unique URL slug, and the notes saying why it is not worth ordering again. Every other field stays optional, so fill in what is known and leave the rest unset rather than inventing a fuller record.
-- Recommendation status: settle it from Sergio's notes, and ask when they do not. Write `recommendationStatus` explicitly on every draft instead of leaning on the schema default; it decides which fields the contract demands, which Studio list the review appears in, and whether it is ranked at all.
+- Recommendation status: settle it from the user's notes, and ask when they do not. Write `recommendationStatus` explicitly on every draft instead of leaning on the schema default; it decides which fields the contract demands, which Studio list the review appears in, and whether it is ranked at all.
 - Derive a concise title from the restaurant, adding a distinguishing detail only when two reviews of the same place would otherwise collide. Generate a lowercase, hyphen-separated slug of at most 96 characters; ask only if ambiguous. Check uniqueness across both drafts and published Reuben reviews.
 - Ask a recommendation for the visit date if absent. The schema defaults `visitedAt` to today, which is a Studio convenience and not a fact: never let that default stand for a visit that happened on another day. Resolve relative dates against the user's local date and clarify ambiguous dates; use an approximate exact date only with user approval. Ask a non-recommendation once, accept that the date may not be remembered, and leave `visitedAt` unset rather than pressing for it.
 - Visit count: a positive integer `visitCount` for how many times we have eaten there. Ask once if the notes do not say. When it is one or unknown, leave it unset; the site reads a missing count as one visit.
 - Grade: optional, one of `S+`, `S`, `S-`, `A+`, `A`, `A-`, `B+`, `B`, `B-`, `C`, `D`, `F`. Do not convert a score out of five or any other scale without clarification. Preserve category grades in notes and ask which grade, if any, is overall; do not invent an average.
-- `isCrowned` marks the single best entry in the category. Only an `S+` can wear it, and only one per category, so never set it unless Sergio says so outright. The Studio rejects a second crown, and the page prints the crown in place of the letter.
+- `isCrowned` marks the single best entry in the category. Only an `S+` can wear it, and only one per category, so never set it unless the user says so outright. The Studio rejects a second crown, and the page prints the crown in place of the letter.
 - Optional: price, city, address, restaurant URL, notes, photo caption/credit, and publication date. Leave unknown optional fields unset. Store a supplied USD price as integer cents; clarify ambiguous currency.
 - Inspect the image locally before writing factual alt text (5-180 characters). Describe visible subjects, not an imagined flavor or filename. A sandwich photographed cut in half is worth saying; it shows the fill.
 - Run every photo through the `prepare-photo` skill before uploading, and upload only its output. It turns the photo upright, strips GPS and other metadata, converts it to sRGB JPEG, and never touches the original.
@@ -35,11 +35,11 @@ Accept conversational input with an attached image or local image path. No templ
 
 ## Order details are what separate two Reubens
 
-`orderDetails` is optional in the schema, but it is the part that makes one Reuben review worth reading next to another. Record what Sergio actually observed and leave the rest unset:
+`orderDetails` is optional in the schema, but it is the part that makes one Reuben review worth reading next to another. Record what the user actually observed and leave the rest unset:
 
 - `meat` is corned beef by default, but pastrami, turkey (a Rachel), or a vegetarian substitute are all common. Do not write "corned beef" unless it was corned beef.
 - `bread` is usually marble or light rye, and whether it was griddled is worth capturing in the value.
-- `cheese` is usually Swiss. `dressing` is usually Russian or Thousand Island, and the two are not the same; use whichever the menu or Sergio said.
+- `cheese` is usually Swiss. `dressing` is usually Russian or Thousand Island, and the two are not the same; use whichever the menu or the user said.
 - `sauerkraut` covers how it was handled: drained, wet, warm, house-made.
 - `portion` is the size impression, such as "half sandwich" or "enormous, two-hands".
 - `other` is an array of `{ label, value }` pairs for anything else, and both fields are required on each pair. Use it rather than stretching a field's meaning.
@@ -114,11 +114,11 @@ A rank belongs to a recommendation only, so this step follows `recommendationSta
 
 **Not recommended: skip this step.** `src/lib/content-contract.ts` exempts a non-recommendation from the rank rule, `studio/deskStructure.ts` keeps it out of the orderable list, and the site sorts it by date beneath the ranking. There is nothing to drag and nothing to wait for. Go straight to step 6.
 
-**Recommended: the upload is not finished until the review has a rank, and assigning it is part of the upload.** Place it by grade so Sergio only drags to correct the order, never to fill it in:
+**Recommended: the upload is not finished until the review has a rank, and assigning it is part of the upload.** Place it by grade so the user only drags to correct the order, never to fill it in:
 
-0. If the entry already has an `orderRank`, keep it: Sergio may have placed it by hand. Skip to step 4 and only verify it.
+0. If the entry already has an `orderRank`, keep it: the user may have placed it by hand. Skip to step 4 and only verify it.
 1. Fetch the current ranking with an authenticated raw query, counting a draft and its published copy once (prefer the draft) and leaving out both IDs of the entry being ranked: `*[_type == "reubenReview" && recommendationStatus != "notRecommended" && defined(orderRank) && !(_id in [$draftId, $publishedId])]{_id, title, grade, isCrowned, orderRank} | order(orderRank asc)`.
-2. Treat the existing order as Sergio's: he reorders by hand, so never re-rank an existing entry. Place the new one directly beneath the last entry graded at or above it (`S+` down to `F`, a crowned entry above all), or at the top if there is none. An ungraded entry goes to the bottom. Place several new entries one at a time, best first, so each sees the last.
+2. Treat the existing order as the user's: he reorders by hand, so never re-rank an existing entry. Place the new one directly beneath the last entry graded at or above it (`S+` down to `F`, a crowned entry above all), or at the top if there is none. An ungraded entry goes to the bottom. Place several new entries one at a time, best first, so each sees the last.
 3. Generate a rank between its neighbors with the repository's `lexorank` package, run from a repository checkout with dependencies installed (`npm ci`). Pass each rank in single quotes and only after checking it matches `^[0-9]\|[0-9a-z]+:[0-9a-z]*$`, since it came from the dataset and goes into a shell command. Pass an empty string for a missing neighbor, and stop if it prints nothing rather than writing an empty rank:
 
 ```sh
@@ -131,7 +131,7 @@ console.log((above && below ? above.between(below) : above ? above.genNext() : b
 
 4. Set `orderRank` on the draft with a revision-guarded patch, read it back, and verify it is unique among recommended Reuben reviews and sorts between its intended neighbors.
 
-Tell Sergio where it landed (between which two entries) and that he can drag it in **Reuben reviews - Recommended** in the Studio if it is off. An unranked or duplicate-ranked recommendation is an incomplete upload: do not publish it, and do not report it as done.
+Tell the user where it landed (between which two entries) and that he can drag it in **Reuben reviews - Recommended** in the Studio if it is off. An unranked or duplicate-ranked recommendation is an incomplete upload: do not publish it, and do not report it as done.
 
 ### 6. Publish only when explicitly requested
 

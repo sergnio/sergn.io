@@ -1,6 +1,6 @@
 ---
 name: upload-wings
-description: Add a wing review to Sergio's Sanity Studio using the Sanity CLI from rough notes, grades, and a photo. Use when asked to upload wings, add a wing review to Studio, or save/publish wings on sergn.io. No browser involvement. Defaults to a draft; publishes only when explicitly requested.
+description: Add a wing review to the user's Sanity Studio using the Sanity CLI from rough notes, grades, and a photo. Use when asked to upload wings, add a wing review to Studio, or save/publish wings on sergn.io. No browser involvement. Defaults to a draft; publishes only when explicitly requested.
 ---
 
 # Upload wings
@@ -11,8 +11,8 @@ Turn rough notes and a photo into a complete `wingReview` through the authentica
 
 - Resolve the repository root as `../../..` relative to this skill directory (resolve symlinks first). Run Sanity commands from its `studio/` directory.
 - Before authoring, read `AGENTS.md`, the hosting/content guidance in `README.md`, `studio/sanity.cli.ts`, `studio/schemaTypes/reviews.ts`, `studio/schemaTypes/location.ts`, `studio/schemaTypes/shared.ts`, and `src/lib/content-contract.ts`. These are authoritative if configuration or fields change.
-- Read `docs/wings-constitution.md` and follow it: one entry per flavor and wing type, the S-tier gate, and which wings belong on the main list. Ask Sergio before applying a grade or status it does not allow.
-- Read `~/.agents/VOICE.md` before editing prose in Sergio's voice. Preserve his opinions and phrasing; lightly clean up notes, never invent tasting experiences.
+- Read `docs/wings-constitution.md` and follow it: one entry per flavor and wing type, the S-tier gate, and which wings belong on the main list. Ask the user before applying a grade or status it does not allow.
+- Read `~/.agents/VOICE.md` before editing prose in the user's voice. Preserve his opinions and phrasing; lightly clean up notes, never invent tasting experiences.
 - Confirm project and dataset from `studio/sanity.cli.ts`. Use explicit `--project-id` and `--dataset` flags on dataset commands. Current values are `0vbjaawm` and `production`.
 - Use `npx --no sanity --help` and per-command `--help` for the installed CLI syntax. Use its existing login, not a Studio browser session. Check authentication with `npx --no sanity api users/me` and project access with `npx --no sanity users list`.
 - If authentication is absent or expired, stop and ask the user to authenticate independently with `cd studio && npx --no sanity login`, then resume when ready. Do not launch login or any browser yourself. Never request credentials in chat, read/extract stored tokens, or put credentials in commands, temporary files, the repository, or `.env.local`.
@@ -24,12 +24,12 @@ Accept conversational input with an attached image or local image path. No templ
 - Every wing, recommended or not, points at a `location`: one physical place (a single branch, never a whole chain) shared by every wing reviewed there. A location owes a name, a unique slug, a city, and an address; its website, map point, and visit count are optional.
 - Required of a recommendation: title, unique URL slug, location, visit date, order's style/flavor, hero image with alt text, and review notes.
 - Required of a non-recommendation: title, unique URL slug, location, and the notes saying why it is not worth returning to. Every other field stays optional, so fill in what is known and leave the rest unset rather than inventing a fuller record.
-- Recommendation status: settle it from Sergio's notes, and ask when they do not. Write `recommendationStatus` explicitly on every draft instead of leaning on the schema default; it decides which fields the contract demands, which Studio list the review appears in, and whether it is ranked at all.
+- Recommendation status: settle it from the user's notes, and ask when they do not. Write `recommendationStatus` explicitly on every draft instead of leaning on the schema default; it decides which fields the contract demands, which Studio list the review appears in, and whether it is ranked at all.
 - Derive a concise title from the location's name and flavor, and never end it with "Wings": the whole page is wings, so "Runyons Buffalo", not "Runyons Buffalo Wings". Generate a lowercase, hyphen-separated slug from the title, at most 96 characters; ask only if ambiguous. Check uniqueness across both drafts and published wing reviews.
 - Ask a recommendation for the visit date if absent. Do not default to today. Resolve relative dates against the user's local date and clarify ambiguous dates; use an approximate exact date only with user approval. Ask a non-recommendation once, accept that the date may not be remembered, and leave `visitedAt` unset rather than pressing for it.
 - Visit count lives on the location, because a visit is to the place, not to one flavor. When a review adds a visit to a known location, ask once whether to bump its `visitCount`. On a new location, ask once if the notes do not say; when it is one or unknown, leave it unset, since the site reads a missing count as one visit.
 - Grade: optional, one of `S+`, `S`, `S-`, `A+`, `A`, `A-`, `B+`, `B`, `B-`, `C`, `D`, `F`. Do not convert a score out of five or any other scale without clarification. Preserve category grades in notes and ask which grade, if any, is overall; do not invent an average.
-- `isCrowned` marks the single best entry in the category. Only an `S+` can wear it, and only one per category, so never set it unless Sergio says so outright. The Studio rejects a second crown, and the page prints the crown in place of the letter.
+- `isCrowned` marks the single best entry in the category. Only an `S+` can wear it, and only one per category, so never set it unless the user says so outright. The Studio rejects a second crown, and the page prints the crown in place of the letter.
 - Optional on the wing: heat, positive integer piece count, sides, price, photo caption/credit, and publication date. Leave unknown optional fields unset. Store a supplied USD price as integer cents; clarify ambiguous currency.
 - Inspect the image locally before writing factual alt text (5-180 characters). Describe visible subjects, not an imagined flavor or filename. Preserve supplied credit; never invent attribution.
 - Run every photo through the `prepare-photo` skill before uploading, and upload only its output. It turns the photo upright, strips GPS and other metadata, converts it to sRGB JPEG, and never touches the original.
@@ -55,9 +55,9 @@ Search existing locations by name and city before creating one, with the same au
 npx --no sanity documents query '*[_type == "location" && (name match "*Northbound*" || slug.current match "*northbound*")]{_id, name, "slug": slug.current, address, city, state, zip, url, visitCount}' --api-version 2021-06-07 --project-id 0vbjaawm --dataset production
 ```
 
-- One match at the same place: use its published `_id`. Confirm with Sergio only when two branches could both fit. If it has no `state` or `zip`, mention it so Sergio can fill them in; the directions link reads only street and city until then.
+- One match at the same place: use its published `_id`. Confirm with the user only when two branches could both fit. If it has no `state` or `zip`, mention it so the user can fill them in; the directions link reads only street and city until then.
 - No match: ask for the street address, city, state, and ZIP code if the notes do not give them; never guess an address. Create a new published location (`_type: "location"`, `_id` of `location-<slug>`, `name`, `slug: { _type: "slug", current: "..." }`, `address`, `city`, `state` as a two-letter code like `"MN"`, `zip` as five digits or ZIP+4, plus a supplied `url` or `visitCount`) with `npx --no sanity documents create`, after checking the slug is unused by any location. A wing cannot be published until the location it points at is published.
-- Never create a second location with the same name and city as an existing one; that is the same place, or a branch Sergio has to name.
+- Never create a second location with the same name and city as an existing one; that is the same place, or a branch the user has to name.
 
 ### 3. Upload the photo
 
@@ -108,11 +108,11 @@ A rank belongs to a recommendation only, so this step follows `recommendationSta
 
 **Not recommended: skip this step.** `src/lib/content-contract.ts` exempts a non-recommendation from the rank rule, `studio/deskStructure.ts` keeps it out of the orderable list, and the site sorts it by date beneath the ranking. There is nothing to drag and nothing to wait for. Go straight to step 7.
 
-**Recommended: the upload is not finished until the review has a rank, and assigning it is part of the upload.** Place it by grade so Sergio only drags to correct the order, never to fill it in:
+**Recommended: the upload is not finished until the review has a rank, and assigning it is part of the upload.** Place it by grade so the user only drags to correct the order, never to fill it in:
 
-0. If the entry already has an `orderRank`, keep it: Sergio may have placed it by hand. Skip to step 4 and only verify it.
+0. If the entry already has an `orderRank`, keep it: the user may have placed it by hand. Skip to step 4 and only verify it.
 1. Fetch the current ranking with an authenticated raw query, counting a draft and its published copy once (prefer the draft) and leaving out both IDs of the entry being ranked: `*[_type == "wingReview" && recommendationStatus != "notRecommended" && defined(orderRank) && !(_id in [$draftId, $publishedId])]{_id, title, grade, isCrowned, orderRank} | order(orderRank asc)`.
-2. Treat the existing order as Sergio's: he reorders by hand, so never re-rank an existing entry. Place the new one directly beneath the last entry graded at or above it (`S+` down to `F`, a crowned entry above all), or at the top if there is none. An ungraded entry goes to the bottom. Place several new entries one at a time, best first, so each sees the last.
+2. Treat the existing order as the user's: he reorders by hand, so never re-rank an existing entry. Place the new one directly beneath the last entry graded at or above it (`S+` down to `F`, a crowned entry above all), or at the top if there is none. An ungraded entry goes to the bottom. Place several new entries one at a time, best first, so each sees the last.
 3. Generate a rank between its neighbors with the repository's `lexorank` package, run from a repository checkout with dependencies installed (`npm ci`). Pass each rank in single quotes and only after checking it matches `^[0-9]\|[0-9a-z]+:[0-9a-z]*$`, since it came from the dataset and goes into a shell command. Pass an empty string for a missing neighbor, and stop if it prints nothing rather than writing an empty rank:
 
 ```sh
@@ -125,7 +125,7 @@ console.log((above && below ? above.between(below) : above ? above.genNext() : b
 
 4. Set `orderRank` on the draft with a revision-guarded patch, read it back, and verify it is unique among recommended wing reviews and sorts between its intended neighbors.
 
-Tell Sergio where it landed (between which two entries) and that he can drag it in **Wing reviews - Recommended** in the Studio if it is off. An unranked or duplicate-ranked recommendation is an incomplete upload: do not publish it, and do not report it as done.
+Tell the user where it landed (between which two entries) and that he can drag it in **Wing reviews - Recommended** in the Studio if it is off. An unranked or duplicate-ranked recommendation is an incomplete upload: do not publish it, and do not report it as done.
 
 ### 7. Publish only when explicitly requested
 
